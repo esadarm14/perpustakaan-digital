@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
+import { logActivity } from "@/lib/server/activity";
 import { deriveUsernameBase, uniqueUsername, syntheticEmail, namesMatch } from "@/lib/username";
 
 // POST /api/activate — aktivasi akun siswa mandiri (first-login
@@ -86,5 +87,12 @@ export async function POST(req: Request) {
     await adminSb.auth.admin.deleteUser(authUser.user.id);
     return NextResponse.json({ error: linkErr?.message ?? "Data ini baru saja diaktifkan pihak lain. Coba masuk." }, { status: 409 });
   }
+  // Aktor log ini adalah siswa yang baru mengaktifkan akunnya sendiri
+  // (endpoint ini publik/tanpa login). Kata sandi tidak dicatat.
+  logActivity({
+    schoolId: school_id, actorId: target.id, actorName: target.full_name, actorRole: target.role,
+    action: "student.activate", entity: "profiles", entityId: target.id,
+    details: `Aktivasi akun mandiri: ${target.full_name} (${username}, ${target.member_code})`,
+  });
   return NextResponse.json({ ok: true, full_name: target.full_name, username, member_code: target.member_code }, { status: 201 });
 }

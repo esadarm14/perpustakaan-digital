@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAuth, rejectDemoWrite } from "@/lib/server/auth";
+import { logActivity, roleLabel } from "@/lib/server/activity";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { normalizeUsername, isValidUsername, syntheticEmail } from "@/lib/username";
@@ -114,7 +115,14 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
-  if (!wantsLogin) return NextResponse.json({ member: data }, { status: 201 });
+  if (!wantsLogin) {
+    logActivity({
+      schoolId: auth.schoolId, actorId: auth.profileId, actorName: auth.name, actorRole: auth.role,
+      action: "member.create", entity: "profiles", entityId: data.id,
+      details: `Menambah ${roleLabel(role).toLowerCase()}: ${full_name} (${member_code}) — tanpa akses login`,
+    });
+    return NextResponse.json({ member: data }, { status: 201 });
+  }
 
   // Buatkan akun auth lewat Supabase Admin API (service-role, server saja).
   const adminSb = createAdminSupabase();
@@ -144,5 +152,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: `Gagal menautkan akun login ke profil: ${linkErr.message}` }, { status: 500 });
   }
   // Respons TIDAK PERNAH berisi kata sandi maupun email sintetis internal.
+  logActivity({
+    schoolId: auth.schoolId, actorId: auth.profileId, actorName: auth.name, actorRole: auth.role,
+    action: "member.create", entity: "profiles", entityId: data.id,
+    details: `Menambah ${roleLabel(role).toLowerCase()}: ${full_name} (${member_code}) — dengan akses login (username ${username})`,
+  });
   return NextResponse.json({ member: { ...data, user_id: authUser.user.id, username }, login_created: true }, { status: 201 });
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomBytes } from "crypto";
 import { requireAuth, rejectDemoWrite } from "@/lib/server/auth";
+import { logActivity } from "@/lib/server/activity";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { deriveUsernameBase, uniqueUsername, syntheticEmail } from "@/lib/username";
@@ -180,5 +181,15 @@ export async function POST(req: Request) {
     results.push({ full_name, class_name, role, member_code, username, password, ok: true });
   }
   const okCount = results.filter((r) => r.ok).length;
+  const okSiswa = results.filter((r) => r.ok && r.role === "member").length;
+  const okGuru = results.filter((r) => r.ok && r.role === "admin").length;
+  const parts: string[] = [];
+  if (okSiswa > 0) parts.push(`${okSiswa} siswa`);
+  if (okGuru > 0) parts.push(`${okGuru} guru-admin`);
+  logActivity({
+    schoolId: auth.schoolId, actorId: auth.profileId, actorName: auth.name, actorRole: auth.role,
+    action: "member.bulk_import", entity: "profiles", entityId: null,
+    details: `Impor massal anggota (${parts.join(" + ") || "0"}): ${okCount} berhasil, ${results.length - okCount} gagal`,
+  });
   return NextResponse.json({ results, success: okCount, failed: results.length - okCount }, { status: 201 });
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAuth, rejectDemoWrite } from "@/lib/server/auth";
+import { logActivity } from "@/lib/server/activity";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { DEMO_BOOKS } from "@/lib/data";
 
@@ -57,6 +58,11 @@ export async function POST(req: Request) {
     category, shelf, copies, available: copies, publisher, series,
   }).select().single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  logActivity({
+    schoolId: auth.schoolId, actorId: auth.profileId, actorName: auth.name, actorRole: auth.role,
+    action: "book.create", entity: "books", entityId: data.id,
+    details: `Menambah buku: "${title}" oleh ${author} (${code}, ${copies} eksemplar)`,
+  });
   return NextResponse.json({ book: data }, { status: 201 });
 }
 export async function DELETE(req: Request) {
@@ -64,7 +70,16 @@ export async function DELETE(req: Request) {
   if (response || !auth) return response ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const demoErr = rejectDemoWrite(auth); if (demoErr) return demoErr;
   const id = new URL(req.url).searchParams.get("id"); const sb = createServerSupabase()!;
+  // Ambil judul dulu agar log penghapusan tetap informatif.
+  const { data: doomed } = await sb.from("books").select("id,title,author,code").eq("id", id).eq("school_id", auth.schoolId).single();
   const { error } = await sb.from("books").delete().eq("id", id).eq("school_id", auth.schoolId);
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (doomed) {
+    logActivity({
+      schoolId: auth.schoolId, actorId: auth.profileId, actorName: auth.name, actorRole: auth.role,
+      action: "book.delete", entity: "books", entityId: doomed.id,
+      details: `Menghapus buku: "${doomed.title}" oleh ${doomed.author} (${doomed.code})`,
+    });
+  }
   return NextResponse.json({ ok: true });
 }

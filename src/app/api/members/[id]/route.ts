@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAuth, rejectDemoWrite } from "@/lib/server/auth";
+import { logActivity } from "@/lib/server/activity";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { normalizeUsername, isValidUsername, syntheticEmail } from "@/lib/username";
@@ -179,10 +180,32 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     }
   }
 
-  // Catat perubahan (best effort: kegagalan log tidak membatalkan ubahan).
-  try {
-    await sb.from("activity_logs").insert({ school_id: auth.schoolId, actor_id: auth.profileId, action: "update_member", entity: "profiles", entity_id: target.id });
-  } catch { /* log bersifat pelengkap */ }
+  // Catat perubahan (fire-and-forget: kegagalan log tidak membatalkan ubahan).
+  // - Reset kata sandi dicatat sebagai aksi tersendiri agar mudah diaudit.
+  // - Perubahan data lain diringkas per field yang berubah; masa berlaku
+  //   kartu disebut eksplisit bila ikut berubah.
+  const changedLabels: string[] = [];
+  const fieldLabel: Record<string, string> = {
+    full_name: "nama", class_name: "kelas", nisn: "NISN", birth_date: "tanggal lahir",
+    gender: "jenis kelamin", parent_name: "nama orang tua/wali", card_valid_until: "masa berlaku kartu",
+  };
+  for (const k of Object.keys(patch)) if (fieldLabel[k]) changedLabels.push(fieldLabel[k]);
+  if (newUsername && newUsername !== oldUsername) changedLabels.push("username");
+  const who = `${target.full_name} (${target.member_code})`;
+  if (newPassword) {
+    logActivity({
+      schoolId: auth.schoolId, actorId: auth.profileId, actorName: auth.name, actorRole: auth.role,
+      action: "member.password_reset", entity: "profiles", entityId: target.id,
+      details: `Reset kata sandi untuk ${who}`,
+    });
+  }
+  if (changedLabels.length > 0) {
+    logActivity({
+      schoolId: auth.schoolId, actorId: auth.profileId, actorName: auth.name, actorRole: auth.role,
+      action: "member.update", entity: "profiles", entityId: target.id,
+      details: `Mengubah data ${who}: ${changedLabels.join(", ")}`,
+    });
+  }
   // Respons TIDAK PERNAH berisi kata sandi maupun email sintetis internal.
   const { user_id, ...safe } = target as Record<string, unknown>;
   void user_id;

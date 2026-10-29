@@ -54,6 +54,9 @@ export default async function Nav() {
     // Tujuannya form di /anggota.
     if (role === "admin") {
       secondary.unshift({ label: "Tambah Admin", href: "/anggota#tambah-admin", icon: "tambah" });
+      // Riwayat aktivitas + status online admin — khusus Admin, karena
+      // /api/activity menolak peran lain di server (403).
+      secondary.unshift({ label: "Aktivitas", href: "/aktivitas", icon: "aktivitas" });
     }
   } else if (member) {
     primary = [beranda, katalog, { label: "Untukku", href: "/untukku", icon: "untukku" }];

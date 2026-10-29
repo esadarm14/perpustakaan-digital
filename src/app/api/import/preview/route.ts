@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAuth, rejectDemoWrite } from "@/lib/server/auth";
+import { logActivity } from "@/lib/server/activity";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { previewImport } from "@/lib/import-utils";
 import { DEMO_BOOKS } from "@/lib/data";
@@ -35,5 +36,14 @@ export async function POST(req: Request) {
     const { error } = await sb.from("books").insert(baru.map((r, i) => ({ school_id: auth.schoolId, code: `BK-${String(maxCode + 1 + i).padStart(4, "0")}`, title: r.title, author: r.author, isbn: r.isbn || null, category: r.category, shelf: r.shelf, copies: r.copies, available: r.copies, publisher: r.publisher || null, series: r.series || null })));
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   }
-  return NextResponse.json({ preview, summary: { baru: baru.length, duplikat: preview.filter((r) => r.status === "Duplikat").length, tidakValid: preview.filter((r) => r.status === "Tidak valid").length } });
+  const duplikat = preview.filter((r) => r.status === "Duplikat").length;
+  const tidakValid = preview.filter((r) => r.status === "Tidak valid").length;
+  if (baru.length > 0) {
+    logActivity({
+      schoolId: auth.schoolId, actorId: auth.profileId, actorName: auth.name, actorRole: auth.role,
+      action: "book.bulk_import", entity: "books", entityId: null,
+      details: `Impor massal buku: ${baru.length} judul baru${duplikat > 0 ? `, ${duplikat} duplikat dilewati` : ""}${tidakValid > 0 ? `, ${tidakValid} baris tidak valid` : ""}`,
+    });
+  }
+  return NextResponse.json({ preview, summary: { baru: baru.length, duplikat, tidakValid } });
 }
