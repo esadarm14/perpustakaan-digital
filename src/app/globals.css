@@ -6,7 +6,10 @@
  * - material-components/material-web, v2.5.0, HEAD b256e6f94b92f77e419668b1f641af3f6fa2af61
  *   (token warna di tokens/, komponen di button/, chips/, fab/, navigation-bar/,
  *   textfield/, card/; lisensi Apache-2.0)
- * - Skema warna baseline M3: primary #6750A4 dari palet primary40 material-web.
+ * - Skema warna baseline M3: primary ungu #6750A4 pada awalnya, DIGANTI
+ *   per permintaan pengguna menjadi dominan biru-putih ala SIMPKB GTK
+ *   (Kemendikbud): header/navigasi dan tombol utama biru, latar dan kartu
+ *   dominan putih, aksen biru muda untuk container/chip aktif.
  * Implementasi di sini adalah CSS sendiri memakai token tersebut, agar tetap
  * ringan tanpa dependensi web-component; tidak ada kode komponen material-web
  * yang ditempel ke repo ini.
@@ -16,37 +19,39 @@
 
 /* ---------- Token warna Material 3 (skema terang baseline) ---------- */
 :root {
-  --md-sys-color-primary: #6750a4;
+  /* Dominan biru-putih ala SIMPKB GTK: primary biru Google (#0B57D0,
+     kontras terhadap putih), container biru muda, permukaan putih. */
+  --md-sys-color-primary: #0b57d0;
   --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #eaddff;
-  --md-sys-color-on-primary-container: #21005d;
-  --md-sys-color-secondary: #625b71;
+  --md-sys-color-primary-container: #d3e3fd;
+  --md-sys-color-on-primary-container: #041e49;
+  --md-sys-color-secondary: #2c5f9e;
   --md-sys-color-on-secondary: #ffffff;
-  --md-sys-color-secondary-container: #e8def8;
-  --md-sys-color-on-secondary-container: #1d192b;
-  --md-sys-color-tertiary: #7d5260;
+  --md-sys-color-secondary-container: #dce8f7;
+  --md-sys-color-on-secondary-container: #0a2a4a;
+  --md-sys-color-tertiary: #1a73e8;
   --md-sys-color-on-tertiary: #ffffff;
-  --md-sys-color-tertiary-container: #ffd8e4;
-  --md-sys-color-on-tertiary-container: #31111d;
+  --md-sys-color-tertiary-container: #e3f0ff;
+  --md-sys-color-on-tertiary-container: #0a2a4a;
   --md-sys-color-error: #b3261e;
   --md-sys-color-on-error: #ffffff;
   --md-sys-color-error-container: #f9dedc;
   --md-sys-color-on-error-container: #410e0b;
-  --md-sys-color-surface: #fef7ff;
-  --md-sys-color-on-surface: #1d1b20;
-  --md-sys-color-surface-variant: #e7e0ec;
-  --md-sys-color-on-surface-variant: #49454f;
+  --md-sys-color-surface: #ffffff;
+  --md-sys-color-on-surface: #1a2433;
+  --md-sys-color-surface-variant: #e1eaf6;
+  --md-sys-color-on-surface-variant: #44546b;
   --md-sys-color-surface-container-lowest: #ffffff;
-  --md-sys-color-surface-container-low: #f7f2fa;
-  --md-sys-color-surface-container: #f3edf7;
-  --md-sys-color-surface-container-high: #ece6f0;
-  --md-sys-color-surface-container-highest: #e6e0e9;
-  --md-sys-color-surface-dim: #ded8e1;
-  --md-sys-color-surface-bright: #fef7ff;
-  --md-sys-color-outline: #79747e;
-  --md-sys-color-outline-variant: #cac4d0;
-  --md-sys-color-inverse-surface: #322f35;
-  --md-sys-color-inverse-on-surface: #f5eff7;
+  --md-sys-color-surface-container-low: #ffffff;
+  --md-sys-color-surface-container: #f0f5ff;
+  --md-sys-color-surface-container-high: #e8effb;
+  --md-sys-color-surface-container-highest: #dce8f7;
+  --md-sys-color-surface-dim: #d9e4f2;
+  --md-sys-color-surface-bright: #ffffff;
+  --md-sys-color-outline: #8fa3c0;
+  --md-sys-color-outline-variant: #c9d6e8;
+  --md-sys-color-inverse-surface: #1a2f4a;
+  --md-sys-color-inverse-on-surface: #eef4fc;
   --md-sys-color-scrim: #000000;
   /* Bentuk M3: small 4, medium 12, large 16, extra-large 28, full 999 */
   --md-sys-shape-small: 4px;
@@ -280,4 +285,31 @@ th { font-size: 14px; font-weight: 500; color: var(--md-sys-color-on-surface-var
   .bottom-nav-item, .bottom-nav-button { font-size: 11px; }
   .bottom-nav-icon { width: 56px; }
   header.top .brand-text { display: none; }
+}
+
+/* ---------- Ilustrasi perpustakaan (gambar WebP lokal, public/images/) ---------- */
+.hero {
+  overflow: hidden; margin: 16px 0;
+  background: linear-gradient(135deg, var(--md-sys-color-primary-container), var(--md-sys-color-tertiary-container));
+}
+.hero-img { display: block; width: 100%; height: 280px; object-fit: cover; }
+.hero-body { padding: 20px; }
+.hero-body h1 { margin-top: 0; }
+.img-card { overflow: hidden; padding: 0; }
+.img-card-img { display: block; width: 100%; height: 180px; object-fit: cover; }
+.img-card-body { padding: 16px 20px 20px; }
+.banner-img { display: block; width: 100%; height: 200px; object-fit: cover; border-radius: var(--md-sys-shape-large); }
+.login-img { display: block; width: 100%; height: 180px; object-fit: cover; border-radius: var(--md-sys-shape-large); margin: 16px 0; }
+.empty-img { display: block; width: 100%; max-width: 420px; height: auto; border-radius: var(--md-sys-shape-large); margin: 0 auto 12px; }
+.book-cover {
+  position: relative; height: 160px; border-radius: var(--md-sys-shape-medium);
+  display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 12px;
+}
+.book-cover-initials { font-size: 40px; font-weight: 700; letter-spacing: 1px; }
+.book-cover-spine { position: absolute; left: 14px; top: 0; bottom: 0; width: 3px; background: rgba(0, 0, 0, 0.12); }
+@media (max-width: 720px) {
+  .hero-img { height: 180px; }
+  .img-card-img, .banner-img { height: 160px; }
+  .login-img { height: 140px; }
+  .book-cover { height: 140px; }
 }

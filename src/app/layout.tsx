@@ -7,7 +7,7 @@ const roboto = Roboto({ subsets: ["latin"], weight: ["400", "500", "700"], varia
 
 export const metadata: Metadata = { title: "Perpustakaan Digital", description: "Katalog, sirkulasi, dan rekomendasi buku sekolah." };
 // viewportFit cover agar padding safe-area (notch / gesture bar) di HP dihormati CSS.
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#6750a4" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0b57d0" };
 export const dynamic = "force-dynamic";
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (<html lang="id"><body className={roboto.variable}><Nav /><main>{children}</main></body></html>);

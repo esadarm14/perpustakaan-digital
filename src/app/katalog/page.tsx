@@ -2,6 +2,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
+import SafeImage from "@/components/SafeImage";
+import BookCover from "@/components/BookCover";
 import { CATEGORIES, DEMO_BOOKS, bookStatus } from "@/lib/data";
 
 export default function Katalog() {
@@ -22,11 +24,16 @@ export default function Katalog() {
     <p className="muted">{list.length} hasil</p>
     <div className="grid">{list.map((b) => (
       <article className="card" key={b.id}>
+        <BookCover title={b.title} />
         <h3><Link href={`/buku/${b.code}`}>{b.title}</Link></h3>
         <p className="muted">{b.author} · {b.category} · {b.shelf}</p>
         <p><span className="badge">{b.code}</span>{bookStatus(b) === "tersedia" ? <span className="badge">Tersedia ({b.available}/{b.copies})</span> : <span className="badge warn">Dipinjam</span>}{b.librarian_pick && <span className="badge">⭐ Pilihan pustakawan</span>}</p>
       </article>))}
     </div>
-    {list.length === 0 && <p>Tidak ada buku yang cocok. Coba kata kunci lain.</p>}
+    {list.length === 0 && <div className="card" style={{ textAlign: "center" }}>
+      <SafeImage src="/images/tumpukan-buku.webp" alt="Tumpukan buku-buku berwarna di atas meja perpustakaan" width={800} height={450} className="empty-img" />
+      <h2>Belum ada buku yang cocok</h2>
+      <p className="muted">Coba kata kunci lain, atau ubah kategori, rak, dan status di atas. Rak perpustakaan masih menunggu buku berikutnya untukmu.</p>
+    </div>}
   </>);
 }
