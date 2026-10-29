@@ -19,7 +19,12 @@ export async function GET() {
     const { data } = await sb.from("profiles").select("*").eq("id", auth.profileId!).single();
     return NextResponse.json({ members: data ? [data] : [] });
   }
-  const { data, error } = await sb.from("profiles").select("*").eq("school_id", auth.schoolId);
+  // Urutan: admin dulu, lalu pustakawan, lalu siswa dikelompokkan per
+  // kelas (I, II, III, IV, V, VI — urutan alfabetis angka Romawi ini sudah
+  // tepat), dan di dalam tiap kelas urut nama A–Z. class_name null
+  // (mis. admin/guru) otomatis di belakang dalam urutan ASC.
+  const { data, error } = await sb.from("profiles").select("*").eq("school_id", auth.schoolId)
+    .order("role", { ascending: true }).order("class_name", { ascending: true }).order("full_name", { ascending: true });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ members: data });
 }

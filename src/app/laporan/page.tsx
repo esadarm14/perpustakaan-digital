@@ -7,7 +7,7 @@ type Report = {
   demo?: boolean; totalLoans: number; late: number; lateRate: number; avgDaysLate: number;
   totalBooks: number; totalCopies: number; availableCopies: number; totalMembers: number;
   turnoverPerCopy: number; turnoverPerTitle: number;
-  trend: { month: string; borrowed: number; returned: number }[];
+  trend: { date: string; borrowed: number; returned: number }[];
   byCategory: { category: string; count: number }[];
   byClass: { class_name: string; count: number }[];
   popularBooks: { title: string; code: string; count: number }[];
@@ -15,6 +15,17 @@ type Report = {
 };
 type BookRow = { code: string; title: string; author: string; isbn?: string; category: string; shelf: string; copies: number; available: number };
 type LoanRow = { book_title?: string; books?: { title?: string }; member_name?: string; profiles?: { full_name?: string }; borrowed_at: string; due_at: string; status: string };
+
+// Format YYYY-MM-DD -> "12 Okt 2026" (nama bulan Indonesia pendek,
+// tanpa bergantung pada locale perangkat).
+const BULAN_PENDEK = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+function formatTanggalPendek(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  const bulan = BULAN_PENDEK[parseInt(m[2], 10) - 1];
+  if (!bulan) return iso;
+  return `${parseInt(m[3], 10)} ${bulan} ${m[1]}`;
+}
 
 // Halaman pengelola: hanya Admin/Pustakawan. Server menolak Anggota
 // (403 dari /api/reports), jadi siswa tidak pernah melihat angka ini.
@@ -65,8 +76,8 @@ export default function Laporan() {
       <div className="card"><div className="stat">{report.totalBooks}</div><div>Judul · {report.totalCopies} eksemplar ({report.availableCopies} tersedia)</div></div>
       <div className="card"><div className="stat">{report.totalMembers}</div><div>Anggota terdaftar</div></div>
     </div>
-    <div className="card"><h2>Tren 12 bulan</h2>{report.trend.every((t) => t.borrowed === 0 && t.returned === 0) ? <p>Belum ada peminjaman dalam 12 bulan terakhir.</p> :
-      <table><thead><tr><th>Bulan</th><th>Peminjaman</th><th>Pengembalian</th></tr></thead><tbody>{report.trend.map((t) => <tr key={t.month}><td>{t.month}</td><td>{t.borrowed}</td><td>{t.returned}</td></tr>)}</tbody></table>}</div>
+    <div className="card"><h2>Tren 30 hari terakhir</h2>{report.trend.every((t) => t.borrowed === 0 && t.returned === 0) ? <p>Belum ada peminjaman dalam 30 hari terakhir.</p> :
+      <table><thead><tr><th>Tanggal</th><th>Peminjaman</th><th>Pengembalian</th></tr></thead><tbody>{report.trend.map((t) => <tr key={t.date}><td>{formatTanggalPendek(t.date)}</td><td>{t.borrowed}</td><td>{t.returned}</td></tr>)}</tbody></table>}</div>
     <div className="card"><h2>Per kategori &amp; buku terpopuler</h2>
       <p>{report.byCategory.length ? report.byCategory.map(({ category, count }) => `${category}: ${count}`).join(" · ") : "Belum ada peminjaman per kategori."}</p>
       <p>{report.byClass.length ? `Kelas teraktif: ${report.byClass.map(({ class_name, count }) => `${class_name} (${count}×)`).join(" · ")}` : "Belum ada peminjaman per kelas."}</p>

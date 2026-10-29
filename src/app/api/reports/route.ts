@@ -4,23 +4,29 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { DEMO_BOOKS, DEMO_LOANS, DEMO_MEMBERS } from "@/lib/data";
 import type { Book, Loan, Member } from "@/lib/types";
 
-function monthKey(d: Date) {
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+// Tren 30 hari terakhir dengan rincian per hari. Batas hari memakai zona
+// Asia/Jakarta (WIB, UTC+7) agar konsisten dengan aturan masa berlaku
+// kartu — tanpa bergantung pada locale perangkat.
+const WIB_OFFSET_MS = 7 * 3600 * 1000;
+function jakartaDayKey(ts: string | Date): string {
+  const d = new Date(new Date(ts).getTime() + WIB_OFFSET_MS);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 }
-function last12Months(now = new Date()) {
+function last30JakartaDays(now = new Date()) {
+  const base = new Date(now.getTime() + WIB_OFFSET_MS);
   const out: string[] = [];
-  for (let i = 11; i >= 0; i--) {
-    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
-    out.push(monthKey(d));
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() - i));
+    out.push(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`);
   }
   return out;
 }
 function compute(books: Book[], loans: Loan[], members: Member[]) {
-  const months = last12Months();
-  const trend = months.map((month) => ({
-    month,
-    borrowed: loans.filter((l) => l.borrowed_at.startsWith(month)).length,
-    returned: loans.filter((l) => l.returned_at && l.returned_at.startsWith(month)).length,
+  const days = last30JakartaDays();
+  const trend = days.map((date) => ({
+    date,
+    borrowed: loans.filter((l) => l.borrowed_at && jakartaDayKey(l.borrowed_at) === date).length,
+    returned: loans.filter((l) => l.returned_at && jakartaDayKey(l.returned_at) === date).length,
   }));
   const bookById = new Map(books.map((b) => [b.id, b]));
   const memberById = new Map(members.map((m) => [m.id, m]));

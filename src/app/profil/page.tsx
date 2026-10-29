@@ -31,20 +31,31 @@ export default async function ProfilSaya() {
       <div className="card"><p>Profil Anda belum ditautkan. <Link href="/lengkapi-profil">Lengkapi data diri</Link> dulu (atau <Link href="/klaim">klaim kode anggota AG-xxxx</Link> bila admin sudah memberikannya).</p>
       <p><Link href="/">← Beranda</Link></p></div></>);
   }
-  const { data: school } = await sb.from("schools").select("name").eq("id", me.school_id).single();
+  // Query independen dijalankan paralel agar halaman tidak menunggu
+  // berurutan: sekolah + (riwayat pinjaman siswa ATAU hitungan anggota &
+  // buku untuk staf) diambil dalam satu Promise.all.
   const isMember = me.role === "member";
   const isAdmin = me.role === "admin";
+  let school: { name?: string | null } | null = null;
   let history: { id: string; borrowed_at: string; due_at: string; returned_at?: string | null; status: string; books?: { title?: string } | null }[] = [];
   let memberCount = 0;
   let bookCount = 0;
   if (isMember) {
-    const { data: loans } = await sb.from("loans").select("*, books(title)").eq("member_id", me.id).eq("school_id", me.school_id).order("borrowed_at", { ascending: false });
-    history = loans ?? [];
+    const [schoolRes, loansRes] = await Promise.all([
+      sb.from("schools").select("name").eq("id", me.school_id).single(),
+      sb.from("loans").select("*, books(title)").eq("member_id", me.id).eq("school_id", me.school_id).order("borrowed_at", { ascending: false }),
+    ]);
+    school = schoolRes.data;
+    history = loansRes.data ?? [];
   } else {
-    const { data: members } = await sb.from("profiles").select("id").eq("school_id", me.school_id);
-    const { data: books } = await sb.from("books").select("id").eq("school_id", me.school_id);
-    memberCount = members?.length ?? 0;
-    bookCount = books?.length ?? 0;
+    const [schoolRes, membersRes, booksRes] = await Promise.all([
+      sb.from("schools").select("name").eq("id", me.school_id).single(),
+      sb.from("profiles").select("id").eq("school_id", me.school_id),
+      sb.from("books").select("id").eq("school_id", me.school_id),
+    ]);
+    school = schoolRes.data;
+    memberCount = membersRes.data?.length ?? 0;
+    bookCount = booksRes.data?.length ?? 0;
   }
   const total = history.length;
   const active = history.filter((l) => l.status === "dipinjam").length;
