@@ -145,8 +145,12 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     const adminSb = createAdminSupabase();
     if (!adminSb) return NextResponse.json({ error: "Service-role Supabase belum dikonfigurasi di server, sehingga akses login tidak bisa diubah. Data pribadi sudah tersimpan; ulangi perubahan login setelah env server dilengkapi." }, { status: 503 });
     if (target.user_id) {
-      const updates: { email?: string; password?: string } = {};
-      if (newUsername && newUsername !== oldUsername) updates.email = syntheticEmail(newUsername);
+      const updates: { email?: string; email_confirm?: boolean; password?: string } = {};
+      // email_confirm: true — email sintetis (.local) tidak bisa menerima
+      // email konfirmasi, jadi akun harus tetap terkonfirmasi setelah
+      // username (email) diganti; kalau tidak, siswa bisa terkunci tidak
+      // bisa masuk bila "Confirm email" aktif di pengaturan Auth.
+      if (newUsername && newUsername !== oldUsername) { updates.email = syntheticEmail(newUsername); updates.email_confirm = true; }
       if (newPassword) updates.password = newPassword;
       const { error: authErr } = await adminSb.auth.admin.updateUserById(target.user_id as string, updates);
       if (authErr) {

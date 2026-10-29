@@ -12,13 +12,50 @@ export async function GET() {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ books: data });
 }
-// POST: hanya admin & pustakawan. DELETE: hanya admin (lihat route hapus di bawah via ?method).
+// POST: hanya admin & pustakawan. Daftar field dibatasi (whitelist)
+// agar tidak bisa menyuntikkan kode BK-xxxx, stok tersedia palsu,
+// atau kolom lain — kode dibuat server, available selalu = copies.
+// ISBN dinormalisasi; bila diisi harus 10/13 digit setelah normalisasi.
+const CODE_RE = /^BK-\d{4}$/;
+function cleanStr(v: unknown): string { return String(v ?? "").trim(); }
 export async function POST(req: Request) {
   const { auth, response } = await requireAuth(["admin", "librarian"]);
   if (response || !auth) return response ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const demoErr = rejectDemoWrite(auth); if (demoErr) return demoErr;
-  const body = await req.json(); const sb = createServerSupabase()!;
-  const { data, error } = await sb.from("books").insert({ ...body, school_id: auth.schoolId }).select().single();
+  let body: unknown;
+  try { body = await req.json(); } catch { return NextResponse.json({ error: "Body JSON tidak valid." }, { status: 400 }); }
+  const b = (body ?? {}) as Record<string, unknown>;
+  const sb = createServerSupabase()!;
+  const title = cleanStr(b.title);
+  const author = cleanStr(b.author);
+  if (!title) return NextResponse.json({ error: "Judul wajib diisi." }, { status: 400 });
+  if (!author) return NextResponse.json({ error: "Penulis wajib diisi." }, { status: 400 });
+  const copiesRaw = Number(b.copies ?? 1);
+  const copies = Number.isFinite(copiesRaw) ? Math.max(1, Math.min(999, Math.floor(copiesRaw))) : 1;
+  const isbn = cleanStr(b.isbn).replace(/[^0-9Xx]/g, "");
+  if (isbn && ![10, 13].includes(isbn.length)) {
+    return NextResponse.json({ error: "Format ISBN tidak valid (harus 10 atau 13 digit)." }, { status: 400 });
+  }
+  const category = cleanStr(b.category) || "Umum";
+  const shelf = cleanStr(b.shelf) || "-";
+  const publisher = cleanStr(b.publisher) || null;
+  const series = cleanStr(b.series) || null;
+  // Kode BK-xxxx selalu dibuat server dari nomor terbesar yang ada
+  // (bukan dari jumlah baris) agar tidak dipakai ulang setelah hapus —
+  // kode yang dipakai ulang akan merusak label QR fisik yang ditempel.
+  const { data: codes, error: codeErr } = await sb.from("books").select("code").eq("school_id", auth.schoolId);
+  if (codeErr) return NextResponse.json({ error: codeErr.message }, { status: 500 });
+  let maxCode = 0;
+  for (const r of codes ?? []) {
+    const m = CODE_RE.exec(String((r as { code?: string }).code ?? ""));
+    if (m) maxCode = Math.max(maxCode, parseInt(m[1], 10));
+  }
+  if (maxCode >= 9999) return NextResponse.json({ error: "Tidak ada kode BK-xxxx kosong yang tersisa di sekolah ini." }, { status: 409 });
+  const code = `BK-${String(maxCode + 1).padStart(4, "0")}`;
+  const { data, error } = await sb.from("books").insert({
+    school_id: auth.schoolId, code, title, author, isbn: isbn || null,
+    category, shelf, copies, available: copies, publisher, series,
+  }).select().single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ book: data }, { status: 201 });
 }

@@ -45,6 +45,21 @@ export function deriveUsernameBase(fullName: string): string {
   return `${parts[0]}.${parts[parts.length - 1]}`;
 }
 
+// Perbandingan nama untuk verifikasi klaim kode AG-xxxx: normalisasi
+// huruf kecil, tanpa diakritik, spasi ganda diringkas. Mencegah
+// pengambilalihan profil oleh penebak kode — penyerang yang menebak
+// kode 4 digit tetap harus mengetahui ejaan nama pemiliknya.
+export function normalizeName(raw: unknown): string {
+  return String(raw ?? "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+
+    .toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+}
+export function namesMatch(a: unknown, b: unknown): boolean {
+  const na = normalizeName(a); const nb = normalizeName(b);
+  return na.length > 0 && na === nb;
+}
+
 // Username unik di dalam himpunan yang sudah dipakai: bila bentrok,
 // ditambah angka 2, 3, dst. Tidak mengubah himpunan pemanggil.
 export function uniqueUsername(base: string, taken: Set<string>): string {

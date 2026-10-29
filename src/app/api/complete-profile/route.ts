@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
+import { namesMatch } from "@/lib/username";
 
 // Melengkapi profil untuk pengguna yang SUDAH login (mis. lewat Google)
 // tetapi BELUM punya profil. Route ini sengaja TIDAK memakai requireAuth,
@@ -49,9 +50,15 @@ export async function POST(req: Request) {
 
   if (member_code) {
     // Tautkan ke profil kosong yang sudah dibuat admin untuk sekolah ini.
-    const { data: target } = await adminSb.from("profiles").select("id,user_id,role,class_name").eq("school_id", school_id).eq("member_code", member_code).single();
+    const { data: target } = await adminSb.from("profiles").select("id,user_id,role,class_name,full_name").eq("school_id", school_id).eq("member_code", member_code).single();
     if (!target) return NextResponse.json({ error: "Kode anggota tidak ditemukan di sekolah ini." }, { status: 404 });
     if (target.user_id) return NextResponse.json({ error: "Kode ini sudah ditautkan ke akun lain." }, { status: 409 });
+    // Anti-pengambilalihan: kode AG-xxxx hanya 4 digit sehingga bisa
+    // ditebak; penautan wajib disertai nama lengkap yang cocok
+    // (normalisasi) dengan nama di profil. Lihat /api/claim.
+    if (!namesMatch(full_name, String((target as Record<string, unknown>).full_name ?? ""))) {
+      return NextResponse.json({ error: "Nama tidak cocok dengan data pemilik kode ini. Periksa ejaan nama Anda, atau minta bantuan admin." }, { status: 403 });
+    }
     // Peran dipertahankan dari profil yang dibuat admin (bisa member,
     // pustakawan, atau admin); form ini TIDAK PERNAH menaikkan peran.
     // Nama/kelas dari form dipakai bila profil itu belum punya nama yang

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { USERNAME_DOMAIN } from "@/lib/username";
 
 // Halaman profil pribadi: HANYA data pemilik sesi yang sedang login.
 // Keamanan berlapis: (1) RLS Supabase — Anggota hanya bisa membaca profil
@@ -54,7 +55,11 @@ export default async function ProfilSaya() {
       <p><strong>Peran:</strong> {ROLE_LABEL[me.role] ?? me.role}</p>
       <p><strong>Kelas:</strong> {me.class_name || "—"}</p>
       <p><strong>Sekolah:</strong> {school?.name ?? "—"}</p>
-      <p><strong>Email akun:</strong> {user.email ?? "—"}</p>
+      {/* Email sintetis internal (username@login.perpustakaan.local) TIDAK
+          PERNAH ditampilkan ke pengguna — untuk akun username tampilkan
+          username-nya; email asli (mis. Google) boleh tampil apa adanya. */}
+      <p><strong>{String(user.email ?? "").endsWith(`@${USERNAME_DOMAIN}`) ? "Username" : "Email akun"}:</strong>{" "}
+        {String(user.email ?? "").endsWith(`@${USERNAME_DOMAIN}`) ? (me.username || "—") : (user.email ?? "—")}</p>
       <p>
         <Link href="/">← Beranda</Link>
         {isAdmin && (<span> · <Link href="/anggota#tambah-admin">Tambah Admin</Link></span>)}
