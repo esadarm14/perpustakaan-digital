@@ -445,3 +445,13 @@ body, main { overflow-x: clip; }
   .scene-3d > img, .book-cover { transition: none; transform: none; }
   .scene-3d > img { box-shadow: 0 2px 8px rgba(4, 30, 73, 0.18); }
 }
+
+/* ---------- Footer situs: tautan Kebijakan Privasi (dibutuhkan Google OAuth) ---------- */
+.site-footer {
+  display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: center;
+  padding: 20px 16px calc(28px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  color: var(--md-sys-color-on-surface-variant, #444746);
+  font-size: 14px; text-align: center; background: var(--md-sys-color-surface);
+}
+.site-footer a { color: var(--md-sys-color-primary); font-weight: 500; }
