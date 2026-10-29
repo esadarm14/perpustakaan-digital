@@ -121,8 +121,31 @@ header.top nav.desktop-nav a {
   display: inline-flex; align-items: center; font-weight: 500;
 }
 header.top nav.desktop-nav a:hover { background: var(--md-sys-color-surface-container); text-decoration: none; }
-header.top .account { margin-left: auto; font-size: 14px; white-space: nowrap; }
+header.top .account { margin-left: auto; font-size: 14px; white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 header.top .account a { color: var(--md-sys-color-primary); font-weight: 500; }
+/* ---------- Chip profil pojok kanan atas (klik ke /profil) ---------- */
+.profile-chip {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container) !important;
+  border-radius: var(--md-sys-shape-full);
+  padding: 4px 14px 4px 4px; text-decoration: none; min-height: 48px;
+}
+.profile-chip:hover { text-decoration: none; filter: brightness(0.97); }
+.profile-avatar {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--md-sys-color-primary); color: #fff; font-weight: 700; font-size: 15px;
+}
+.profile-text { display: inline-flex; flex-direction: column; line-height: 1.25; text-align: left; }
+.profile-name { font-weight: 700; font-size: 14px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-role { font-weight: 400; font-size: 12px; opacity: 0.85; }
+.change-account { white-space: nowrap; }
+@media (max-width: 560px) {
+  .profile-name { max-width: 110px; }
+  .profile-role { display: none; }
+  .profile-chip { padding-right: 10px; }
+}
 
 /* ---------- Konten ---------- */
 main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; }

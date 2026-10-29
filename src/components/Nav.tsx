@@ -9,15 +9,26 @@ import BottomNav, { type NavItem } from "./BottomNav";
 // navigasi ini hanya menyembunyikan menu yang tidak relevan.
 // Tampilan mengikuti Material 3: top app bar di desktop, navigation bar
 // bawah di HP (destinasi utama + sheet "Lainnya" untuk sisanya).
+// Label peran yang tampil di chip profil (Siswa, bukan "Anggota").
+const PROFILE_ROLE_LABEL: Record<Role, string> = {
+  admin: "Admin Perpustakaan", librarian: "Pustakawan", member: "Siswa",
+};
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 export default async function Nav() {
   let role: Role | null = null;
   let linked = false;
+  let profileName = "";
   const sb = createServerSupabase();
   if (sb) {
     const { data: { user } } = await sb.auth.getUser();
     if (user) {
-      const { data: profile } = await sb.from("profiles").select("role").eq("user_id", user.id).single();
-      if (profile) { role = profile.role as Role; linked = true; }
+      const { data: profile } = await sb.from("profiles").select("role, full_name").eq("user_id", user.id).single();
+      if (profile) { role = profile.role as Role; linked = true; profileName = profile.full_name ?? ""; }
     }
   }
   const staff = role === "admin" || role === "librarian";
@@ -62,8 +73,17 @@ export default async function Nav() {
           {all.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
         </nav>
         <span className="account">
-          {linked ? (
-            <span>{staff ? "Pengelola" : "Siswa"} · <Link href="/login">Ganti akun</Link></span>
+          {linked && role ? (
+            <>
+              <Link href="/profil" className="profile-chip" aria-label={`Profil ${profileName || "pengguna"}`}>
+                <span className="profile-avatar" aria-hidden="true">{initials(profileName)}</span>
+                <span className="profile-text">
+                  <span className="profile-name">{profileName || "Pengguna"}</span>
+                  <span className="profile-role">{PROFILE_ROLE_LABEL[role]}</span>
+                </span>
+              </Link>
+              <Link href="/login" className="change-account">Ganti akun</Link>
+            </>
           ) : (
             <span><Link href="/login">Masuk</Link> · <Link href="/klaim">Klaim AG-xxxx</Link></span>
           )}

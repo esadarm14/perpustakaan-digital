@@ -1,0 +1,78 @@
+import Link from "next/link";
+import ConfigBanner from "@/components/ConfigBanner";
+import { createServerSupabase } from "@/lib/supabase/server";
+
+// Halaman profil pribadi: HANYA data pemilik sesi yang sedang login.
+// Keamanan berlapis: (1) RLS Supabase — Anggota hanya bisa membaca profil
+// dan loans miliknya sendiri, staf hanya sekolahnya sendiri; (2) halaman
+// ini tidak pernah menerima kode anggota orang lain sebagai parameter,
+// jadi tidak ada jalan untuk membuka profil orang lain dari sini.
+const ROLE_LABEL: Record<string, string> = {
+  admin: "Admin Perpustakaan", librarian: "Pustakawan", member: "Siswa",
+};
+export default async function ProfilSaya() {
+  const sb = createServerSupabase();
+  if (!sb) {
+    return (<><h1>Profil Saya</h1><ConfigBanner />
+      <div className="card"><p>Supabase belum dikonfigurasi, jadi profil nyata belum bisa ditampilkan.</p>
+      <p><Link href="/">← Beranda</Link></p></div></>);
+  }
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) {
+    return (<><h1>Profil Saya</h1><ConfigBanner />
+      <div className="card"><p>Silakan <Link href="/login">masuk</Link> dulu untuk melihat profil Anda.</p>
+      <p><Link href="/">← Beranda</Link></p></div></>);
+  }
+  const { data: me } = await sb.from("profiles").select("*").eq("user_id", user.id).single();
+  if (!me) {
+    return (<><h1>Profil Saya</h1><ConfigBanner />
+      <div className="card"><p>Profil Anda belum ditautkan. <Link href="/klaim">Klaim kode anggota AG-xxxx</Link> dulu.</p>
+      <p><Link href="/">← Beranda</Link></p></div></>);
+  }
+  const { data: school } = await sb.from("schools").select("name").eq("id", me.school_id).single();
+  const isMember = me.role === "member";
+  const isAdmin = me.role === "admin";
+  let history: { id: string; borrowed_at: string; due_at: string; returned_at?: string | null; status: string; books?: { title?: string } | null }[] = [];
+  let memberCount = 0;
+  let bookCount = 0;
+  if (isMember) {
+    const { data: loans } = await sb.from("loans").select("*, books(title)").eq("member_id", me.id).eq("school_id", me.school_id).order("borrowed_at", { ascending: false });
+    history = loans ?? [];
+  } else {
+    const { data: members } = await sb.from("profiles").select("id").eq("school_id", me.school_id);
+    const { data: books } = await sb.from("books").select("id").eq("school_id", me.school_id);
+    memberCount = members?.length ?? 0;
+    bookCount = books?.length ?? 0;
+  }
+  const total = history.length;
+  const active = history.filter((l) => l.status === "dipinjam").length;
+  const returned = history.filter((l) => l.status === "dikembalikan").length;
+  const late = history.filter((l) => l.status === "terlambat").length;
+  return (<><h1>Profil Saya</h1><ConfigBanner />
+    <div className="card"><h2 style={{ marginTop: 0 }}>{me.full_name}</h2>
+      <p><strong>Kode anggota:</strong> {me.member_code}</p>
+      <p><strong>Peran:</strong> {ROLE_LABEL[me.role] ?? me.role}</p>
+      <p><strong>Kelas:</strong> {me.class_name || "—"}</p>
+      <p><strong>Sekolah:</strong> {school?.name ?? "—"}</p>
+      <p><strong>Email akun:</strong> {user.email ?? "—"}</p>
+      <p>
+        <Link href="/">← Beranda</Link>
+        {isAdmin && (<span> · <Link href="/anggota#tambah-admin">Tambah Admin</Link></span>)}
+        <span> · <Link href="/login">Ganti akun</Link></span>
+      </p>
+    </div>
+    {isMember ? (<>
+      <div className="card"><h2 style={{ marginTop: 0 }}>Ringkasan peminjaman saya</h2>
+        <p>{total} peminjaman · {active} sedang dipinjam · {returned} dikembalikan · {late} terlambat</p></div>
+      <div className="card"><h2 style={{ marginTop: 0 }}>Riwayat peminjaman saya</h2>
+        {history.length === 0 ? <p>Belum ada peminjaman.</p> : <table><thead><tr><th>Buku</th><th>Pinjam</th><th>Jatuh tempo</th><th>Status</th></tr></thead>
+        <tbody>{history.map((l) => <tr key={l.id}><td>{l.books?.title ?? "—"}</td><td>{l.borrowed_at}</td><td>{l.due_at}</td><td>{l.status}</td></tr>)}</tbody></table>}
+        <p><Link href="/untukku">Lihat rekomendasi untukku →</Link></p></div>
+    </>) : (<>
+      <div className="card"><h2 style={{ marginTop: 0 }}>Ringkasan sekolah</h2>
+        <p>{memberCount} anggota terdaftar · {bookCount} judul buku di katalog sekolah ini.</p>
+        <p className="muted">Data personal anggota lain tidak ditampilkan di halaman ini; daftar dan profil anggota ada di halaman Anggota untuk pengelola.</p>
+        <p><Link href="/anggota">Kelola anggota →</Link> · <Link href="/laporan">Lihat laporan →</Link></p></div>
+    </>)}
+  </>);
+}

@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import ConfigBanner from "@/components/ConfigBanner";
 import SafeImage from "@/components/SafeImage";
 import { createClient } from "@/lib/supabase/client";
@@ -28,7 +27,6 @@ function matchesMode(role: Role, mode: LoginMode): boolean {
 }
 
 export default function Login() {
-  const router = useRouter();
   const [mode, setMode] = useState<LoginMode>("student");
   const [msg, setMsg] = useState("");
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -45,18 +43,21 @@ export default function Login() {
     const { data: profile } = await sb.from("profiles").select("role").eq("user_id", user.id).single();
     if (!profile) {
       setMsg("Profil belum ditautkan ke akun ini. Anda akan diarahkan ke halaman klaim kode anggota.");
-      window.setTimeout(() => router.push("/klaim"), 1800);
+      // Muat ulang penuh (bukan router.push): komponen navigasi server
+      // harus dirender ulang dengan sesi baru, supaya chip profil langsung
+      // tampil di pojok kanan atas dan tidak tertinggal header lama.
+      window.setTimeout(() => { window.location.href = "/klaim"; }, 1800);
       return;
     }
     const role = profile.role as Role;
     if (!matchesMode(role, mode)) {
       const correct = targetForRole(role);
       setMsg(`Akun ini terdaftar sebagai ${ROLES[role]} (${role}), bukan ${MODE_INFO[mode].title}. Anda akan diarahkan ke area yang sesuai peran Anda.`);
-      window.setTimeout(() => router.push(correct), 1800);
+      window.setTimeout(() => { window.location.href = correct; }, 1800);
       return;
     }
     setMsg(`Berhasil masuk sebagai ${ROLES[role]}. Mengarahkan ke ${MODE_INFO[mode].title === "Administrator" ? "Sirkulasi" : "Untukku"}…`);
-    router.push(MODE_INFO[mode].target);
+    window.setTimeout(() => { window.location.href = MODE_INFO[mode].target; }, 600);
   };
   return (<><h1>Masuk</h1><ConfigBanner />
     <div className="scene-3d"><SafeImage src="/images/hero-perpustakaan.webp" alt="Ruang perpustakaan sekolah yang terang dengan rak-rak buku dan meja baca" width={1200} height={500} priority className="login-img" /></div>
