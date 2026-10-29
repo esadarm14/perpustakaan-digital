@@ -105,10 +105,10 @@ header.top {
   background: var(--md-sys-color-surface);
   color: var(--md-sys-color-on-surface);
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
-  padding: 12px 20px; display: flex; gap: 12px; align-items: center;
+  padding: 12px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: nowrap;
 }
 header.top a { color: var(--md-sys-color-on-surface); }
-header.top .brand { font-weight: 500; font-size: 20px; line-height: 28px; white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; }
+header.top .brand { font-weight: 500; font-size: 20px; line-height: 28px; white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; flex: none; }
 header.top .brand-mark {
   display: inline-flex; align-items: center; justify-content: center;
   width: 40px; height: 40px; border-radius: var(--md-sys-shape-medium);
@@ -121,13 +121,52 @@ header.top .brand-logo { height: 32px; width: auto; display: block; flex: none; 
 @media (max-width: 720px) {
   header.top .brand-logo { height: 28px; }
 }
-header.top nav.desktop-nav { display: flex; gap: 4px; flex-wrap: wrap; font-size: 14px; }
+/* Navigasi desktop: SATU baris, tidak pernah melipat. Tautan utama tampil
+   langsung; sisanya masuk dropdown "Lainnya" (lihat DesktopMoreMenu). */
+header.top nav.desktop-nav { display: flex; gap: 2px; flex-wrap: nowrap; align-items: center; font-size: 14px; flex: 1 1 auto; min-width: 0; }
 header.top nav.desktop-nav a {
-  padding: 10px 14px; border-radius: var(--md-sys-shape-full); min-height: 48px;
-  display: inline-flex; align-items: center; font-weight: 500;
+  padding: 10px 12px; border-radius: var(--md-sys-shape-full); min-height: 48px;
+  display: inline-flex; align-items: center; font-weight: 500; white-space: nowrap; flex: none;
 }
 header.top nav.desktop-nav a:hover { background: var(--md-sys-color-surface-container); text-decoration: none; }
-header.top .account { margin-left: auto; font-size: 14px; white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+/* Dropdown "Lainnya": tombol sejajar tautan utama, menu turun sejajar kanan. */
+.more-menu { position: relative; flex: none; }
+.more-menu-button {
+  padding: 10px 12px; border-radius: var(--md-sys-shape-full); min-height: 48px;
+  display: inline-flex; align-items: center; gap: 6px; font-weight: 500; font-size: 14px;
+  background: transparent; border: 0; color: var(--md-sys-color-on-surface);
+  cursor: pointer; white-space: nowrap;
+}
+.more-menu-button:hover { background: var(--md-sys-color-surface-container); }
+.more-menu-caret { transition: transform 160ms ease; flex: none; }
+.more-menu-caret.open { transform: rotate(180deg); }
+.more-menu-list {
+  position: absolute; top: calc(100% + 8px); right: 0; min-width: 230px;
+  background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-medium);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  padding: 8px; z-index: 40;
+}
+.more-menu-item {
+  display: flex; align-items: center; min-height: 48px; padding: 10px 14px;
+  border-radius: var(--md-sys-shape-small); font-weight: 500; font-size: 14px; white-space: nowrap;
+}
+.more-menu-item:hover { background: var(--md-sys-color-surface-container); text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .more-menu-caret { transition: none; } }
+/* Desktop sempit (1024–1280px): kecilkan padding/gap secara proporsional
+   agar header tetap satu baris, bukan melipat. */
+@media (min-width: 1024px) and (max-width: 1280px) {
+  header.top { padding: 10px 12px; gap: 8px; }
+  header.top .brand { font-size: 17px; gap: 8px; }
+  header.top nav.desktop-nav { gap: 0; font-size: 13px; }
+  header.top nav.desktop-nav a { padding: 10px 10px; }
+  .more-menu-button { padding: 10px 10px; font-size: 13px; }
+  header.top .account { gap: 6px; font-size: 13px; }
+  .profile-chip { padding: 4px 10px 4px 4px; }
+  .profile-name { max-width: 110px; }
+}
+header.top .account { margin-left: auto; font-size: 14px; white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; flex-wrap: nowrap; justify-content: flex-end; flex: none; }
 header.top .account a { color: var(--md-sys-color-primary); font-weight: 500; }
 /* ---------- Chip profil pojok kanan atas (klik ke /profil) ---------- */
 .profile-chip {

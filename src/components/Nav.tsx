@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { Role } from "@/lib/types";
 import BottomNav, { type NavItem } from "./BottomNav";
+import DesktopMoreMenu from "./DesktopMoreMenu";
 import SafeImage from "./SafeImage";
 
 // Navigasi berbasis peran SERVER: peran dibaca dari tabel profiles lewat
@@ -38,7 +39,6 @@ export default async function Nav() {
   const katalog: NavItem = { label: "Katalog", href: "/katalog", icon: "katalog" };
   let primary: NavItem[] = [beranda, katalog];
   let secondary: NavItem[] = [];
-  let all: NavItem[] = [beranda, katalog];
   if (staff) {
     primary = [beranda, katalog, { label: "Sirkulasi", href: "/sirkulasi", icon: "sirkulasi" }, { label: "Anggota", href: "/anggota", icon: "anggota" }];
     secondary = [
@@ -49,19 +49,16 @@ export default async function Nav() {
       { label: "Pengaturan", href: "/pengaturan", icon: "pengaturan" },
     ];
     // Entri "Tambah Admin" hanya untuk Admin (bukan Pustakawan), karena
-    // hanya Admin yang boleh POST /api/members di server. Di desktop ia
-    // muncul di navigasi atas (lewat `all`), di HP ia muncul di sheet
-    // "Lainnya" (lewat `secondary`). Tujuannya form di /anggota.
+    // hanya Admin yang boleh POST /api/members di server. Ia masuk ke
+    // dropdown "Lainnya" di desktop dan sheet "Lainnya" di HP.
+    // Tujuannya form di /anggota.
     if (role === "admin") {
       secondary.unshift({ label: "Tambah Admin", href: "/anggota#tambah-admin", icon: "tambah" });
     }
-    all = [...primary, ...secondary];
   } else if (member) {
     primary = [beranda, katalog, { label: "Untukku", href: "/untukku", icon: "untukku" }];
-    all = primary;
   } else {
     primary = [beranda, katalog, { label: "Masuk", href: "/login", icon: "masuk" }];
-    all = primary;
   }
   return (
     <>
@@ -73,7 +70,8 @@ export default async function Nav() {
           <span className="brand-text">Perpustakaan Digital</span>
         </Link>
         <nav className="desktop-nav" aria-label="Navigasi utama">
-          {all.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
+          {primary.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
+          <DesktopMoreMenu items={secondary} />
         </nav>
         <span className="account">
           {linked && role ? (
