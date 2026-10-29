@@ -13,6 +13,59 @@ export default function Anggota() {
   const [state, setState] = useState<"loading" | "login" | "ready" | "error">("loading");
   const [isAdmin, setIsAdmin] = useState(false);
   const [formMsg, setFormMsg] = useState("");
+  // Impor massal siswa (Admin saja). Kata sandi hasil impor TIDAK PERNAH
+  // dirender di halaman ini — hanya tersedia lewat unduhan CSV sekali,
+  // yang harus disimpan privat oleh admin, lalu dihapus dari layar.
+  const [bulkText, setBulkText] = useState("");
+  const [bulkMsg, setBulkMsg] = useState("");
+  const [bulkBusy, setBulkBusy] = useState(false);
+  type BulkResult = { full_name: string; class_name: string; member_code?: string; username?: string; password?: string; ok: boolean; error?: string };
+  const [bulkResults, setBulkResults] = useState<BulkResult[] | null>(null);
+  function parseBulkCsv(text: string): { full_name: string; class_name: string }[] {
+    const rows: string[][] = [];
+    let cur = "", row: string[] = [], inQ = false;
+    const pushRow = () => { row.push(cur); rows.push(row); row = []; cur = ""; };
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQ) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else inQ = false; } else cur += ch; }
+      else if (ch === '"') inQ = true;
+      else if (ch === ",") { row.push(cur); cur = ""; }
+      else if (ch === "\n") pushRow();
+      else if (ch !== "\r") cur += ch;
+    }
+    if (cur !== "" || row.length > 0) pushRow();
+    return rows.map((r) => ({ full_name: (r[0] ?? "").trim(), class_name: (r[1] ?? "").trim() }))
+      .filter((s, idx) => s.full_name !== "" && !(idx === 0 && s.full_name.toLowerCase() === "nama_lengkap"));
+  }
+  const bulkParsed = parseBulkCsv(bulkText);
+  const bulkDupes = bulkParsed.map((s) => s.full_name.toLowerCase())
+    .filter((n, i, a) => a.indexOf(n) !== i);
+  const bulkPerClass = new Map<string, number>();
+  bulkParsed.forEach((s) => bulkPerClass.set(s.class_name || "—", (bulkPerClass.get(s.class_name || "—") ?? 0) + 1));
+  const runBulkImport = async () => {
+    setBulkMsg(""); setBulkResults(null);
+    if (bulkParsed.length === 0) { setBulkMsg("Tidak ada baris siswa untuk diimpor."); return; }
+    setBulkBusy(true);
+    try {
+      const res = await fetch("/api/members/bulk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ students: bulkParsed }) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) { setBulkMsg(`Gagal: ${j.error ?? res.status}`); if (j.results) setBulkResults(j.results); return; }
+      setBulkResults(j.results ?? []);
+      setBulkMsg(`Impor selesai: ${j.success} berhasil, ${j.failed} gagal. Unduh CSV hasil di bawah — file itu berisi kata sandi, simpan privat dan jangan dibagikan di grup.`);
+      const mres = await fetch("/api/members");
+      if (mres.ok) setMembers((await mres.json()).members ?? []);
+    } catch { setBulkMsg("Gagal menghubungi server."); } finally { setBulkBusy(false); }
+  };
+  const downloadBulkCsv = () => {
+    if (!bulkResults) return;
+    const esc = (v: string) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const lines = ["nama_lengkap,kelas,kode_anggota,username,kata_sandi",
+      ...bulkResults.filter((r) => r.ok).map((r) => [r.full_name, r.class_name, r.member_code ?? "", r.username ?? "", r.password ?? ""].map(esc).join(","))];
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "akun-siswa-perpustakaan.csv"; a.click();
+    URL.revokeObjectURL(a.href);
+  };
   useEffect(() => {
     (async () => {
       const res = await fetch("/api/members");
@@ -73,6 +126,26 @@ export default function Anggota() {
         <label>Kata sandi akses login (opsional, minimal 8 karakter) <input name="password" type="password" autoComplete="new-password" /></label>
         <button type="submit">Tambah</button>{formMsg && <p>{formMsg}</p>}
       </form></div>)}
+    {isAdmin && (<div className="card"><h2>Impor massal siswa</h2>
+      <p className="muted">Hanya Admin. Unggah file CSV dengan header <code>nama_lengkap,kelas</code> atau tempel daftarnya di bawah, lalu periksa pratinjau sebelum mengirim. Untuk tiap siswa, sistem membuat profil (kode AG-xxxx otomatis, melewati AG-9001), username dari nama, kata sandi acak, dan akun loginnya. Kata sandi tidak ditampilkan di halaman ini — unduh CSV hasilnya dan simpan privat.</p>
+      <label>File CSV <input type="file" accept=".csv,text/csv" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setBulkText(await f.text()); }} /></label>
+      <label style={{ display: "block", marginTop: 12 }}>Atau tempel daftar CSV <textarea value={bulkText} onChange={(e) => setBulkText(e.target.value)} rows={6} placeholder={"nama_lengkap,kelas\nALINSYA NURILAYANTI,I"} /></label>
+      {bulkParsed.length > 0 && (<div style={{ marginTop: 12 }}>
+        <p><strong>Pratinjau:</strong> {bulkParsed.length} siswa — {[...bulkPerClass.entries()].map(([k, v]) => `${k}: ${v}`).join(", ")}</p>
+        {bulkDupes.length > 0 && <p style={{ color: "#b3261e" }}>Peringatan: nama duplikat di daftar: {[...new Set(bulkDupes)].join(", ")} — baris duplikat terhadap anggota yang sudah ada akan ditolak server per baris.</p>}
+        <button type="button" onClick={runBulkImport} disabled={bulkBusy}>{bulkBusy ? "Mengimpor…" : `Impor ${bulkParsed.length} siswa`}</button>
+      </div>)}
+      {bulkMsg && <p>{bulkMsg}</p>}
+      {bulkResults && (<div style={{ marginTop: 12 }}>
+        <p><strong>Hasil impor:</strong> {bulkResults.filter((r) => r.ok).length} berhasil, {bulkResults.filter((r) => !r.ok).length} gagal. Kolom kata sandi sengaja tidak ditampilkan di sini.</p>
+        <table><thead><tr><th>Nama</th><th>Kelas</th><th>Kode</th><th>Username</th><th>Status</th></tr></thead>
+        <tbody>{bulkResults.map((r, i) => (<tr key={i}><td>{r.full_name}</td><td>{r.class_name}</td><td>{r.member_code ?? "—"}</td><td>{r.username ?? "—"}</td><td>{r.ok ? "Berhasil" : `Gagal: ${r.error ?? ""}`}</td></tr>))}</tbody></table>
+        <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+          <button type="button" onClick={downloadBulkCsv}>Unduh CSV akun (berisi kata sandi — simpan privat)</button>
+          <button type="button" className="secondary" onClick={() => setBulkResults(null)}>Hapus hasil dari layar</button>
+        </div>
+      </div>)}
+    </div>)}
     <div className="card">{members.length === 0 ? <p>Belum ada anggota terdaftar.</p> :
       <table><thead><tr><th>Kode</th><th>Nama</th><th>Kelas</th><th>Peran</th></tr></thead>
       <tbody>{members.map((m) => <tr key={m.id}><td><Link href={`/anggota/${m.member_code}`}>{m.member_code}</Link></td><td>{m.full_name}</td><td>{m.class_name || "—"}</td><td>{ROLE_NAMES[m.role]}</td></tr>)}</tbody></table>}</div>

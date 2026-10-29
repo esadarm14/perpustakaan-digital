@@ -28,3 +28,31 @@ export function isValidUsername(username: string): boolean {
 export function syntheticEmail(username: string): string {
   return `${username}@${USERNAME_DOMAIN}`;
 }
+
+// Turunan username dari nama lengkap untuk impor massal: huruf kecil,
+// tanpa diakritik, format nama.depan.nama.belakang (atau satu token bila
+// hanya satu kata). Karakter selain huruf/angka diubah menjadi titik,
+// titik berlebih diringkas, dan apostrof dibuang. Bila hasilnya tidak
+// valid, pemanggil memakai awalan "siswa".
+export function deriveUsernameBase(fullName: string): string {
+  const cleaned = String(fullName ?? "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/['']/g, "")
+    .replace(/[^a-z0-9]+/g, ".").replace(/\.+/g, ".").replace(/^\.|\.$/g, "");
+  if (!cleaned) return "";
+  const parts = cleaned.split(".");
+  if (parts.length === 1) return parts[0];
+  return `${parts[0]}.${parts[parts.length - 1]}`;
+}
+
+// Username unik di dalam himpunan yang sudah dipakai: bila bentrok,
+// ditambah angka 2, 3, dst. Tidak mengubah himpunan pemanggil.
+export function uniqueUsername(base: string, taken: Set<string>): string {
+  const start = isValidUsername(base) ? base : "siswa";
+  if (!taken.has(start)) return start;
+  for (let n = 2; n <= 9999; n++) {
+    const candidate = `${start}${n}`;
+    if (candidate.length <= 30 && !taken.has(candidate)) return candidate;
+  }
+  return `${start}${Date.now() % 100000}`;
+}
