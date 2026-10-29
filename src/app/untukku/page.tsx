@@ -41,7 +41,7 @@ export default function Untukku() {
   if (state === "error" || !me) return (<><h1>Untukku</h1><ConfigBanner /><div className="card"><p>Gagal memuat data Anda. Coba lagi.</p></div></>);
 
   return (<><h1>Untukku</h1><ConfigBanner />
-    <SafeImage src="/images/sudut-baca.webp" alt="Sudut baca yang nyaman dengan kursi dan lampu baca di dekat rak buku" width={1200} height={500} className="banner-img" />
+    <div className="scene-3d"><SafeImage src="/images/sudut-baca.webp" alt="Sudut baca yang nyaman dengan kursi dan lampu baca di dekat rak buku" width={1200} height={500} className="banner-img" /></div>
     <p className="muted">Masuk sebagai {me.full_name}{me.member_code ? ` (${me.member_code}${me.class_name ? `, kelas ${me.class_name}` : ""})` : ""}.</p>
     {me.role !== "member" && !me.demo && <p className="muted">Anda masuk sebagai pengelola; rekomendasi di bawah dihitung dari profil Anda sendiri. Siswa melihat rekomendasi dari riwayat pinjamannya masing-masing.</p>}
     <div className="card"><h2>Rekomendasi untukmu</h2>

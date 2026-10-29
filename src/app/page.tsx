@@ -7,7 +7,7 @@ export default function Home() {
   const dipinjam = DEMO_LOANS.filter((l) => l.status === "dipinjam").length; const terlambat = DEMO_LOANS.filter((l) => l.status === "terlambat").length;
   return (<>
     <section className="card hero">
-      <SafeImage src="/images/hero-perpustakaan.webp" alt="Ruang perpustakaan sekolah yang terang dengan rak-rak buku dan meja baca" width={1200} height={630} priority className="hero-img" />
+      <div className="scene-3d"><SafeImage src="/images/hero-perpustakaan.webp" alt="Ruang perpustakaan sekolah yang terang dengan rak-rak buku dan meja baca" width={1200} height={630} priority className="hero-img" /></div>
       <div className="hero-body">
         <h1>Selamat datang di Perpustakaan Digital</h1>
         <p className="muted">Cari, pinjam, dan temukan buku berikutnya — untuk seluruh sekolah.</p>
@@ -22,7 +22,7 @@ export default function Home() {
     </div>
     <div className="grid">
       <article className="card img-card">
-        <SafeImage src="/images/sudut-baca.webp" alt="Sudut baca yang nyaman dengan kursi dan lampu baca di dekat rak buku" width={800} height={450} className="img-card-img" />
+        <div className="scene-3d"><SafeImage src="/images/sudut-baca.webp" alt="Sudut baca yang nyaman dengan kursi dan lampu baca di dekat rak buku" width={800} height={450} className="img-card-img" /></div>
         <div className="img-card-body">
           <h2>Sudut Baca</h2>
           <p className="muted">Tempat nyaman untuk mulai membaca.</p>
@@ -30,7 +30,7 @@ export default function Home() {
         </div>
       </article>
       <article className="card img-card">
-        <SafeImage src="/images/tumpukan-buku.webp" alt="Tumpukan buku-buku berwarna di atas meja perpustakaan" width={800} height={450} className="img-card-img" />
+        <div className="scene-3d"><SafeImage src="/images/tumpukan-buku.webp" alt="Tumpukan buku-buku berwarna di atas meja perpustakaan" width={800} height={450} className="img-card-img" /></div>
         <div className="img-card-body">
           <h2>Mulai dari Tumpukan Berikutnya</h2>
           <p className="muted">Lihat rekomendasi buku yang cocok untukmu.</p>

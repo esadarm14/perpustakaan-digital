@@ -59,7 +59,7 @@ export default function Login() {
     router.push(MODE_INFO[mode].target);
   };
   return (<><h1>Masuk</h1><ConfigBanner />
-    <SafeImage src="/images/hero-perpustakaan.webp" alt="Ruang perpustakaan sekolah yang terang dengan rak-rak buku dan meja baca" width={1200} height={500} priority className="login-img" />
+    <div className="scene-3d"><SafeImage src="/images/hero-perpustakaan.webp" alt="Ruang perpustakaan sekolah yang terang dengan rak-rak buku dan meja baca" width={1200} height={500} priority className="login-img" /></div>
     <div className="card">
       <p className="muted">Pilih jenis login Anda. Pilihan ini hanya menentukan tujuan awal setelah masuk; jenis akun Anda tetap ditentukan oleh profil di server.</p>
       <div role="tablist" aria-label="Pilih jenis login" style={{ display: "flex", gap: 8, marginBottom: 16 }}>

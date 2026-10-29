@@ -313,3 +313,52 @@ th { font-size: 14px; font-weight: 500; color: var(--md-sys-color-on-surface-var
   .login-img { height: 140px; }
   .book-cover { height: 140px; }
 }
+
+/* ---------- Efek 3D murni CSS (tanpa gambar baru, tanpa JavaScript) ----------
+ * Prinsip: wadah .scene-3d memberi perspective, gambar di dalamnya dimiringkan
+ * ringan (rotateX/rotateY) dan diberi bayangan berlapis sehingga terasa
+ * melayang di atas kartu. Skala 0.985 menjaga sudut gambar tetap di dalam
+ * kartu (tidak terpotong, tidak meluber). Tilt saat hover hanya aktif untuk
+ * perangkat ber-pointer (hover:hover + pointer:fine); di layar sentuh efeknya
+ * statis agar tombol tetap mudah ditekan. prefers-reduced-motion mematikan
+ * transisi dan kemiringan sepenuhnya. */
+body, main { overflow-x: clip; }
+.scene-3d { perspective: 1200px; }
+.scene-3d > img {
+  transform: perspective(1100px) rotateX(2deg) rotateY(-3deg) scale(0.985);
+  transform-origin: center center;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  box-shadow:
+    0 1px 2px rgba(4, 30, 73, 0.18),
+    0 10px 22px rgba(4, 30, 73, 0.18),
+    0 26px 48px rgba(4, 30, 73, 0.14);
+}
+@media (hover: hover) and (pointer: fine) {
+  .scene-3d:hover > img {
+    transform: perspective(1100px) rotateX(0deg) rotateY(0deg) translateY(-4px) scale(1);
+    box-shadow:
+      0 2px 4px rgba(4, 30, 73, 0.18),
+      0 16px 32px rgba(4, 30, 73, 0.20),
+      0 36px 64px rgba(4, 30, 73, 0.16);
+  }
+}
+@media (max-width: 720px) {
+  /* HP sentuh: kedalaman statis yang lebih landai, tanpa tilt hover. */
+  .scene-3d > img { transform: perspective(900px) rotateX(1.5deg) rotateY(-2deg) scale(0.985); }
+}
+/* Sampul generik buku: miring seperti buku yang berdiri, dengan bayangan
+ * sisi (spine) dan bayangan jatuh berlapis; isi/data buku tidak diubah. */
+.book-cover {
+  transform: perspective(700px) rotateY(-7deg);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  box-shadow:
+    inset -14px 0 22px rgba(4, 30, 73, 0.18),
+    0 2px 4px rgba(4, 30, 73, 0.18),
+    0 12px 24px rgba(4, 30, 73, 0.16);
+}
+.book-cover-initials { transform: translateZ(24px); }
+@media (prefers-reduced-motion: reduce) {
+  .scene-3d > img, .book-cover { transition: none; transform: none; }
+  .scene-3d > img { box-shadow: 0 2px 8px rgba(4, 30, 73, 0.18); }
+}

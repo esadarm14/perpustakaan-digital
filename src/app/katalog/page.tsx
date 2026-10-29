@@ -31,7 +31,7 @@ export default function Katalog() {
       </article>))}
     </div>
     {list.length === 0 && <div className="card" style={{ textAlign: "center" }}>
-      <SafeImage src="/images/tumpukan-buku.webp" alt="Tumpukan buku-buku berwarna di atas meja perpustakaan" width={800} height={450} className="empty-img" />
+      <div className="scene-3d"><SafeImage src="/images/tumpukan-buku.webp" alt="Tumpukan buku-buku berwarna di atas meja perpustakaan" width={800} height={450} className="empty-img" /></div>
       <h2>Belum ada buku yang cocok</h2>
       <p className="muted">Coba kata kunci lain, atau ubah kategori, rak, dan status di atas. Rak perpustakaan masih menunggu buku berikutnya untukmu.</p>
     </div>}
