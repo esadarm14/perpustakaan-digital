@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { Role } from "@/lib/types";
+import BottomNav, { type NavItem } from "./BottomNav";
 
 // Navigasi berbasis peran SERVER: peran dibaca dari tabel profiles lewat
 // sesi Supabase, bukan dari pilihan login di client dan bukan dari cookie
 // yang bisa diubah pengguna. API tetap menegakkan peran di server;
 // navigasi ini hanya menyembunyikan menu yang tidak relevan.
+// Tampilan mengikuti Material 3: top app bar di desktop, navigation bar
+// bawah di HP (destinasi utama + sheet "Lainnya" untuk sisanya).
 export default async function Nav() {
   let role: Role | null = null;
   let linked = false;
@@ -19,26 +22,47 @@ export default async function Nav() {
   }
   const staff = role === "admin" || role === "librarian";
   const member = role === "member";
-  const links: [string, string][] = [["Beranda", "/"], ["Katalog", "/katalog"]];
+  const beranda: NavItem = { label: "Beranda", href: "/", icon: "home" };
+  const katalog: NavItem = { label: "Katalog", href: "/katalog", icon: "katalog" };
+  let primary: NavItem[] = [beranda, katalog];
+  let secondary: NavItem[] = [];
+  let all: NavItem[] = [beranda, katalog];
   if (staff) {
-    links.push(
-      ["Anggota", "/anggota"], ["Sirkulasi", "/sirkulasi"], ["Impor", "/impor"],
-      ["Pindai ISBN", "/pindai"], ["Untukku", "/untukku"], ["Laporan", "/laporan"], ["Pengaturan", "/pengaturan"],
-    );
+    primary = [beranda, katalog, { label: "Sirkulasi", href: "/sirkulasi", icon: "sirkulasi" }, { label: "Anggota", href: "/anggota", icon: "anggota" }];
+    secondary = [
+      { label: "Impor", href: "/impor", icon: "impor" },
+      { label: "Pindai ISBN", href: "/pindai", icon: "pindai" },
+      { label: "Untukku", href: "/untukku", icon: "untukku" },
+      { label: "Laporan", href: "/laporan", icon: "laporan" },
+      { label: "Pengaturan", href: "/pengaturan", icon: "pengaturan" },
+    ];
+    all = [...primary, ...secondary];
   } else if (member) {
-    links.push(["Untukku", "/untukku"]);
+    primary = [beranda, katalog, { label: "Untukku", href: "/untukku", icon: "untukku" }];
+    all = primary;
+  } else {
+    primary = [beranda, katalog, { label: "Masuk", href: "/login", icon: "masuk" }];
+    all = primary;
   }
   return (
-    <header className="top">
-      <Link href="/" style={{ fontWeight: 800, fontSize: 18 }}>📚 Perpustakaan Digital</Link>
-      <nav>{links.map(([l, h]) => <Link key={h} href={h}>{l}</Link>)}</nav>
-      <span style={{ marginLeft: "auto", fontSize: 13 }}>
-        {linked ? (
-          <span>{staff ? "Pengelola" : "Siswa"} · <Link href="/login">Ganti akun</Link></span>
-        ) : (
-          <span><Link href="/login">Masuk</Link> · <Link href="/klaim">Klaim AG-xxxx</Link></span>
-        )}
-      </span>
-    </header>
+    <>
+      <header className="top">
+        <Link href="/" className="brand" style={{ textDecoration: "none" }}>
+          <span className="brand-mark" aria-hidden="true">▦</span>
+          <span className="brand-text">Perpustakaan Digital</span>
+        </Link>
+        <nav className="desktop-nav" aria-label="Navigasi utama">
+          {all.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}
+        </nav>
+        <span className="account">
+          {linked ? (
+            <span>{staff ? "Pengelola" : "Siswa"} · <Link href="/login">Ganti akun</Link></span>
+          ) : (
+            <span><Link href="/login">Masuk</Link> · <Link href="/klaim">Klaim AG-xxxx</Link></span>
+          )}
+        </span>
+      </header>
+      <BottomNav primary={primary} secondary={secondary} />
+    </>
   );
 }

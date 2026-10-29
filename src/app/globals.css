@@ -1,14 +1,283 @@
-:root{--md-primary:#1a5c4d;--md-on-primary:#fff;--md-surface:#f6f4ef;--md-card:#fff;--md-outline:#d8d5cf;--md-text:#1c1b1f;--md-muted:#5f6368;--md-radius:16px}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--md-surface);color:var(--md-text)}
-a{color:var(--md-primary);text-decoration:none}a:hover{text-decoration:underline}
-header.top{position:sticky;top:0;z-index:10;background:var(--md-primary);color:#fff;padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-header.top a{color:#fff}header.top nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
-main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
-.card{background:var(--md-card);border:1px solid var(--md-outline);border-radius:var(--md-radius);padding:20px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--md-outline);border-radius:10px;font-size:15px;background:#fff}
-button,.btn{background:var(--md-primary);color:#fff;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;font-size:15px}
-button.secondary{background:#e8eaed;color:#1c1b1f}.badge{display:inline-block;background:#e6f2ee;color:#14532d;border-radius:999px;padding:2px 10px;font-size:12px;margin-right:6px}
-.badge.warn{background:#fef3c7;color:#92400e}.banner{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px 16px;margin:16px 0}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid #eee}
-.search{font-size:18px;padding:14px 16px}.stat{font-size:32px;font-weight:700;margin:4px 0}.muted{color:var(--md-muted);font-size:14px}
+/*
+ * Sistem desain Material 3 — Perpustakaan Digital.
+ *
+ * Acuan (dibaca dari GitHub, bukan disalin mentah; token di bawah adalah
+ * nilai skema terang baseline Material 3 yang dipublikasikan proyek itu):
+ * - material-components/material-web, v2.5.0, HEAD b256e6f94b92f77e419668b1f641af3f6fa2af61
+ *   (token warna di tokens/, komponen di button/, chips/, fab/, navigation-bar/,
+ *   textfield/, card/; lisensi Apache-2.0)
+ * - Skema warna baseline M3: primary #6750A4 dari palet primary40 material-web.
+ * Implementasi di sini adalah CSS sendiri memakai token tersebut, agar tetap
+ * ringan tanpa dependensi web-component; tidak ada kode komponen material-web
+ * yang ditempel ke repo ini.
+ * Arah desain: rapi dan profesional (pilihan pengguna), tema terang saja agar
+ * kontras konsisten di semua halaman.
+ */
+
+/* ---------- Token warna Material 3 (skema terang baseline) ---------- */
+:root {
+  --md-sys-color-primary: #6750a4;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #eaddff;
+  --md-sys-color-on-primary-container: #21005d;
+  --md-sys-color-secondary: #625b71;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #e8def8;
+  --md-sys-color-on-secondary-container: #1d192b;
+  --md-sys-color-tertiary: #7d5260;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #ffd8e4;
+  --md-sys-color-on-tertiary-container: #31111d;
+  --md-sys-color-error: #b3261e;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #f9dedc;
+  --md-sys-color-on-error-container: #410e0b;
+  --md-sys-color-surface: #fef7ff;
+  --md-sys-color-on-surface: #1d1b20;
+  --md-sys-color-surface-variant: #e7e0ec;
+  --md-sys-color-on-surface-variant: #49454f;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f7f2fa;
+  --md-sys-color-surface-container: #f3edf7;
+  --md-sys-color-surface-container-high: #ece6f0;
+  --md-sys-color-surface-container-highest: #e6e0e9;
+  --md-sys-color-surface-dim: #ded8e1;
+  --md-sys-color-surface-bright: #fef7ff;
+  --md-sys-color-outline: #79747e;
+  --md-sys-color-outline-variant: #cac4d0;
+  --md-sys-color-inverse-surface: #322f35;
+  --md-sys-color-inverse-on-surface: #f5eff7;
+  --md-sys-color-scrim: #000000;
+  /* Bentuk M3: small 4, medium 12, large 16, extra-large 28, full 999 */
+  --md-sys-shape-small: 4px;
+  --md-sys-shape-medium: 12px;
+  --md-sys-shape-large: 16px;
+  --md-sys-shape-extra-large: 28px;
+  --md-sys-shape-full: 999px;
+  /* Elevasi M3 (bayangan) */
+  --md-sys-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+  --md-sys-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+  --md-sys-elevation-3: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
+  /* Alias lama, supaya halaman lama tetap jalan */
+  --md-primary: var(--md-sys-color-primary);
+  --md-on-primary: var(--md-sys-color-on-primary);
+  --md-surface: var(--md-sys-color-surface);
+  --md-card: var(--md-sys-color-surface-container-low);
+  --md-outline: var(--md-sys-color-outline-variant);
+  --md-text: var(--md-sys-color-on-surface);
+  --md-muted: var(--md-sys-color-on-surface-variant);
+  --md-radius: var(--md-sys-shape-large);
+}
+
+* { box-sizing: border-box; }
+img, svg, video { max-width: 100%; height: auto; }
+p, td, h1, h2, h3 { overflow-wrap: anywhere; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-roboto, "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Tipografi M3 ---------- */
+h1 { font-size: 32px; line-height: 40px; font-weight: 400; letter-spacing: 0; margin: 16px 0 8px; }
+h2 { font-size: 22px; line-height: 28px; font-weight: 400; margin: 16px 0 8px; }
+h3 { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: 0.15px; margin: 12px 0 4px; }
+p { margin: 8px 0; }
+.muted { color: var(--md-sys-color-on-surface-variant); font-size: 14px; line-height: 20px; }
+.stat { font-size: 36px; line-height: 44px; font-weight: 400; margin: 4px 0; color: var(--md-sys-color-primary); }
+a { color: var(--md-sys-color-primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; border-radius: 4px; }
+
+/* ---------- Top app bar M3 (desktop) + header ---------- */
+header.top {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  padding: 12px 20px; display: flex; gap: 12px; align-items: center;
+}
+header.top a { color: var(--md-sys-color-on-surface); }
+header.top .brand { font-weight: 500; font-size: 20px; line-height: 28px; white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; }
+header.top .brand-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: var(--md-sys-shape-medium);
+  background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+  font-size: 20px; flex: none;
+}
+header.top nav.desktop-nav { display: flex; gap: 4px; flex-wrap: wrap; font-size: 14px; }
+header.top nav.desktop-nav a {
+  padding: 10px 14px; border-radius: var(--md-sys-shape-full); min-height: 48px;
+  display: inline-flex; align-items: center; font-weight: 500;
+}
+header.top nav.desktop-nav a:hover { background: var(--md-sys-color-surface-container); text-decoration: none; }
+header.top .account { margin-left: auto; font-size: 14px; white-space: nowrap; }
+header.top .account a { color: var(--md-sys-color-primary); font-weight: 500; }
+
+/* ---------- Konten ---------- */
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; }
+
+/* ---------- Kartu tonal M3 ---------- */
+.card {
+  background: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-large);
+  padding: 20px; margin: 16px 0;
+  box-shadow: var(--md-sys-elevation-1);
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.grid .card { margin: 0; }
+
+/* ---------- Tombol M3: filled (default), tonal (.secondary), outlined, text ---------- */
+button, .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);
+  border: 0; border-radius: var(--md-sys-shape-full);
+  padding: 12px 24px; min-height: 48px; cursor: pointer;
+  font-size: 15px; font-weight: 500; letter-spacing: 0.1px; line-height: 20px;
+  box-shadow: var(--md-sys-elevation-1); text-decoration: none;
+}
+button:hover, .btn:hover { background: #5d4794; text-decoration: none; }
+button:active, .btn:active { box-shadow: none; }
+button:disabled { opacity: 0.38; cursor: default; box-shadow: none; }
+button.secondary, .btn.secondary, button.tonal, .btn.tonal {
+  background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); box-shadow: none;
+}
+button.secondary:hover, .btn.secondary:hover { background: #ddd2ee; }
+button.outlined, .btn.outlined {
+  background: transparent; color: var(--md-sys-color-primary);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline);
+}
+button.text, .btn.text { background: transparent; color: var(--md-sys-color-primary); box-shadow: none; padding: 12px 16px; }
+
+/* ---------- Field teks M3 (outlined) ---------- */
+label { display: block; font-size: 14px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); margin: 4px 0; }
+input, select, textarea {
+  width: 100%; min-height: 48px; padding: 12px 16px;
+  border: 1px solid var(--md-sys-color-outline); border-radius: var(--md-sys-shape-medium);
+  font-size: 16px; line-height: 24px; background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface); font-family: inherit;
+}
+input:focus, select:focus, textarea:focus { border: 2px solid var(--md-sys-color-primary); outline: none; padding: 11px 15px; }
+.search {
+  font-size: 16px; min-height: 56px; border-radius: var(--md-sys-shape-extra-large);
+  background: var(--md-sys-color-surface-container-high); border: 0;
+}
+.search:focus { border: 0; padding: 12px 16px; box-shadow: inset 0 0 0 2px var(--md-sys-color-primary); }
+
+/* ---------- Chip & badge ---------- */
+.chip {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px;
+  border-radius: 8px; border: 1px solid var(--md-sys-color-outline);
+  background: transparent; color: var(--md-sys-color-on-surface); font-size: 14px; font-weight: 500; box-shadow: none;
+}
+.chip.active, .chip[aria-pressed="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); border-color: transparent; }
+.badge {
+  display: inline-block; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+  border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 500; letter-spacing: 0.4px; margin-right: 6px;
+}
+.badge.warn { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
+.badge.error { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+.banner {
+  background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container);
+  border: 0; border-radius: var(--md-sys-shape-medium); padding: 16px; margin: 16px 0;
+}
+
+/* ---------- Tabel -> kartu di HP ---------- */
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; padding: 12px 8px; border-bottom: 1px solid var(--md-sys-color-outline-variant); vertical-align: top; }
+th { font-size: 14px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+
+/* ---------- FAB M3 (dipakai bila ada aksi utama di halaman) ---------- */
+.fab {
+  position: fixed; right: 20px; bottom: 104px; z-index: 30;
+  width: 56px; height: 56px; padding: 0; border-radius: var(--md-sys-shape-large);
+  background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
+  box-shadow: var(--md-sys-elevation-3); font-size: 24px;
+}
+
+/* ---------- Navigation bar M3 (HP) + bottom sheet "Lainnya" ---------- */
+.bottom-nav {
+  display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  background: var(--md-sys-color-surface-container);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bottom-nav-list { display: flex; margin: 0; padding: 4px 0 0; list-style: none; }
+.bottom-nav-list li { flex: 1; }
+.bottom-nav-item, .bottom-nav-button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  width: 100%; min-height: 64px; padding: 8px 4px; border: 0; background: transparent;
+  color: var(--md-sys-color-on-surface-variant); font-size: 12px; font-weight: 500; line-height: 16px;
+  text-decoration: none; cursor: pointer; box-shadow: none; border-radius: 0;
+}
+.bottom-nav-item:hover, .bottom-nav-button:hover { background: transparent; text-decoration: none; }
+.bottom-nav-icon {
+  display: flex; align-items: center; justify-content: center; width: 64px; height: 32px;
+  border-radius: var(--md-sys-shape-full); color: inherit;
+}
+.bottom-nav-item.active, .bottom-nav-button.active { color: var(--md-sys-color-on-surface); }
+.bottom-nav-item.active .bottom-nav-icon, .bottom-nav-button.active .bottom-nav-icon {
+  background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);
+}
+.more-scrim {
+  position: fixed; inset: 0; z-index: 45; background: rgba(0, 0, 0, 0.4); border: 0; padding: 0; border-radius: 0; box-shadow: none; width: 100%;
+}
+.more-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 46;
+  background: var(--md-sys-color-surface-container-high);
+  border-radius: var(--md-sys-shape-extra-large) var(--md-sys-shape-extra-large) 0 0;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  box-shadow: var(--md-sys-elevation-3);
+}
+.more-sheet a, .more-sheet button.more-link {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px;
+  padding: 12px 8px; background: transparent; color: var(--md-sys-color-on-surface);
+  font-size: 16px; font-weight: 400; box-shadow: none; border-radius: var(--md-sys-shape-medium);
+  justify-content: flex-start; text-decoration: none; border: 0;
+}
+.more-sheet a:hover { background: var(--md-sys-color-surface-container); text-decoration: none; }
+
+/* ---------- Responsif: HP adalah prioritas ---------- */
+@media (max-width: 1023px) {
+  .desktop-nav { display: none !important; }
+  .bottom-nav { display: block; }
+  main { padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); }
+  header.top { padding: 10px 16px; }
+  header.top .brand { font-size: 18px; }
+  .fab { bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 1024px) {
+  .bottom-nav, .more-sheet, .more-scrim { display: none !important; }
+  main { padding-bottom: 40px; }
+  .fab { bottom: 24px; }
+}
+@media (max-width: 720px) {
+  h1 { font-size: 28px; line-height: 36px; }
+  .card { padding: 16px; }
+  .grid { grid-template-columns: 1fr; }
+  /* Tabel berubah menjadi kartu: tidak ada scroll horizontal */
+  table, tbody, tr, td { display: block; width: 100%; }
+  thead { display: none; }
+  tr {
+    background: var(--md-sys-color-surface-container-lowest);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: var(--md-sys-shape-medium);
+    padding: 8px 12px; margin: 12px 0;
+  }
+  td { border: 0; padding: 4px 0; }
+  td:first-child { font-weight: 500; font-size: 16px; }
+  td:empty { display: none; }
+  /* Form berdampingan di halaman lama harus menumpuk rapi di HP */
+  form { max-width: 100% !important; }
+}
+@media (max-width: 390px) {
+  .bottom-nav-item, .bottom-nav-button { font-size: 11px; }
+  .bottom-nav-icon { width: 56px; }
+  header.top .brand-text { display: none; }
+}
