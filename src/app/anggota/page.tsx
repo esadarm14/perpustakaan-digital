@@ -203,7 +203,7 @@ export default function Anggota() {
         </div>
       </div>)}
     </div>)}
-    {editing && isAdmin && (<div className="card"><h2>Ubah anggota — {editing.full_name} ({editing.member_code})</h2>
+    {editing && isAdmin && (<div className="card" id="form-ubah-anggota" style={{ scrollMarginTop: 96 }}><h2>Ubah anggota — {editing.full_name} ({editing.member_code})</h2>
       <p className="muted">Kode anggota dan peran tidak bisa diubah dari sini. Kolom kata sandi baru bersifat opsional: bila diisi (minimal 8 karakter), kata sandi lama pemiliknya langsung diganti — berikan kata sandi baru itu kepada pemiliknya, karena kata sandi tidak ditampilkan lagi setelah disimpan dan tidak tersimpan di aplikasi.</p>
       <form onSubmit={saveEdit} style={{ display: "grid", gap: 12, maxWidth: 520 }}>
         <label>Nama lengkap <input name="full_name" required defaultValue={editing.full_name} /></label>
@@ -237,7 +237,19 @@ export default function Anggota() {
       <table><thead><tr><th>Kode</th><th>Nama</th><th>Kelas</th><th>Peran</th>{isAdmin && <th>Aksi</th>}</tr></thead>
       <tbody>{members.map((m) => <tr key={m.id}><td><Link href={`/anggota/${m.member_code}`}>{m.member_code}</Link></td><td>{m.full_name}</td><td>{m.class_name || "—"}</td><td>{ROLE_NAMES[m.role]}</td>
         {isAdmin && <td style={{ whiteSpace: "nowrap" }}>
-          <button type="button" className="secondary" onClick={() => { setEditing(m); setEditMsg(""); }}>Ubah</button>
+          <button type="button" className="secondary" onClick={() => {
+            setEditing(m); setEditMsg("");
+            // Form edit dirender di atas tabel — gulir otomatis ke sana dan
+            // fokus ke kolom nama, supaya pengguna melihat form yang terbuka.
+            requestAnimationFrame(() => {
+              const el = document.getElementById("form-ubah-anggota");
+              if (el) {
+                el.scrollIntoView({ behavior: "smooth", block: "start" });
+                const input = el.querySelector('input[name="full_name"]') as HTMLInputElement | null;
+                if (input) window.setTimeout(() => input.focus({ preventScroll: true }), 450);
+              }
+            });
+          }}>Ubah</button>
           {m.role === "member" && <span> <Link href={`/kartu?code=${m.member_code}`} target="_blank">Cetak kartu</Link></span>}
         </td>}</tr>)}</tbody></table>}</div>
   </>);

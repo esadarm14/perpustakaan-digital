@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SignOutButton from "@/components/SignOutButton";
 import ConfigBanner from "@/components/ConfigBanner";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { USERNAME_DOMAIN } from "@/lib/username";
@@ -66,8 +67,14 @@ export default async function ProfilSaya() {
       </p>
     </div>
     <div className="card"><h2 style={{ marginTop: 0 }}>Akun</h2>
-      <p className="muted">Beralih ke akun lain (misalnya akun siswa lain atau akun admin) tanpa menutup aplikasi.</p>
-      <p><Link href="/login">Ganti akun →</Link></p>
+      <p className="muted">Sesi saat ini selalu ditutup dulu sebelum beralih: "Keluar" menutup sesi dan membuka halaman masuk; "Ganti akun" menutup sesi lalu Anda bisa masuk dengan akun lain (misalnya akun siswa lain atau akun admin).</p>
+      <p style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <Link href="/ganti-password" className="btn secondary" style={{ textDecoration: "none" }}>Ganti kata sandi →</Link>
+      </p>
+      <p style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <SignOutButton label="Keluar" className="secondary" />
+        <SignOutButton label="Ganti akun →" />
+      </p>
     </div>
     {isMember ? (<>
       <div className="card"><h2 style={{ marginTop: 0 }}>Ringkasan peminjaman saya</h2>
