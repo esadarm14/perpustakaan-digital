@@ -8,6 +8,10 @@ export interface Book {
 export interface Member {
   id: string; user_id?: string | null; school_id: string; member_code: string;
   full_name: string; class_name?: string; role: Role; username?: string | null;
+  // Detail anggota (migration 004). Hanya dibaca pemilik profil sendiri
+  // dan staf lewat RLS profiles_self. Status penerima MBG dan posisi
+  // dari file sumber SENGAJA TIDAK disimpan di profil.
+  nisn?: string | null; birth_date?: string | null; gender?: string | null; parent_name?: string | null;
 }
 export interface Loan {
   id: string; school_id: string; book_id: string; member_id: string;
