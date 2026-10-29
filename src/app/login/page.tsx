@@ -128,9 +128,10 @@ export default function Login() {
         <button type="button" className="secondary" onClick={signInGoogle}>Masuk dengan Google</button>
         <p className="muted">Masuk dengan Google memakai akun Gmail Anda. Bila Anda belum punya profil perpustakaan, setelah masuk Anda akan diarahkan untuk melengkapi data diri.</p>
       </div>
-      {mode === "student" && (
+      {mode === "student" && (<>
         <p className="muted">Siswa yang belum tertaut: <Link href="/klaim">klaim kode anggota AG-xxxx</Link> setelah masuk.</p>
-      )}
+        <p><strong>Siswa baru?</strong> Data Anda sudah didata sekolah tetapi belum punya akun masuk? <Link href="/aktivasi">Aktifkan akun Anda di sini →</Link> (cukup siapkan nama, NISN di kartu anggota, dan buat kata sandi sendiri).</p>
+      </>)}
       {mode === "admin" && (
         <p className="muted">Pengelola yang belum punya akun: minta akun dibuatkan oleh admin lewat Authentication Supabase, lalu ditautkan ke profil admin/pustakawan.</p>
       )}
