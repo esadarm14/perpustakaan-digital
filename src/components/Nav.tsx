@@ -69,7 +69,7 @@ export default async function Nav() {
         <Link href="/" className="brand" style={{ textDecoration: "none" }}>
           {/* Logo SVG dengan fallback anggun: bila gagal dimuat, SafeImage
               menyembunyikan img dan teks "Perpustakaan Digital" yang tampil. */}
-          <SafeImage src="/logo.svg" alt="Logo Perpustakaan Digital" width={140} height={32} priority className="brand-logo" />
+          <SafeImage src="/logo.svg" alt="Logo Perpustakaan Digital" width={32} height={32} priority className="brand-logo" />
           <span className="brand-text">Perpustakaan Digital</span>
         </Link>
         <nav className="desktop-nav" aria-label="Navigasi utama">
