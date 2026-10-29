@@ -115,11 +115,25 @@ header.top .brand-mark {
   background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
   font-size: 20px; flex: none;
 }
-/* Logo SVG di bilah atas: tinggi tetap, lebar mengikuti aspek; di HP
-   yang sempit logo mengecil agar tetap muat bersama chip profil. */
-header.top .brand-logo { height: 32px; width: auto; display: block; flex: none; }
+/* Teks yang disembunyikan visual tetapi tetap terbaca pembaca layar.
+   Dipakai untuk brand-text: logo SVG sudah memuat wordmark, jadi teks HTML
+   tidak boleh tampil ganda — kecuali gambarnya gagal dimuat. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+/* Fallback: bila img logo gagal dimuat (SafeImage menyembunyikannya),
+   tampilkan kembali teks nama sebagai pengganti logo. */
+header.top .brand:not(:has(img)) .brand-text {
+  position: static; width: auto; height: auto; margin: 0;
+  overflow: visible; clip: auto; white-space: nowrap;
+}
+/* Logo SVG di bilah atas: lockup horizontal (mark + wordmark dua baris).
+   Tinggi tetap, lebar mengikuti aspek; di HP yang sempit logo mengecil
+   agar tetap muat bersama chip profil. */
+header.top .brand-logo { height: 40px; width: auto; display: block; flex: none; }
 @media (max-width: 720px) {
-  header.top .brand-logo { height: 28px; }
+  header.top .brand-logo { height: 32px; }
 }
 /* Navigasi desktop: SATU baris, tidak pernah melipat. Tautan utama tampil
    langsung; sisanya masuk dropdown "Lainnya" (lihat DesktopMoreMenu). */
@@ -352,7 +366,8 @@ th { font-size: 14px; font-weight: 500; color: var(--md-sys-color-on-surface-var
 @media (max-width: 390px) {
   .bottom-nav-item, .bottom-nav-button { font-size: 11px; }
   .bottom-nav-icon { width: 56px; }
-  header.top .brand-text { display: none; }
+  /* brand-text kini sr-only (logo SVG sudah memuat wordmark dua baris),
+     jadi tidak perlu disembunyikan lagi di layar kecil. */
 }
 
 /* ---------- Ilustrasi perpustakaan (gambar WebP lokal, public/images/) ---------- */

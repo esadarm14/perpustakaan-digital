@@ -64,10 +64,13 @@ export default async function Nav() {
     <>
       <header className="top">
         <Link href="/" className="brand" style={{ textDecoration: "none" }}>
-          {/* Logo SVG dengan fallback anggun: bila gagal dimuat, SafeImage
-              menyembunyikan img dan teks "Perpustakaan Digital" yang tampil. */}
-          <SafeImage src="/logo.svg" alt="Logo Perpustakaan Digital" width={32} height={32} priority className="brand-logo" />
-          <span className="brand-text">Perpustakaan Digital</span>
+          {/* Logo SVG sudah berisi wordmark dua baris ("Perpustakaan" di atas,
+              "Digital" di bawah). Teks HTML disembunyikan visual (sr-only)
+              agar tidak tampil ganda, tetapi tetap ada untuk aksesibilitas
+              dan sebagai fallback: bila gambar gagal dimuat, SafeImage
+              menyembunyikan img dan CSS di bawah menampilkan teksnya. */}
+          <SafeImage src="/logo.svg" alt="Logo Perpustakaan Digital" width={144} height={40} priority className="brand-logo" />
+          <span className="brand-text sr-only">Perpustakaan Digital</span>
         </Link>
         <nav className="desktop-nav" aria-label="Navigasi utama">
           {primary.map((item) => <Link key={item.href} href={item.href}>{item.label}</Link>)}

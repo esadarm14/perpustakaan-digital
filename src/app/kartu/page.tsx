@@ -98,7 +98,9 @@ function KartuInner() {
         {cards.map((m) => (
           <div className="kartu" key={m.id}>
             <div className="kartu-head">
-              <img src="/logo.svg" alt="Logo Perpustakaan Digital" />
+              {/* Mark saja agar hemat ruang di kartu kecil; nama sekolah
+                  sudah tampil sebagai teks di sampingnya. */}
+              <img src="/logo-mark.svg" alt="Logo Perpustakaan Digital" />
               <div className="sekolah">{schoolName ?? "Nama sekolah belum diatur"}</div>
             </div>
             <div className="kartu-body">
