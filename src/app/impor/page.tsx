@@ -1,12 +1,23 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ConfigBanner from "@/components/ConfigBanner";
 import { parseDelimited, previewImport, type PreviewRow } from "@/lib/import-utils";
-import { DEMO_BOOKS } from "@/lib/data";
+import type { Book } from "@/lib/types";
 
+// Pratinjau duplikat memakai katalog nyata dari /api/books, bukan daftar
+// contoh. Server tetap memeriksa ulang duplikat terhadap katalog nyata
+// saat menyimpan, jadi pratinjau ini tidak pernah menjadi satu-satunya
+// penentu duplikat.
 export default function Impor() {
   const [rows, setRows] = useState<PreviewRow[]>([]); const [paste, setPaste] = useState(""); const [msg, setMsg] = useState("");
-  const runPreview = (text: string) => setRows(previewImport(parseDelimited(text), DEMO_BOOKS));
+  const [existing, setExisting] = useState<Book[]>([]); const [catalogLoaded, setCatalogLoaded] = useState(false);
+  useEffect(() => {
+    (async () => {
+      try { const res = await fetch("/api/books"); if (res.ok) setExisting((await res.json()).books ?? []); } catch { /* pratinjau tetap jalan; server memeriksa ulang */ }
+      setCatalogLoaded(true);
+    })();
+  }, []);
+  const runPreview = (text: string) => setRows(previewImport(parseDelimited(text), existing));
   const save = async () => {
     const baru = rows.filter((r) => r.status === "Baru");
     const res = await fetch("/api/import/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rows: baru }) });
@@ -21,6 +32,7 @@ export default function Impor() {
       <p className="muted">Contoh tempel dari Sheets: salin sel di Sheets lalu tempel di sini (tab sebagai pemisah). Duplikat dikenali dari ISBN, atau judul+penulis bila ISBN kosong.</p>
     </div>
     {rows.length > 0 && <div className="card"><h2>Pratinjau ({rows.length} baris)</h2>
+      {!catalogLoaded && <p className="muted">Katalog nyata masih dimuat; duplikat akan diperiksa ulang oleh server saat menyimpan.</p>}
       <p>Baru: {rows.filter((r) => r.status === "Baru").length} · Duplikat: {rows.filter((r) => r.status === "Duplikat").length} · Tidak valid: {rows.filter((r) => r.status === "Tidak valid").length} — duplikat &amp; tidak valid tidak disimpan.</p>
       <table><thead><tr><th>Judul</th><th>Penulis</th><th>ISBN</th><th>Status</th><th>Keterangan</th></tr></thead>
       <tbody>{rows.map((r, i) => <tr key={i}><td>{r.title}</td><td>{r.author}</td><td>{r.isbn}</td><td>{r.status}</td><td>{r.reason}</td></tr>)}</tbody></table>
