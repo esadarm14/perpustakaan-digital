@@ -18,13 +18,44 @@ export default function Impor() {
     })();
   }, []);
   const runPreview = (text: string) => setRows(previewImport(parseDelimited(text), existing));
+  // Unduh CSV contoh/template langsung dari browser (Blob, tanpa server).
+  // Contoh memakai satu ISBN asli yang terverifikasi (Hujan — Tere Liye);
+  // baris lain sengaja dikosongkan ISBN-nya — JANGAN dikarang.
+  const downloadCsv = (filename: string, content: string) => {
+    const blob = new Blob(["\uFEFF" + content], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  const CSV_HEADER = "judul,penulis,isbn,kategori,rak,eksemplar,penerbit,seri";
+  const downloadContoh = () => downloadCsv("contoh-impor-buku.csv", [
+    CSV_HEADER,
+    "Hujan,Tere Liye,9786020324784,Fiksi,Rak A1,5,Gramedia Pustaka Utama,",
+    "\"Kamus Bergambar, Edisi Lengkap\",Tim Penyusun,,Referensi,Rak B2,2,,",
+    "Laskar Pelangi,Andrea Hirata,,Fiksi,Rak A1,3,Bentang Pustaka,",
+  ].join("\n") + "\n");
+  const downloadTemplate = () => downloadCsv("template-impor-buku.csv", CSV_HEADER + "\n");
   const save = async () => {
     const baru = rows.filter((r) => r.status === "Baru");
     const res = await fetch("/api/import/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rows: baru }) });
     const j = await res.json(); setMsg(res.ok ? `Pratinjau server: ${j.summary?.baru ?? baru.length} baru, ${j.summary?.duplikat ?? 0} duplikat (tidak disimpan).` : `Gagal: ${j.error ?? res.status}`);
   };
   return (<><h1>Impor Buku Massal</h1><ConfigBanner />
-    <div className="card">
+    <div className="card"><h2 style={{ marginTop: 0 }}>Unduh contoh CSV</h2>
+      <p className="muted">Belum punya file? Unduh dulu contohnya, isi dengan data buku asli, lalu unggah kembali di bawah.</p>
+      <p style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <button type="button" onClick={downloadContoh}>Unduh contoh CSV (terisi)</button>
+        <button type="button" className="secondary" onClick={downloadTemplate}>Unduh template kosong</button>
+      </p>
+      <ul className="muted" style={{ marginBottom: 8 }}>
+        <li>Urutan kolom: <code>judul, penulis, isbn, kategori, rak, eksemplar, penerbit, seri</code> — baris header <strong>tidak boleh diubah</strong>.</li>
+        <li>ISBN <strong>salin persis dari sampul buku</strong> atau kosongkan saja — jangan dikarang, karena ISBN karangan tidak akan ditemukan saat dipindai.</li>
+        <li>Judul yang mengandung koma wajib diapit tanda kutip, contoh: <code>"Kamus Bergambar, Edisi Lengkap"</code>.</li>
+        <li>Kolom eksemplar diisi angka saja (jumlah salinan buku).</li>
+      </ul>
+      <p style={{ color: "#b3261e" }}><strong>Perhatian:</strong> contoh di file ini hanya ilustrasi — <strong>ganti dengan data buku asli</strong> sebelum menekan tombol Simpan, atau buku contoh akan ikut masuk ke katalog.</p>
+    </div>
+    <div className="card"><h2 style={{ marginTop: 0 }}>Unggah / tempel data</h2>
       <p>Unggah CSV/TSV atau tempel dari Google Sheets (kolom: judul, penulis, isbn, kategori, rak, eksemplar, penerbit, seri). Baris pertama adalah header.</p>
       <input type="file" accept=".csv,.tsv,.txt" onChange={async (e) => { const f = e.target.files?.[0]; if (f) runPreview(await f.text()); }} />
       <textarea rows={6} style={{ marginTop: 12 }} placeholder={"judul\tpenulis\tisbn\nContoh Buku\tContoh Penulis\t9780000000099"} value={paste} onChange={(e) => setPaste(e.target.value)} />
