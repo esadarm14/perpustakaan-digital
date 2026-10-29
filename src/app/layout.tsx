@@ -5,7 +5,12 @@ import Nav from "@/components/Nav";
 
 const roboto = Roboto({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--font-roboto", display: "swap" });
 
-export const metadata: Metadata = { title: "Perpustakaan Digital", description: "Katalog, sirkulasi, dan rekomendasi buku sekolah." };
+export const metadata: Metadata = {
+  title: "Perpustakaan Digital",
+  description: "Katalog, sirkulasi, dan rekomendasi buku sekolah.",
+  // SVG didukung browser modern sebagai favicon; tidak membuat ICO biner.
+  icons: { icon: "/logo.svg" },
+};
 // viewportFit cover agar padding safe-area (notch / gesture bar) di HP dihormati CSS.
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0b57d0" };
 export const dynamic = "force-dynamic";

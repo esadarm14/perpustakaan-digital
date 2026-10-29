@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 316 72" role="img" aria-label="Logo Perpustakaan Digital">
+  <title>Perpustakaan Digital</title>
+  <!-- Mark: buku terbuka, biru #0B57D0 dengan aksen biru muda #D3E3FD -->
+  <g>
+    <path d="M32 14 C23 9.5 13 9.5 5 13.5 L5 55 C13 51 23 51 32 55.5 Z" fill="#0B57D0"/>
+    <path d="M32 14 C41 9.5 51 9.5 59 13.5 L59 55 C51 51 41 51 32 55.5 Z" fill="#0B57D0" opacity="0.88"/>
+    <path d="M32 14 L32 55.5" stroke="#FFFFFF" stroke-width="2.5"/>
+    <path d="M11 22 C17 19 24 19 29 21" stroke="#D3E3FD" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M11 29 C17 26 24 26 29 28" stroke="#D3E3FD" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M35 21 C40 19 47 19 53 22" stroke="#D3E3FD" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M35 28 C40 26 47 26 53 29" stroke="#D3E3FD" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- Wordmark generik agar bisa dipakai banyak sekolah -->
+  <text x="68" y="45" font-family="Roboto, 'Segoe UI', Arial, sans-serif" font-size="23" font-weight="700" letter-spacing="0.5" fill="#0B57D0">Perpustakaan Digital</text>
+</svg>

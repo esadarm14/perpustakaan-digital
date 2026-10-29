@@ -115,6 +115,12 @@ header.top .brand-mark {
   background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);
   font-size: 20px; flex: none;
 }
+/* Logo SVG di bilah atas: tinggi tetap, lebar mengikuti aspek; di HP
+   yang sempit logo mengecil agar tetap muat bersama chip profil. */
+header.top .brand-logo { height: 32px; width: auto; display: block; flex: none; }
+@media (max-width: 720px) {
+  header.top .brand-logo { height: 28px; }
+}
 header.top nav.desktop-nav { display: flex; gap: 4px; flex-wrap: wrap; font-size: 14px; }
 header.top nav.desktop-nav a {
   padding: 10px 14px; border-radius: var(--md-sys-shape-full); min-height: 48px;

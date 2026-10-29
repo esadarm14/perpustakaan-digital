@@ -69,7 +69,10 @@ function KartuInner() {
   return (<>
     <style>{`
       .kartu-grid { display: grid; grid-template-columns: repeat(auto-fill, 86mm); gap: 6mm; }
-      .kartu { width: 85.6mm; height: 54mm; border: 1.5px solid #0B57D0; border-radius: 3mm; padding: 4mm; box-sizing: border-box; display: flex; gap: 4mm; align-items: center; background: #fff; break-inside: avoid; }
+      .kartu { width: 85.6mm; height: 54mm; border: 1.5px solid #0B57D0; border-radius: 3mm; padding: 3mm 4mm; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 2mm; background: #fff; break-inside: avoid; }
+      .kartu-head { display: flex; align-items: center; gap: 2mm; }
+      .kartu-head img { height: 5.5mm; width: auto; }
+      .kartu-body { display: flex; gap: 4mm; align-items: center; }
       .kartu .nama { font-size: 15px; font-weight: 700; line-height: 1.2; }
       .kartu .sekolah { font-size: 10px; font-weight: 700; color: #0B57D0; text-transform: uppercase; }
       .kartu .kelas, .kartu .kode { font-size: 12px; }
@@ -94,12 +97,17 @@ function KartuInner() {
       <div className="kartu-grid">
         {cards.map((m) => (
           <div className="kartu" key={m.id}>
-            <MemberQR code={m.member_code} />
-            <div>
+            <div className="kartu-head">
+              <img src="/logo.svg" alt="Logo Perpustakaan Digital" />
               <div className="sekolah">{schoolName ?? "Nama sekolah belum diatur"}</div>
-              <div className="nama">{m.full_name}</div>
-              <div className="kelas">Kelas: {m.class_name || "—"}</div>
-              <div className="kode">Kartu Perpustakaan · {m.member_code}</div>
+            </div>
+            <div className="kartu-body">
+              <MemberQR code={m.member_code} />
+              <div>
+                <div className="nama">{m.full_name}</div>
+                <div className="kelas">Kelas: {m.class_name || "—"}</div>
+                <div className="kode">Kartu Perpustakaan · {m.member_code}</div>
+              </div>
             </div>
           </div>
         ))}

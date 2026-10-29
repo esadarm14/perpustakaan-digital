@@ -84,6 +84,9 @@ export default function Login() {
   };
   return (<><h1>Masuk</h1><ConfigBanner />
     <div className="scene-3d"><SafeImage src="/images/hero-perpustakaan.webp" alt="Ruang perpustakaan sekolah yang terang dengan rak-rak buku dan meja baca" width={1200} height={500} priority className="login-img" /></div>
+    <div style={{ textAlign: "center", margin: "4px 0 16px" }}>
+      <SafeImage src="/logo.svg" alt="Logo Perpustakaan Digital" width={220} height={50} priority />
+    </div>
     <div className="card">
       <p className="muted">Pilih jenis login Anda. Pilihan ini hanya menentukan tujuan awal setelah masuk; jenis akun Anda tetap ditentukan oleh profil di server.</p>
       <div role="tablist" aria-label="Pilih jenis login" style={{ display: "flex", gap: 8, marginBottom: 16 }}>

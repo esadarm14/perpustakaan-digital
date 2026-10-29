@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { Role } from "@/lib/types";
 import BottomNav, { type NavItem } from "./BottomNav";
+import SafeImage from "./SafeImage";
 
 // Navigasi berbasis peran SERVER: peran dibaca dari tabel profiles lewat
 // sesi Supabase, bukan dari pilihan login di client dan bukan dari cookie
@@ -66,7 +67,9 @@ export default async function Nav() {
     <>
       <header className="top">
         <Link href="/" className="brand" style={{ textDecoration: "none" }}>
-          <span className="brand-mark" aria-hidden="true">▦</span>
+          {/* Logo SVG dengan fallback anggun: bila gagal dimuat, SafeImage
+              menyembunyikan img dan teks "Perpustakaan Digital" yang tampil. */}
+          <SafeImage src="/logo.svg" alt="Logo Perpustakaan Digital" width={140} height={32} priority className="brand-logo" />
           <span className="brand-text">Perpustakaan Digital</span>
         </Link>
         <nav className="desktop-nav" aria-label="Navigasi utama">
