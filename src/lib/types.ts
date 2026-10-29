@@ -7,7 +7,7 @@ export interface Book {
 }
 export interface Member {
   id: string; user_id?: string | null; school_id: string; member_code: string;
-  full_name: string; class_name?: string; role: Role;
+  full_name: string; class_name?: string; role: Role; username?: string | null;
 }
 export interface Loan {
   id: string; school_id: string; book_id: string; member_id: string;

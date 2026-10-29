@@ -1,0 +1,54 @@
+import { NextResponse } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+
+// Callback OAuth (Google): menukar ?code= menjadi sesi Supabase, lalu
+// mengarahkan sesuai keadaan profil — BUKAN sesuai tombol yang ditekan.
+//  - profil member -> /untukku, profil staf (admin/pustakawan) -> /sirkulasi
+//  - belum ada profil -> /lengkapi-profil (isi data diri dulu)
+//  - kode tidak ada / gagal -> /login
+// Satu objek respons dipakai dari awal sampai akhir, karena cookie sesi
+// dari exchangeCodeForSession ditulis ke objek itu lewat setAll; membuat
+// objek redirect baru sesudahnya akan membuang cookie tersebut.
+// PERHATIAN: route ini hanya berfungsi setelah provider Google diaktifkan
+// di dasbor Supabase (Authentication > Providers > Google) dengan Client
+// ID/Secret dari Google Cloud, dan URL callback ini didaftarkan sebagai
+// redirect yang diizinkan. Mengaktifkan provider TIDAK bisa dilakukan
+// dari kode; itu langkah dasbor yang masih diperlukan (lihat laporan).
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const origin = url.origin;
+  const code = url.searchParams.get("code");
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!code || !supabaseUrl || !supabaseKey) {
+    return NextResponse.redirect(`${origin}/login`);
+  }
+
+  // Objek respons tunggal; tujuannya diubah lewat header Location di akhir.
+  const response = NextResponse.redirect(`${origin}/untukku`);
+  const cookieStore = cookies();
+  const sb = createServerClient(supabaseUrl, supabaseKey, {
+    cookies: {
+      getAll: () => cookieStore.getAll(),
+      setAll: (all: { name: string; value: string; options: Parameters<ReturnType<typeof cookies>[ "set" ]>[2] }[]) => { all.forEach(({ name, value, options }) => response.cookies.set(name, value, options)); },
+    },
+  });
+  const { error } = await sb.auth.exchangeCodeForSession(code);
+  if (error) {
+    response.headers.set("Location", `${origin}/login`);
+    return response;
+  }
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) {
+    response.headers.set("Location", `${origin}/login`);
+    return response;
+  }
+  const { data: profile } = await sb.from("profiles").select("role").eq("user_id", user.id).single();
+  if (!profile) {
+    response.headers.set("Location", `${origin}/lengkapi-profil`);
+    return response;
+  }
+  response.headers.set("Location", `${origin}${profile.role === "member" ? "/untukku" : "/sirkulasi"}`);
+  return response;
+}

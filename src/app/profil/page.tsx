@@ -26,7 +26,7 @@ export default async function ProfilSaya() {
   const { data: me } = await sb.from("profiles").select("*").eq("user_id", user.id).single();
   if (!me) {
     return (<><h1>Profil Saya</h1><ConfigBanner />
-      <div className="card"><p>Profil Anda belum ditautkan. <Link href="/klaim">Klaim kode anggota AG-xxxx</Link> dulu.</p>
+      <div className="card"><p>Profil Anda belum ditautkan. <Link href="/lengkapi-profil">Lengkapi data diri</Link> dulu (atau <Link href="/klaim">klaim kode anggota AG-xxxx</Link> bila admin sudah memberikannya).</p>
       <p><Link href="/">← Beranda</Link></p></div></>);
   }
   const { data: school } = await sb.from("schools").select("name").eq("id", me.school_id).single();

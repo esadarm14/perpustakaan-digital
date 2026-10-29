@@ -36,13 +36,18 @@ export default function Anggota() {
       class_name: String(fd.get("class_name") ?? "").trim(),
       role: String(fd.get("role") ?? "member"),
       member_code: String(fd.get("member_code") ?? "").trim().toUpperCase(),
+      username: String(fd.get("username") ?? "").trim(),
+      password: String(fd.get("password") ?? ""),
     };
     const res = await fetch("/api/members", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) { setFormMsg(`Gagal: ${j.error ?? res.status}`); return; }
     if (j.member) setMembers((prev) => [j.member, ...prev]);
+    const madeUsername = String(payload.username);
     (e.currentTarget as HTMLFormElement).reset();
-    setFormMsg(`Berhasil dibuat: ${j.member.full_name} (${j.member.member_code}). Profil ini belum punya akun login — pemiliknya harus membuat akun login sendiri lalu menautkannya lewat klaim kode tersebut.`);
+    setFormMsg(j.login_created
+      ? `Berhasil dibuat: ${j.member.full_name} (${j.member.member_code}). Akses login sudah dibuat — berikan username "${madeUsername}" dan kata sandi yang Anda isi kepada pemiliknya (kata sandi tidak ditampilkan lagi di sini dan tidak tersimpan di aplikasi).`
+      : `Berhasil dibuat: ${j.member.full_name} (${j.member.member_code}). Profil ini belum punya akun login — pemiliknya harus membuat akun login sendiri lalu menautkannya lewat klaim kode tersebut.`);
   };
   if (state === "loading") return (<><h1>Anggota</h1><ConfigBanner /><div className="card"><p>Memuat…</p></div></>);
   if (state === "login") return (<><h1>Anggota</h1><ConfigBanner /><div className="card"><p>Silakan <Link href="/login">masuk</Link> dulu.</p></div></>);
@@ -54,7 +59,7 @@ export default function Anggota() {
       <span className="muted" style={{ marginLeft: 12 }}>Tambah admin, pustakawan, atau siswa baru lewat form di bawah.</span>
     </p>)}
     {isAdmin && (<div className="card" id="tambah-admin" style={{ scrollMarginTop: 96 }}><h2>Tambah anggota/admin</h2>
-      <p className="muted">Hanya Admin yang bisa menambahkan. Profil baru dibuat tanpa akun login; pemiliknya membuat akun login sendiri lalu menautkannya lewat klaim kode AG-xxxx. Kosongkan kode anggota untuk dibuat otomatis (AG-xxxx berikutnya yang belum dipakai di sekolah ini).</p>
+      <p className="muted">Hanya Admin yang bisa menambahkan. Kosongkan kode anggota untuk dibuat otomatis (AG-xxxx berikutnya yang belum dipakai di sekolah ini). Bila username dan kata sandi diisi (keduanya wajib), admin sekaligus membuatkan akses login untuk orang itu; bila dikosongkan, profil dibuat tanpa akun login dan pemiliknya menautkan sendiri lewat klaim kode AG-xxxx.</p>
       <form onSubmit={addMember} style={{ display: "grid", gap: 12, maxWidth: 520 }}>
         <label>Nama lengkap <input name="full_name" required /></label>
         <label>Kelas (untuk siswa, opsional) <input name="class_name" placeholder="mis. 5A" /></label>
@@ -64,6 +69,8 @@ export default function Anggota() {
           <option value="admin">Admin Perpustakaan</option>
         </select></label>
         <label>Kode anggota (opsional, kosong = otomatis) <input name="member_code" placeholder="AG-0001" /></label>
+        <label>Username akses login (opsional, isi bersama kata sandi) <input name="username" placeholder="mis. budi.santoso" autoComplete="off" /></label>
+        <label>Kata sandi akses login (opsional, minimal 8 karakter) <input name="password" type="password" autoComplete="new-password" /></label>
         <button type="submit">Tambah</button>{formMsg && <p>{formMsg}</p>}
       </form></div>)}
     <div className="card">{members.length === 0 ? <p>Belum ada anggota terdaftar.</p> :

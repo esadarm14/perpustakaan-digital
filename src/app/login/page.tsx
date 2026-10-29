@@ -29,11 +29,34 @@ function matchesMode(role: Role, mode: LoginMode): boolean {
 export default function Login() {
   const [mode, setMode] = useState<LoginMode>("student");
   const [msg, setMsg] = useState("");
+  const signInGoogle = async () => {
+    const sb = createClient();
+    if (!sb) { setMsg("Supabase belum dikonfigurasi — login dinonaktifkan di mode demo."); return; }
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+    if (error) setMsg(`Gagal masuk dengan Google: ${error.message}`);
+    // Bila provider Google belum diaktifkan di dasbor Supabase, Supabase
+    // mengembalikan galat di sini — itu langkah dasbor, bukan bug kode.
+  };
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const fd = new FormData(e.currentTarget);
     const sb = createClient();
     if (!sb) { setMsg("Supabase belum dikonfigurasi — login dinonaktifkan di mode demo. Lihat DEPLOY.md."); return; }
-    const { error } = await sb.auth.signInWithPassword({ email: String(fd.get("email")), password: String(fd.get("password")) });
+    // Masuk bisa memakai email ATAU username. Username dipetakan dulu ke
+    // email sintetis internalnya lewat server (email sintetis itu tidak
+    // pernah ditampilkan ke pengguna); kata sandi tetap diverifikasi
+    // Supabase Auth seperti biasa.
+    const rawLogin = String(fd.get("email") ?? "").trim();
+    let email = rawLogin;
+    if (!rawLogin.includes("@")) {
+      const r = await fetch("/api/auth/resolve-username", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: rawLogin }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setMsg(`Gagal masuk: ${j.error ?? r.status}`); return; }
+      email = String(j.email ?? "");
+    }
+    const { error } = await sb.auth.signInWithPassword({ email, password: String(fd.get("password")) });
     if (error) { setMsg(`Gagal masuk: ${error.message}`); return; }
     // Pilihan di halaman ini hanya panduan UX: peran tetap dibaca dari
     // profil Supabase dan ditegakkan di server (src/lib/server/auth.ts).
@@ -42,11 +65,11 @@ export default function Login() {
     if (!user) { setMsg("Gagal masuk: sesi tidak ditemukan. Coba masuk lagi."); return; }
     const { data: profile } = await sb.from("profiles").select("role").eq("user_id", user.id).single();
     if (!profile) {
-      setMsg("Profil belum ditautkan ke akun ini. Anda akan diarahkan ke halaman klaim kode anggota.");
+      setMsg("Profil belum ditautkan ke akun ini. Anda akan diarahkan untuk melengkapi data diri.");
       // Muat ulang penuh (bukan router.push): komponen navigasi server
       // harus dirender ulang dengan sesi baru, supaya chip profil langsung
       // tampil di pojok kanan atas dan tidak tertinggal header lama.
-      window.setTimeout(() => { window.location.href = "/klaim"; }, 1800);
+      window.setTimeout(() => { window.location.href = "/lengkapi-profil"; }, 1800);
       return;
     }
     const role = profile.role as Role;
@@ -73,10 +96,14 @@ export default function Login() {
       <h2 style={{ marginTop: 0 }}>Login {MODE_INFO[mode].title}</h2>
       <p className="muted">{MODE_INFO[mode].desc}</p>
       <form onSubmit={submit} style={{ display: "grid", gap: 12, maxWidth: 420 }}>
-        <label>Email <input name="email" type="email" required /></label>
+        <label>Email atau username <input name="email" type="text" required autoComplete="username" placeholder="email atau username" /></label>
         <label>Kata sandi <input name="password" type="password" required autoComplete="current-password" /></label>
         <button type="submit">Masuk sebagai {MODE_INFO[mode].title}</button>{msg && <p>{msg}</p>}
       </form>
+      <div style={{ marginTop: 16, display: "grid", gap: 8, maxWidth: 420 }}>
+        <button type="button" className="secondary" onClick={signInGoogle}>Masuk dengan Google</button>
+        <p className="muted">Masuk dengan Google memakai akun Gmail Anda. Bila Anda belum punya profil perpustakaan, setelah masuk Anda akan diarahkan untuk melengkapi data diri.</p>
+      </div>
       {mode === "student" && (
         <p className="muted">Siswa yang belum tertaut: <Link href="/klaim">klaim kode anggota AG-xxxx</Link> setelah masuk.</p>
       )}

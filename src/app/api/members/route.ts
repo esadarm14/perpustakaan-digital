@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireAuth, rejectDemoWrite } from "@/lib/server/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { createAdminSupabase } from "@/lib/supabase/admin";
+import { normalizeUsername, isValidUsername, syntheticEmail } from "@/lib/username";
 import { DEMO_MEMBERS } from "@/lib/data";
 import type { Role } from "@/lib/types";
 
@@ -21,15 +23,22 @@ export async function GET() {
   return NextResponse.json({ members: data });
 }
 
-// POST — hanya Admin. Membuat profil baru TANPA akun auth:
-// user_id dibuat null. Pemilik profil baru harus membuat akun login
-// sendiri, lalu menautkannya lewat klaim AG-xxxx — dengan batasan
-// penting: rute /api/claim saat ini mensyaratkan pemanggil sudah punya
-// profil (requireAuth), sehingga pengguna yang belum punya profil sama
-// sekali belum bisa menautkan sendiri lewat klaim; penautan semacam itu
-// masih harus dilakukan langsung di database/dasbor Supabase oleh admin.
-// Logika klaim sengaja tidak diubah di sini karena itu menyangkut
-// keamanan penautan identitas.
+// POST — hanya Admin. Membuat profil baru, dengan dua mode:
+//  - Tanpa username/kata sandi: profil dibuat dengan user_id null.
+//    Pemiliknya membuat akun login sendiri lalu menautkannya lewat klaim
+//    AG-xxxx, atau ditautkan admin lewat dasbor. (Catatan lama yang tetap
+//    berlaku: rute /api/claim mensyaratkan pemanggil sudah punya profil,
+//    sehingga pengguna yang belum punya profil sama sekali belum bisa
+//    menautkan sendiri lewat klaim.)
+//  - Dengan username + kata sandi: admin sekaligus membuatkan AKUN LOGIN.
+//    Karena Supabase Auth memakai email, username dipetakan ke email
+//    sintetis internal (lihat src/lib/username.ts) yang TIDAK PERNAH
+//    ditampilkan ke siswa dan TIDAK PERNAH dipakai untuk mengirim email.
+//    Akun dibuat lewat Supabase Admin API dengan service-role key yang
+//    hanya ada di server, email_confirm true, lalu user_id ditautkan ke
+//    profil. Kata sandi TIDAK PERNAH disimpan di profiles/log/respons.
+//    Mode ini memerlukan kolom profiles.username (migration 003); bila
+//    kolom itu belum ada, respons menjelaskan hal itu, bukan gagal samar.
 export async function POST(req: Request) {
   const { auth, response } = await requireAuth(["admin"]);
   if (response || !auth) return response ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -49,6 +58,23 @@ export async function POST(req: Request) {
   if (requestedCode && !CODE_RE.test(requestedCode)) {
     return NextResponse.json({ error: "Format kode anggota harus AG-xxxx (contoh: AG-0001)." }, { status: 400 });
   }
+  // Kredensial akses yang dibuatkan admin: keduanya wajib bersamaan,
+  // tidak boleh hanya salah satu, dan kata sandi tidak pernah disimpan
+  // atau dikembalikan di respons mana pun.
+  const username = normalizeUsername(b.username);
+  const password = typeof b.password === "string" ? b.password : "";
+  const wantsLogin = username !== "" || password !== "";
+  if (wantsLogin) {
+    if (!username || !password) {
+      return NextResponse.json({ error: "Username dan kata sandi harus diisi keduanya bila ingin langsung membuatkan akses login." }, { status: 400 });
+    }
+    if (!isValidUsername(username)) {
+      return NextResponse.json({ error: "Username hanya boleh huruf kecil, angka, titik, garis bawah, atau strip, 3–30 karakter." }, { status: 400 });
+    }
+    if (password.length < 8) {
+      return NextResponse.json({ error: "Kata sandi minimal 8 karakter." }, { status: 400 });
+    }
+  }
   const sb = createServerSupabase()!;
   let member_code = requestedCode;
   if (!member_code) {
@@ -61,14 +87,62 @@ export async function POST(req: Request) {
     }
     if (!member_code) return NextResponse.json({ error: "Tidak ada kode AG-xxxx kosong yang tersisa di sekolah ini." }, { status: 409 });
   }
+  if (wantsLogin) {
+    // Username unik per sekolah. Bila kolom username belum ada (migration
+    // 003 belum dijalankan), Postgres mengembalikan 42703 — jelaskan itu.
+    const { data: clash, error: clashErr } = await sb.from("profiles").select("id").eq("school_id", auth.schoolId).eq("username", username).limit(1);
+    if (clashErr) {
+      if ((clashErr as { code?: string }).code === "42703") {
+        return NextResponse.json({ error: "Kolom username belum ada di database. Jalankan dulu migration 003_username.sql di SQL Editor Supabase, lalu ulangi." }, { status: 503 });
+      }
+      return NextResponse.json({ error: clashErr.message }, { status: 500 });
+    }
+    if ((clash ?? []).length > 0) {
+      return NextResponse.json({ error: `Username ${username} sudah dipakai di sekolah ini.` }, { status: 409 });
+    }
+  }
   const { data, error } = await sb.from("profiles").insert({
     school_id: auth.schoolId, user_id: null, role, member_code, full_name, class_name,
+    ...(wantsLogin ? { username } : {}),
   }).select().single();
   if (error) {
+    if ((error as { code?: string }).code === "42703") {
+      return NextResponse.json({ error: "Kolom username belum ada di database. Jalankan dulu migration 003_username.sql di SQL Editor Supabase, lalu ulangi." }, { status: 503 });
+    }
     if ((error as { code?: string }).code === "23505") {
       return NextResponse.json({ error: `Kode ${member_code} sudah dipakai di sekolah ini.` }, { status: 409 });
     }
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
-  return NextResponse.json({ member: data }, { status: 201 });
+  if (!wantsLogin) return NextResponse.json({ member: data }, { status: 201 });
+
+  // Buatkan akun auth lewat Supabase Admin API (service-role, server saja).
+  const adminSb = createAdminSupabase();
+  if (!adminSb) {
+    // Profil sudah dibuat; jangan biarkan profil yatim tanpa penjelasan.
+    await sb.from("profiles").delete().eq("id", data.id);
+    return NextResponse.json({ error: "Service-role Supabase belum dikonfigurasi di server, sehingga akun login tidak bisa dibuat. Profil dibatalkan; coba lagi setelah env server dilengkapi." }, { status: 503 });
+  }
+  const { data: authUser, error: authErr } = await adminSb.auth.admin.createUser({
+    email: syntheticEmail(username),
+    password,
+    email_confirm: true,
+    user_metadata: { full_name, school_id: auth.schoolId, member_code },
+  });
+  if (authErr || !authUser?.user) {
+    await sb.from("profiles").delete().eq("id", data.id);
+    const msg = /already registered|already exists/i.test(authErr?.message ?? "")
+      ? "Email internal untuk username itu sudah terdaftar. Pilih username lain."
+      : (authErr?.message ?? "Gagal membuat akun login.");
+    return NextResponse.json({ error: msg }, { status: 400 });
+  }
+  const { error: linkErr } = await sb.from("profiles").update({ user_id: authUser.user.id }).eq("id", data.id);
+  if (linkErr) {
+    // Rollback: hapus akun auth yang baru dibuat dan profilnya.
+    await adminSb.auth.admin.deleteUser(authUser.user.id);
+    await sb.from("profiles").delete().eq("id", data.id);
+    return NextResponse.json({ error: `Gagal menautkan akun login ke profil: ${linkErr.message}` }, { status: 500 });
+  }
+  // Respons TIDAK PERNAH berisi kata sandi maupun email sintetis internal.
+  return NextResponse.json({ member: { ...data, user_id: authUser.user.id, username }, login_created: true }, { status: 201 });
 }
