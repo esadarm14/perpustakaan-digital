@@ -1,0 +1,41 @@
+import { NextResponse } from "next/server";
+import { requireAuth, rejectDemoWrite } from "@/lib/server/auth";
+import { createServerSupabase } from "@/lib/supabase/server";
+import { DEMO_LOANS } from "@/lib/data";
+
+export async function GET() {
+  const { auth, response } = await requireAuth(["admin", "librarian", "member"]);
+  if (response || !auth) return response ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (auth.demo) return NextResponse.json({ loans: DEMO_LOANS, demo: true });
+  const sb = createServerSupabase()!;
+  // Anggota: RLS + filter server ini hanya mengembalikan loans miliknya sendiri.
+  let q = sb.from("loans").select("*, books(title), profiles(full_name)").eq("school_id", auth.schoolId);
+  if (auth.role === "member") q = q.eq("member_id", auth.profileId!);
+  const { data, error } = await q; if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json({ loans: data });
+}
+export async function POST(req: Request) {
+  const { auth, response } = await requireAuth(["admin", "librarian"]);
+  if (response || !auth) return response ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const demoErr = rejectDemoWrite(auth); if (demoErr) return demoErr;
+  const { book_code, member_code, action } = await req.json(); const sb = createServerSupabase()!;
+  const { data: book } = await sb.from("books").select("id,available").eq("code", book_code).eq("school_id", auth.schoolId).single();
+  const { data: member } = await sb.from("profiles").select("id").eq("member_code", member_code).eq("school_id", auth.schoolId).single();
+  if (!book || !member) return NextResponse.json({ error: "Buku atau anggota tidak ditemukan di sekolah ini." }, { status: 404 });
+  if (action === "borrow") {
+    if (book.available <= 0) return NextResponse.json({ error: "Tidak ada eksemplar tersedia." }, { status: 409 });
+    const due = new Date(Date.now() + 14 * 86400000).toISOString();
+    const { data, error } = await sb.from("loans").insert({ school_id: auth.schoolId, book_id: book.id, member_id: member.id, borrowed_at: new Date().toISOString(), due_at: due, status: "dipinjam" }).select().single();
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    await sb.from("books").update({ available: book.available - 1 }).eq("id", book.id);
+    await sb.from("activity_logs").insert({ school_id: auth.schoolId, actor_id: auth.profileId, action: "borrow", entity: "loans", entity_id: data.id });
+    return NextResponse.json({ loan: data }, { status: 201 });
+  }
+  const { data: open } = await sb.from("loans").select("id,due_at").eq("book_id", book.id).eq("member_id", member.id).eq("status", "dipinjam").single();
+  if (!open) return NextResponse.json({ error: "Tidak ada pinjaman aktif untuk buku & anggota ini." }, { status: 404 });
+  const late = new Date() > new Date(open.due_at);
+  const { data, error } = await sb.from("loans").update({ returned_at: new Date().toISOString(), status: late ? "terlambat" : "dikembalikan" }).eq("id", open.id).select().single();
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  await sb.from("books").update({ available: book.available + 1 }).eq("id", book.id);
+  return NextResponse.json({ loan: data });
+}

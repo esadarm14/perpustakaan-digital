@@ -1,0 +1,30 @@
+"use client";
+import { useState } from "react";
+import ConfigBanner from "@/components/ConfigBanner";
+import { parseDelimited, previewImport, type PreviewRow } from "@/lib/import-utils";
+import { DEMO_BOOKS } from "@/lib/data";
+
+export default function Impor() {
+  const [rows, setRows] = useState<PreviewRow[]>([]); const [paste, setPaste] = useState(""); const [msg, setMsg] = useState("");
+  const runPreview = (text: string) => setRows(previewImport(parseDelimited(text), DEMO_BOOKS));
+  const save = async () => {
+    const baru = rows.filter((r) => r.status === "Baru");
+    const res = await fetch("/api/import/preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rows: baru }) });
+    const j = await res.json(); setMsg(res.ok ? `Pratinjau server: ${j.summary?.baru ?? baru.length} baru, ${j.summary?.duplikat ?? 0} duplikat (tidak disimpan).` : `Gagal: ${j.error ?? res.status}`);
+  };
+  return (<><h1>Impor Buku Massal</h1><ConfigBanner />
+    <div className="card">
+      <p>Unggah CSV/TSV atau tempel dari Google Sheets (kolom: judul, penulis, isbn, kategori, rak, eksemplar, penerbit, seri). Baris pertama adalah header.</p>
+      <input type="file" accept=".csv,.tsv,.txt" onChange={async (e) => { const f = e.target.files?.[0]; if (f) runPreview(await f.text()); }} />
+      <textarea rows={6} style={{ marginTop: 12 }} placeholder={"judul\tpenulis\tisbn\nContoh Buku\tContoh Penulis\t9780000000099"} value={paste} onChange={(e) => setPaste(e.target.value)} />
+      <p><button type="button" onClick={() => runPreview(paste)}>Pratinjau</button></p>
+      <p className="muted">Contoh tempel dari Sheets: salin sel di Sheets lalu tempel di sini (tab sebagai pemisah). Duplikat dikenali dari ISBN, atau judul+penulis bila ISBN kosong.</p>
+    </div>
+    {rows.length > 0 && <div className="card"><h2>Pratinjau ({rows.length} baris)</h2>
+      <p>Baru: {rows.filter((r) => r.status === "Baru").length} · Duplikat: {rows.filter((r) => r.status === "Duplikat").length} · Tidak valid: {rows.filter((r) => r.status === "Tidak valid").length} — duplikat &amp; tidak valid tidak disimpan.</p>
+      <table><thead><tr><th>Judul</th><th>Penulis</th><th>ISBN</th><th>Status</th><th>Keterangan</th></tr></thead>
+      <tbody>{rows.map((r, i) => <tr key={i}><td>{r.title}</td><td>{r.author}</td><td>{r.isbn}</td><td>{r.status}</td><td>{r.reason}</td></tr>)}</tbody></table>
+      <p><button type="button" onClick={save}>Simpan hanya yang Baru</button> {msg && <span>{msg}</span>}</p>
+    </div>}
+  </>);
+}
