@@ -80,31 +80,31 @@ alter table loans enable row level security;
 alter table activity_logs enable row level security;
 
 -- SCHOOLS: hanya dibaca bila profil pengguna ada di sekolah itu.
-create policy "schools_read_own" on schools for select using (id = current_school_id());
-create policy "schools_admin_write" on schools for all using (id = current_school_id() and current_role() = 'admin');
+create policy "schools_read_own" on schools for select using (id = public.current_school_id());
+create policy "schools_admin_write" on schools for all using (id = public.current_school_id() and public.current_role() = 'admin');
 
 -- PROFILES: siswa hanya baris miliknya sendiri; staf (admin/pustakawan)
 -- hanya profil di school_id yang sama.
-create policy "profiles_self" on profiles for select using (user_id = auth.uid() or (school_id = current_school_id() and current_role() in ('admin','librarian')));
-create policy "profiles_admin_write" on profiles for all using (school_id = current_school_id() and current_role() = 'admin');
+create policy "profiles_self" on profiles for select using (user_id = auth.uid() or (school_id = public.current_school_id() and public.current_role() in ('admin','librarian')));
+create policy "profiles_admin_write" on profiles for all using (school_id = public.current_school_id() and public.current_role() = 'admin');
 -- Klaim AG-xxxx: siswa yang sudah login boleh menautkan user_id-nya ke satu
 -- profil kosong (user_id null) di sekolahnya — dibatasi juga di API /api/claim.
 create policy "profiles_claim" on profiles for update using (user_id is null) with check (user_id = auth.uid());
 
 -- BOOKS: semua peran di sekolah yang sama boleh baca katalog.
-create policy "books_read_own_school" on books for select using (school_id = current_school_id());
-create policy "books_staff_write" on books for insert with check (school_id = current_school_id() and current_role() in ('admin','librarian'));
-create policy "books_staff_update" on books for update using (school_id = current_school_id() and current_role() in ('admin','librarian'));
+create policy "books_read_own_school" on books for select using (school_id = public.current_school_id());
+create policy "books_staff_write" on books for insert with check (school_id = public.current_school_id() and public.current_role() in ('admin','librarian'));
+create policy "books_staff_update" on books for update using (school_id = public.current_school_id() and public.current_role() in ('admin','librarian'));
 -- Hapus hanya admin (pustakawan ditolak di sini DAN di API).
-create policy "books_admin_delete" on books for delete using (school_id = current_school_id() and current_role() = 'admin');
+create policy "books_admin_delete" on books for delete using (school_id = public.current_school_id() and public.current_role() = 'admin');
 
 -- LOANS: siswa hanya loans miliknya sendiri (member_id = profilnya);
 -- staf hanya loans di school_id yang sama.
 create policy "loans_read" on loans for select using (
-  school_id = current_school_id() and (current_role() in ('admin','librarian') or member_id = (select id from profiles where user_id = auth.uid() limit 1))
+  school_id = public.current_school_id() and (public.current_role() in ('admin','librarian') or member_id = (select id from profiles where user_id = auth.uid() limit 1))
 );
-create policy "loans_staff_write" on loans for all using (school_id = current_school_id() and current_role() in ('admin','librarian'));
+create policy "loans_staff_write" on loans for all using (school_id = public.current_school_id() and public.current_role() in ('admin','librarian'));
 
 -- ACTIVITY_LOGS: hanya staf sekolah yang sama yang boleh baca; tulis via staf.
-create policy "logs_staff_read" on activity_logs for select using (school_id = current_school_id() and current_role() in ('admin','librarian'));
-create policy "logs_staff_write" on activity_logs for insert with check (school_id = current_school_id() and current_role() in ('admin','librarian'));
+create policy "logs_staff_read" on activity_logs for select using (school_id = public.current_school_id() and public.current_role() in ('admin','librarian'));
+create policy "logs_staff_write" on activity_logs for insert with check (school_id = public.current_school_id() and public.current_role() in ('admin','librarian'));
