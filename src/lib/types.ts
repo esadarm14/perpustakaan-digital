@@ -12,6 +12,11 @@ export interface Member {
   // dan staf lewat RLS profiles_self. Status penerima MBG dan posisi
   // dari file sumber SENGAJA TIDAK disimpan di profil.
   nisn?: string | null; birth_date?: string | null; gender?: string | null; parent_name?: string | null;
+  // Masa berlaku kartu anggota (migration 005, format YYYY-MM-DD).
+  // Berlaku hingga 31 Desember tahun tersebut; null = tidak ada masa
+  // berlaku (peran non-siswa atau anggota lama yang belum diisi).
+  // Kartu kedaluwarsa menolak peminjaman baru di POST /api/loans.
+  card_valid_until?: string | null;
 }
 export interface Loan {
   id: string; school_id: string; book_id: string; member_id: string;

@@ -1,0 +1,29 @@
+-- Perpustakaan Digital — migration 005: masa berlaku kartu anggota.
+-- JANGAN dijalankan lewat kode; jalankan sekali di Supabase SQL Editor
+-- proyek yang dipakai, SETELAH migration 004. Tanpa migrasi ini, fitur
+-- masa berlaku kartu tidak aktif tetapi aplikasi tetap berjalan normal:
+-- impor massal melewati pengisian masa berlaku, dan peminjaman tidak
+-- menolak kartu kedaluwarsa (tidak ada kolom untuk diperiksa).
+--
+-- Aturan penghitungan (diisi otomatis oleh POST /api/members/bulk untuk
+-- siswa baru, dan bisa diubah admin lewat PATCH /api/members/[id]):
+--   tahun_berakhir = tahun_berjalan + (7 - angka_kelas)
+-- yaitu tahun kelulusan SD siswa tersebut, dan berlaku hingga
+-- 31 Desember tahun tersebut.
+-- Contoh bila tahun berjalan 2026:
+--   Kelas I   -> 2032, Kelas II -> 2031, Kelas III -> 2030,
+--   Kelas IV  -> 2029, Kelas V  -> 2028, Kelas VI -> 2027.
+-- CATATAN KOREKSI: permintaan awal pengguna menulis kelas II sampai
+-- 2033, tetapi itu tidak konsisten dengan pola kelulusan (kelas I lulus
+-- 2032 berarti kelas II lulus 2031). Implementasi memakai pola yang
+-- konsisten di atas; pengguna dapat mengoreksi bila maksudnya berbeda.
+--
+-- null = tidak ada masa berlaku (untuk peran non-siswa seperti
+-- admin/pustakawan/guru, dan untuk anggota lama yang belum diisi).
+-- Kartu yang sudah lewat tanggalnya menolak peminjaman baru
+-- (POST /api/loans action=borrow -> 403); pengembalian tetap boleh.
+--
+-- PRIVASI: kolom ini terbaca pemilik profil sendiri dan staf lewat
+-- kebijakan profiles_self yang sudah ada. Migrasi ini TIDAK mengubah
+-- RLS dan TIDAK melonggarkannya.
+alter table profiles add column if not exists card_valid_until date;

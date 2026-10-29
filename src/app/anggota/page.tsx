@@ -4,7 +4,7 @@ import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
 import { ROLES as ROLE_NAMES, type Role } from "@/lib/types";
 
-type MemberRow = { id: string; member_code: string; full_name: string; class_name?: string; role: Role; username?: string | null; nisn?: string | null; birth_date?: string | null; gender?: string | null; parent_name?: string | null };
+type MemberRow = { id: string; member_code: string; full_name: string; class_name?: string; role: Role; username?: string | null; nisn?: string | null; birth_date?: string | null; gender?: string | null; parent_name?: string | null; card_valid_until?: string | null };
 
 // Daftar anggota dari API nyata. Server membatasi: Admin/Pustakawan
 // melihat semua anggota sekolahnya, Anggota hanya melihat dirinya sendiri.
@@ -25,7 +25,7 @@ export default function Anggota() {
     e.preventDefault(); if (!editing) return; setEditMsg(""); setEditBusy(true);
     const fd = new FormData(e.currentTarget);
     const payload: Record<string, string> = {};
-    for (const k of ["full_name", "class_name", "nisn", "birth_date", "gender", "parent_name", "username"]) {
+    for (const k of ["full_name", "class_name", "nisn", "birth_date", "gender", "parent_name", "username", "card_valid_until"]) {
       payload[k] = String(fd.get(k) ?? "").trim();
     }
     const pw = String(fd.get("password") ?? "");
@@ -214,6 +214,8 @@ export default function Anggota() {
           <option value="">—</option><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option>
         </select></label>
         <label>Nama orang tua/wali <input name="parent_name" defaultValue={editing.parent_name ?? ""} /></label>
+        <label>Masa berlaku kartu (hingga 31 Desember tahun kelulusan) <input name="card_valid_until" type="date" defaultValue={editing.card_valid_until ?? ""} />
+          <span className="muted">Kosongkan bila kartu tidak dibatasi masa berlakunya (misalnya untuk guru/admin). Kartu yang kedaluwarsa tidak bisa dipakai meminjam buku baru.</span></label>
         <label>Username akses login <input name="username" defaultValue={editing.username ?? ""} autoComplete="off" /></label>
         <label>Kata sandi baru (opsional, minimal 8 karakter — mengisi akan mengganti kata sandi lama) <input name="password" type="password" autoComplete="new-password" /></label>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -223,7 +225,7 @@ export default function Anggota() {
         {editMsg && <p>{editMsg}</p>}
       </form></div>)}
     {isStaff && (<div className="card"><h2>Kartu anggota</h2>
-      <p className="muted">Kartu hanya berisi nama, kelas, nama sekolah, kode anggota, dan QR kode anggota — tanpa NISN, tanggal lahir, nama orang tua, username, atau kata sandi. QR kartu mengkodekan kode AG-xxxx, jadi memindainya di Sirkulasi langsung mengisi kode anggota. Halaman kartu dibuka di tab baru dengan tombol Cetak (window.print, hanya kartu yang tercetak).</p>
+      <p className="muted">Kartu berisi nama, NISN, username, nama sekolah, kode anggota, masa berlaku, dan QR kode anggota — tanpa kelas, tanggal lahir, nama orang tua, atau kata sandi. QR kartu mengkodekan kode AG-xxxx, jadi memindainya di Sirkulasi langsung mengisi kode anggota. Kartu yang kedaluwarsa tidak bisa dipakai meminjam buku baru. Halaman kartu dibuka di tab baru dengan tombol Cetak (window.print, hanya kartu yang tercetak).</p>
       <p style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <Link href="/kartu?all=1" target="_blank" className="btn" style={{ textDecoration: "none" }}>Cetak semua kartu siswa</Link>
         {[...new Set(members.filter((m) => m.role === "member" && m.class_name).map((m) => m.class_name as string))].sort().map((k) => (

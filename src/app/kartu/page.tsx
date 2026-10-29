@@ -5,7 +5,7 @@ import QRCodeLib from "qrcode";
 import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
 
-type MemberRow = { id: string; member_code: string; full_name: string; class_name?: string; role: string };
+type MemberRow = { id: string; member_code: string; full_name: string; role: string; class_name?: string | null; nisn?: string | null; username?: string | null; card_valid_until?: string | null };
 
 // Halaman cetak kartu anggota (siswa).
 // - Format barcode yang dipilih: QR (pustaka `qrcode` yang sudah dipakai
@@ -15,10 +15,13 @@ type MemberRow = { id: string; member_code: string; full_name: string; class_nam
 //   yang dukungannya di browser HP tidak merata. QR kartu mengkodekan
 //   kode anggota AG-xxxx saja — memindainya di Sirkulasi (tombol
 //   "Pindai kartu anggota") langsung mengisi kode anggota.
-// - Isi kartu HANYA: nama lengkap, kelas, nama sekolah (dari tabel
-//   schools lewat /api/me, bukan hardcode), kode anggota, dan QR.
-//   TIDAK ADA NISN, tanggal lahir, nama orang tua, username, atau
-//   kata sandi di kartu.
+// - Isi kartu HANYA: nama lengkap, NISN, username, nama sekolah (dari
+//   tabel schools lewat /api/me, bukan hardcode), kode anggota,
+//   masa berlaku kartu, dan QR. TIDAK ADA kelas, tanggal lahir,
+//   nama orang tua, atau kata sandi di kartu.
+// - Masa berlaku: "Berlaku s.d. 31 Desember 2032" bila terisi; bila
+//   null, barisnya menampilkan "Berlaku: —". Kartu yang kedaluwarsa
+//   menolak peminjaman buku baru (ditegakkan di POST /api/loans).
 // - Cetak: tombol memanggil window.print; CSS @media print di bawah
 //   menyembunyikan navigasi dan tombol sehingga hanya kartu yang
 //   tercetak. Ukuran kartu mendekati kartu pelajar (85,6 × 54 mm).
@@ -30,6 +33,17 @@ function MemberQR({ code }: { code: string }) {
   return svg
     ? <div dangerouslySetInnerHTML={{ __html: svg }} style={{ width: 96, height: 96 }} />
     : <p className="muted">QR…</p>;
+}
+
+// Format YYYY-MM-DD -> "31 Desember 2032" (nama bulan Indonesia,
+// tanpa bergantung pada locale perangkat).
+const BULAN_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+function formatTanggalID(iso: string | null | undefined): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((iso ?? "").slice(0, 10));
+  if (!m) return null;
+  const bulan = BULAN_ID[parseInt(m[2], 10) - 1];
+  if (!bulan) return null;
+  return `${parseInt(m[3], 10)} ${bulan} ${m[1]}`;
 }
 
 function KartuInner() {
@@ -73,9 +87,11 @@ function KartuInner() {
       .kartu-head { display: flex; align-items: center; gap: 2mm; }
       .kartu-head img { height: 5.5mm; width: auto; }
       .kartu-body { display: flex; gap: 4mm; align-items: center; }
-      .kartu .nama { font-size: 15px; font-weight: 700; line-height: 1.2; }
+      .kartu .nama { font-size: 14px; font-weight: 700; line-height: 1.2; }
       .kartu .sekolah { font-size: 10px; font-weight: 700; color: #0B57D0; text-transform: uppercase; }
-      .kartu .kelas, .kartu .kode { font-size: 12px; }
+      .kartu .baris { font-size: 11px; line-height: 1.35; }
+      .kartu .kode { font-size: 11px; font-weight: 600; }
+      .kartu .berlaku { font-size: 11px; font-weight: 700; color: #0B57D0; }
       @media print {
         header, nav, .no-print { display: none !important; }
         main { padding: 0 !important; }
@@ -85,7 +101,7 @@ function KartuInner() {
     `}</style>
     <h1 className="no-print">Kartu Anggota Perpustakaan</h1>
     <div className="no-print"><ConfigBanner />
-      <p className="muted">Kartu hanya berisi nama, kelas, nama sekolah, kode anggota, dan QR kode anggota. Bila halaman ini dibuka tanpa pilihan, kembali ke <Link href="/anggota">Anggota</Link> dan pilih siswa/kelas/semua.</p>
+      <p className="muted">Kartu berisi nama, NISN, username, nama sekolah, kode anggota, masa berlaku, dan QR kode anggota — tanpa kelas, tanggal lahir, nama orang tua, atau kata sandi. Bila halaman ini dibuka tanpa pilihan, kembali ke <Link href="/anggota">Anggota</Link> dan pilih siswa/kelas/semua.</p>
       <p><button type="button" onClick={() => window.print()}>🖨️ Cetak kartu</button></p>
       {note && <p>{note}</p>}
     </div>
@@ -95,7 +111,9 @@ function KartuInner() {
     {state === "ready" && cards.length === 0 && <p>Tidak ada kartu untuk pilihan ini.</p>}
     {state === "ready" && cards.length > 0 && (
       <div className="kartu-grid">
-        {cards.map((m) => (
+        {cards.map((m) => {
+          const berlaku = formatTanggalID(m.card_valid_until);
+          return (
           <div className="kartu" key={m.id}>
             <div className="kartu-head">
               {/* Mark saja agar hemat ruang di kartu kecil; nama sekolah
@@ -107,12 +125,15 @@ function KartuInner() {
               <MemberQR code={m.member_code} />
               <div>
                 <div className="nama">{m.full_name}</div>
-                <div className="kelas">Kelas: {m.class_name || "—"}</div>
-                <div className="kode">Kartu Perpustakaan · {m.member_code}</div>
+                <div className="baris">NISN: {m.nisn || "—"}</div>
+                <div className="baris">Username: {m.username || "—"}</div>
+                <div className="kode">{m.member_code}</div>
+                <div className="berlaku">{berlaku ? `Berlaku s.d. ${berlaku}` : "Berlaku: —"}</div>
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     )}
   </>);

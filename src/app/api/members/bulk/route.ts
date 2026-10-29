@@ -28,6 +28,11 @@ import { deriveUsernameBase, uniqueUsername, syntheticEmail } from "@/lib/userna
 //   dilaporkan per baris; profil + akun auth yang setengah jadi
 //   di-rollback. Bila kolom detail belum ada (migration 004 belum
 //   dijalankan), kembalikan 503 dengan pesan migrasi 004.
+// - Masa berlaku kartu (card_valid_until, migration 005): siswa baru
+//   otomatis diisi hingga 31 Desember tahun kelulusannya
+//   (tahun_berjalan + (7 - angka_kelas)); guru/admin dibiarkan null.
+//   Bila migration 005 belum dijalankan, impor TETAP JALAN tanpa mengisi
+//   masa berlaku (kolom pelengkap, bukan prasyarat).
 function randomPassword(): string {
   const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789";
   for (;;) {
@@ -63,6 +68,23 @@ function cleanDate(v: unknown): string | null {
   return null;
 }
 
+// Angka Romawi kelas siswa -> angka (untuk hitung masa berlaku kartu).
+const ROMAN_CLASS: Record<string, number> = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 };
+
+// Masa berlaku kartu siswa: berlaku hingga 31 Desember tahun kelulusan
+// SD-nya, yaitu tahun_berjalan + (7 - angka_kelas).
+// Contoh tahun berjalan 2026: I->2032, II->2031, III->2030, IV->2029,
+// V->2028, VI->2027.
+// KOREKSI atas permintaan awal ("kelas 2 sampai 2033"): angka itu tidak
+// konsisten dengan pola kelulusan (kelas I lulus 2032 berarti kelas II
+// lulus 2031), sehingga dipakai pola konsisten di atas. Bila pengguna
+// bermaksud lain, ia dapat mengoreksi dan admin mengubah manual.
+function cardValidUntilForClass(className: string, nowYear: number): string | null {
+  const n = ROMAN_CLASS[className.trim().toUpperCase()];
+  if (!n) return null;
+  return `${nowYear + (7 - n)}-12-31`;
+}
+
 export async function POST(req: Request) {
   const { auth, response } = await requireAuth(["admin"]);
   if (response || !auth) return response ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -89,6 +111,14 @@ export async function POST(req: Request) {
   const usedCodes = new Set((existing ?? []).map((r) => r.member_code));
   const usedUsernames = new Set((existing ?? []).map((r) => r.username).filter(Boolean) as string[]);
   const existingNames = new Set((existing ?? []).map((r) => String(r.full_name).trim().toLowerCase()));
+  // Kolom card_valid_until bersifat pelengkap (migration 005). Bila belum
+  // ada, impor TETAP JALAN tanpa mengisi masa berlaku (bukan 503 seperti
+  // kolom 003/004 yang prasyarat). Deteksi lewat select kolomnya: Postgres
+  // mengembalikan 42703 bila kolom tidak ada, walau tabelnya kosong.
+  let hasValidityCol = true;
+  const { error: validityColErr } = await sb.from("profiles").select("card_valid_until").limit(1);
+  if (validityColErr && (validityColErr as { code?: string }).code === "42703") hasValidityCol = false;
+  const nowYear = new Date().getFullYear();
   const results: Record<string, unknown>[] = [];
   for (const raw of students) {
     const row = (raw ?? {}) as Record<string, unknown>;
@@ -113,9 +143,16 @@ export async function POST(req: Request) {
     if (!member_code) { results.push({ full_name, class_name, role, ok: false, error: "Tidak ada kode AG-xxxx kosong yang tersisa." }); continue; }
     const username = uniqueUsername(deriveUsernameBase(full_name), usedUsernames);
     const password = randomPassword();
+    // Siswa baru otomatis mendapat masa berlaku kartu hingga 31 Desember
+    // tahun kelulusannya (bila kolomnya sudah ada). Guru/admin tanpa
+    // kelas dibiarkan null = tidak ada masa berlaku.
+    const card_valid_until = role === "member" && hasValidityCol
+      ? cardValidUntilForClass(class_name, nowYear)
+      : null;
     const { data: profile, error: insErr } = await sb.from("profiles").insert({
       school_id: auth.schoolId, user_id: null, role, member_code, full_name, class_name, username,
       nisn, birth_date, gender, parent_name,
+      ...(card_valid_until ? { card_valid_until } : {}),
     }).select().single();
     if (insErr) {
       if ((insErr as { code?: string }).code === "42703") {

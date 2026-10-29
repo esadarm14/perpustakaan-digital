@@ -20,10 +20,20 @@ export async function POST(req: Request) {
   const demoErr = rejectDemoWrite(auth); if (demoErr) return demoErr;
   const { book_code, member_code, action } = await req.json(); const sb = createServerSupabase()!;
   const { data: book } = await sb.from("books").select("id,available").eq("code", book_code).eq("school_id", auth.schoolId).single();
-  const { data: member } = await sb.from("profiles").select("id").eq("member_code", member_code).eq("school_id", auth.schoolId).single();
+  const { data: member } = await sb.from("profiles").select("id,card_valid_until").eq("member_code", member_code).eq("school_id", auth.schoolId).single();
   if (!book || !member) return NextResponse.json({ error: "Buku atau anggota tidak ditemukan di sekolah ini." }, { status: 404 });
   if (action === "borrow") {
     if (book.available <= 0) return NextResponse.json({ error: "Tidak ada eksemplar tersedia." }, { status: 409 });
+    // Penegakan masa berlaku kartu (migration 005): kartu yang sudah
+    // lewat tanggalnya tidak bisa dipakai meminjam buku baru.
+    // Perbandingan memakai tanggal hari ini zona waktu server (UTC dari
+    // toISOString); null = tidak ada masa berlaku (non-siswa atau
+    // anggota lama yang belum diisi) sehingga tidak ditolak.
+    const today = new Date().toISOString().slice(0, 10);
+    const validUntil = typeof member.card_valid_until === "string" ? member.card_valid_until.slice(0, 10) : null;
+    if (validUntil && validUntil < today) {
+      return NextResponse.json({ error: "Kartu anggota sudah kedaluwarsa." }, { status: 403 });
+    }
     const due = new Date(Date.now() + 14 * 86400000).toISOString();
     const { data, error } = await sb.from("loans").insert({ school_id: auth.schoolId, book_id: book.id, member_id: member.id, borrowed_at: new Date().toISOString(), due_at: due, status: "dipinjam" }).select().single();
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });

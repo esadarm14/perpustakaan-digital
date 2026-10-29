@@ -58,8 +58,11 @@ export default async function ProfilSaya() {
       <p>
         <Link href="/">← Beranda</Link>
         {isAdmin && (<span> · <Link href="/anggota#tambah-admin">Tambah Admin</Link></span>)}
-        <span> · <Link href="/login">Ganti akun</Link></span>
       </p>
+    </div>
+    <div className="card"><h2 style={{ marginTop: 0 }}>Akun</h2>
+      <p className="muted">Beralih ke akun lain (misalnya akun siswa lain atau akun admin) tanpa menutup aplikasi.</p>
+      <p><Link href="/login">Ganti akun →</Link></p>
     </div>
     {isMember ? (<>
       <div className="card"><h2 style={{ marginTop: 0 }}>Ringkasan peminjaman saya</h2>

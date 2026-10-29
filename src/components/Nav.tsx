@@ -78,16 +78,16 @@ export default async function Nav() {
         </nav>
         <span className="account">
           {linked && role ? (
-            <>
-              <Link href="/profil" className="profile-chip" aria-label={`Profil ${profileName || "pengguna"}`}>
-                <span className="profile-avatar" aria-hidden="true">{initials(profileName)}</span>
-                <span className="profile-text">
-                  <span className="profile-name">{profileName || "Pengguna"}</span>
-                  <span className="profile-role">{PROFILE_ROLE_LABEL[role]}</span>
-                </span>
-              </Link>
-              <Link href="/login" className="change-account">Ganti akun</Link>
-            </>
+            // "Ganti akun" sengaja TIDAK ada di header agar bilah atas
+            // lebih lega — ia pindah ke halaman profil (/profil), bagian
+            // "Akun". Di sini hanya chip profil yang mengarah ke /profil.
+            <Link href="/profil" className="profile-chip" aria-label={`Profil ${profileName || "pengguna"}`}>
+              <span className="profile-avatar" aria-hidden="true">{initials(profileName)}</span>
+              <span className="profile-text">
+                <span className="profile-name">{profileName || "Pengguna"}</span>
+                <span className="profile-role">{PROFILE_ROLE_LABEL[role]}</span>
+              </span>
+            </Link>
           ) : (
             <span><Link href="/login">Masuk</Link> · <Link href="/klaim">Klaim AG-xxxx</Link></span>
           )}

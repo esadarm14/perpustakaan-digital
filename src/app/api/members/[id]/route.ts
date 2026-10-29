@@ -10,7 +10,10 @@ import { normalizeUsername, isValidUsername, syntheticEmail } from "@/lib/userna
 // jalur lain, bukan di sini — dengan begitu admin tidak mungkin
 // mengunci dirinya sendiri menjadi non-admin lewat endpoint ini).
 // - Data pribadi: full_name, class_name, nisn, birth_date (YYYY-MM-DD),
-//   gender ("Laki-laki"/"Perempuan"), parent_name.
+//   gender ("Laki-laki"/"Perempuan"), parent_name, dan card_valid_until
+//   (masa berlaku kartu, YYYY-MM-DD, migration 005). Bila migration 005
+//   belum dijalankan dan card_valid_until diminta diubah, respons 503
+//   menjelaskan migrasi yang harus dijalankan.
 // - Login: username baru (validasi sama seperti pembuatan: huruf kecil,
 //   pola yang diizinkan, unik per sekolah, bentrok 409) dan/atau kata
 //   sandi baru (minimal 8 karakter, diubah lewat Supabase Admin API).
@@ -49,7 +52,28 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   const oldUsername = target?.username as string | null | undefined;
   if (fetchErr || !target) return NextResponse.json({ error: "Anggota tidak ditemukan di sekolah ini." }, { status: 404 });
 
+  // card_valid_until bersifat pelengkap (migration 005). Deteksi kolomnya
+  // sekali di sini: bila belum ada dan admin meminta MENGISI masa
+  // berlaku (nilai tidak kosong), jelaskan migrasinya (503). Bila belum
+  // ada dan nilainya kosong, lewati diam-diam agar ubahan lain tetap
+  // bisa disimpan — form Ubah selalu mengirim field ini.
   const patch: Record<string, unknown> = {};
+  if (b.card_valid_until !== undefined) {
+    const v = cleanDate(b.card_valid_until);
+    if (v === "__invalid__") return NextResponse.json({ error: "Format masa berlaku kartu tidak valid (pakai YYYY-MM-DD)." }, { status: 400 });
+    if (v) {
+      const { error: colErr } = await sb.from("profiles").select("card_valid_until").limit(1);
+      if (colErr && is42703(colErr)) {
+        return NextResponse.json({ error: "Kolom masa berlaku kartu belum ada di database. Jalankan dulu migration 005_card_validity.sql di SQL Editor Supabase (setelah migration 004), lalu ulangi." }, { status: 503 });
+      }
+      patch.card_valid_until = v;
+    } else if ("card_valid_until" in (target as Record<string, unknown>)) {
+      // Kosongkan hanya bila kolomnya memang ada (target hasil select("*")
+      // tidak punya properti ini bila migration 005 belum dijalankan).
+      patch.card_valid_until = null;
+    }
+  }
+
   if (b.full_name !== undefined) {
     const v = String(b.full_name ?? "").trim();
     if (!v) return NextResponse.json({ error: "Nama lengkap tidak boleh kosong." }, { status: 400 });
@@ -70,6 +94,11 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     patch.gender = g || null;
   }
   if (b.parent_name !== undefined) patch.parent_name = String(b.parent_name ?? "").trim() || null;
+  if (b.card_valid_until !== undefined) {
+    const d = cleanDate(b.card_valid_until);
+    if (d === "__invalid__") return NextResponse.json({ error: "Format masa berlaku kartu tidak valid (pakai YYYY-MM-DD)." }, { status: 400 });
+    patch.card_valid_until = d;
+  }
 
   // Perubahan login.
   const usernameProvided = b.username !== undefined && normalizeUsername(b.username) !== "";
