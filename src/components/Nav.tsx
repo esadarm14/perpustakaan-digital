@@ -36,6 +36,13 @@ export default async function Nav() {
       { label: "Laporan", href: "/laporan", icon: "laporan" },
       { label: "Pengaturan", href: "/pengaturan", icon: "pengaturan" },
     ];
+    // Entri "Tambah Admin" hanya untuk Admin (bukan Pustakawan), karena
+    // hanya Admin yang boleh POST /api/members di server. Di desktop ia
+    // muncul di navigasi atas (lewat `all`), di HP ia muncul di sheet
+    // "Lainnya" (lewat `secondary`). Tujuannya form di /anggota.
+    if (role === "admin") {
+      secondary.unshift({ label: "Tambah Admin", href: "/anggota#tambah-admin", icon: "tambah" });
+    }
     all = [...primary, ...secondary];
   } else if (member) {
     primary = [beranda, katalog, { label: "Untukku", href: "/untukku", icon: "untukku" }];

@@ -19,6 +19,7 @@ function Icon({ name }: { name: string }) {
     case "laporan": return (<svg {...common}><path d="M4 20V12M10 20V5M16 20v-8M22 20H2" /></svg>);
     case "pengaturan": return (<svg {...common}><circle cx="12" cy="12" r="3.2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.2 2.2M16.8 16.8 19 19M19 5l-2.2 2.2M7.2 16.8 5 19" /></svg>);
     case "masuk": return (<svg {...common}><path d="M15 3h4v18h-4M10 17l5-5-5-5M15 12H3" /></svg>);
+    case "tambah": return (<svg {...common}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.5-3.5 3.5-5.5 6.5-5.5s6 2 6.5 5.5" /><path d="M18 8v6M15 11h6" /></svg>);
     case "lainnya": return (<svg {...common} fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>);
     default: return (<svg {...common}><circle cx="12" cy="12" r="8" /></svg>);
   }

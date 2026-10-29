@@ -49,7 +49,11 @@ export default function Anggota() {
   if (state === "error") return (<><h1>Anggota</h1><ConfigBanner /><div className="card"><p>Gagal memuat daftar anggota.</p></div></>);
   return (<><h1>Anggota</h1><ConfigBanner />
     <p className="muted">Halaman ini untuk Admin/Pustakawan. Anggota biasa hanya melihat profil &amp; riwayatnya sendiri lewat API yang menegakkan peran di server.</p>
-    {isAdmin && (<div className="card"><h2>Tambah anggota/admin</h2>
+    {isAdmin && (<p style={{ margin: "4px 0 16px" }}>
+      <a href="#tambah-admin" className="btn" style={{ display: "inline-block", textDecoration: "none" }}>＋ Tambah Admin</a>
+      <span className="muted" style={{ marginLeft: 12 }}>Tambah admin, pustakawan, atau siswa baru lewat form di bawah.</span>
+    </p>)}
+    {isAdmin && (<div className="card" id="tambah-admin" style={{ scrollMarginTop: 96 }}><h2>Tambah anggota/admin</h2>
       <p className="muted">Hanya Admin yang bisa menambahkan. Profil baru dibuat tanpa akun login; pemiliknya membuat akun login sendiri lalu menautkannya lewat klaim kode AG-xxxx. Kosongkan kode anggota untuk dibuat otomatis (AG-xxxx berikutnya yang belum dipakai di sekolah ini).</p>
       <form onSubmit={addMember} style={{ display: "grid", gap: 12, maxWidth: 520 }}>
         <label>Nama lengkap <input name="full_name" required /></label>
