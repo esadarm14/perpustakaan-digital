@@ -18,8 +18,12 @@ export async function GET() {
   const sb = createServerSupabase()!;
   const { data: profile } = await sb.from("profiles").select("id,school_id,role,member_code,full_name,class_name").eq("id", auth.profileId!).single();
   if (!profile) return NextResponse.json({ error: "Profil tidak ditemukan" }, { status: 404 });
+  // Nama sekolah diambil dari tabel schools (bukan hardcode) — dipakai
+  // antara lain oleh halaman kartu anggota.
+  const { data: school } = await sb.from("schools").select("name").eq("id", profile.school_id).single();
   return NextResponse.json({
     demo: false, role: profile.role, school_id: profile.school_id, profile_id: profile.id,
     member_code: profile.member_code, full_name: profile.full_name, class_name: profile.class_name ?? "",
+    school_name: school?.name ?? null,
   });
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
 import { ROLES as ROLE_NAMES, type Role } from "@/lib/types";
 
-type MemberRow = { id: string; member_code: string; full_name: string; class_name?: string; role: Role };
+type MemberRow = { id: string; member_code: string; full_name: string; class_name?: string; role: Role; username?: string | null; nisn?: string | null; birth_date?: string | null; gender?: string | null; parent_name?: string | null };
 
 // Daftar anggota dari API nyata. Server membatasi: Admin/Pustakawan
 // melihat semua anggota sekolahnya, Anggota hanya melihat dirinya sendiri.
@@ -12,7 +12,34 @@ export default function Anggota() {
   const [members, setMembers] = useState<MemberRow[]>([]);
   const [state, setState] = useState<"loading" | "login" | "ready" | "error">("loading");
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isStaff, setIsStaff] = useState(false);
   const [formMsg, setFormMsg] = useState("");
+  // Ubah anggota (Admin saja). Kata sandi baru bersifat opsional: bila
+  // diisi, kata sandi lama pemiliknya diganti; kata sandi TIDAK PERNAH
+  // ditampilkan kembali setelah disimpan. Kode anggota dan peran tidak
+  // bisa diubah dari form ini.
+  const [editing, setEditing] = useState<MemberRow | null>(null);
+  const [editMsg, setEditMsg] = useState("");
+  const [editBusy, setEditBusy] = useState(false);
+  const saveEdit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); if (!editing) return; setEditMsg(""); setEditBusy(true);
+    const fd = new FormData(e.currentTarget);
+    const payload: Record<string, string> = {};
+    for (const k of ["full_name", "class_name", "nisn", "birth_date", "gender", "parent_name", "username"]) {
+      payload[k] = String(fd.get(k) ?? "").trim();
+    }
+    const pw = String(fd.get("password") ?? "");
+    if (pw) payload.password = pw;
+    const res = await fetch(`/api/members/${editing.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const j = await res.json().catch(() => ({}));
+    setEditBusy(false);
+    if (!res.ok) { setEditMsg(`Gagal: ${j.error ?? res.status}`); return; }
+    if (j.member) setMembers((prev) => prev.map((m) => (m.id === editing.id ? { ...m, ...j.member } : m)));
+    setEditMsg(pw
+      ? `Tersimpan. Kata sandi baru sudah berlaku — berikan kata sandi baru itu kepada ${editing.full_name} (kata sandi tidak ditampilkan lagi di sini).`
+      : "Tersimpan.");
+    setEditing(null);
+  };
   // Impor massal siswa (Admin saja). Kata sandi hasil impor TIDAK PERNAH
   // dirender di halaman ini — hanya tersedia lewat unduhan CSV sekali,
   // yang harus disimpan privat oleh admin, lalu dihapus dari layar.
@@ -102,7 +129,7 @@ export default function Anggota() {
     (async () => {
       try {
         const me = await fetch("/api/me");
-        if (me.ok) { const j = await me.json(); setIsAdmin(j.role === "admin"); }
+        if (me.ok) { const j = await me.json(); setIsAdmin(j.role === "admin"); setIsStaff(j.role === "admin" || j.role === "librarian"); }
       } catch { /* peran tetap non-admin bila /api/me gagal */ }
     })();
   }, []);
@@ -176,8 +203,40 @@ export default function Anggota() {
         </div>
       </div>)}
     </div>)}
+    {editing && isAdmin && (<div className="card"><h2>Ubah anggota — {editing.full_name} ({editing.member_code})</h2>
+      <p className="muted">Kode anggota dan peran tidak bisa diubah dari sini. Kolom kata sandi baru bersifat opsional: bila diisi (minimal 8 karakter), kata sandi lama pemiliknya langsung diganti — berikan kata sandi baru itu kepada pemiliknya, karena kata sandi tidak ditampilkan lagi setelah disimpan dan tidak tersimpan di aplikasi.</p>
+      <form onSubmit={saveEdit} style={{ display: "grid", gap: 12, maxWidth: 520 }}>
+        <label>Nama lengkap <input name="full_name" required defaultValue={editing.full_name} /></label>
+        <label>Kelas <input name="class_name" defaultValue={editing.class_name ?? ""} placeholder="mis. 5A" /></label>
+        <label>NISN (siswa) / NIK (guru) <input name="nisn" defaultValue={editing.nisn ?? ""} /></label>
+        <label>Tanggal lahir <input name="birth_date" type="date" defaultValue={editing.birth_date ?? ""} /></label>
+        <label>Jenis kelamin <select name="gender" defaultValue={editing.gender ?? ""}>
+          <option value="">—</option><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option>
+        </select></label>
+        <label>Nama orang tua/wali <input name="parent_name" defaultValue={editing.parent_name ?? ""} /></label>
+        <label>Username akses login <input name="username" defaultValue={editing.username ?? ""} autoComplete="off" /></label>
+        <label>Kata sandi baru (opsional, minimal 8 karakter — mengisi akan mengganti kata sandi lama) <input name="password" type="password" autoComplete="new-password" /></label>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button type="submit" disabled={editBusy}>{editBusy ? "Menyimpan…" : "Simpan perubahan"}</button>
+          <button type="button" className="secondary" onClick={() => { setEditing(null); setEditMsg(""); }}>Batal</button>
+        </div>
+        {editMsg && <p>{editMsg}</p>}
+      </form></div>)}
+    {isStaff && (<div className="card"><h2>Kartu anggota</h2>
+      <p className="muted">Kartu hanya berisi nama, kelas, nama sekolah, kode anggota, dan QR kode anggota — tanpa NISN, tanggal lahir, nama orang tua, username, atau kata sandi. QR kartu mengkodekan kode AG-xxxx, jadi memindainya di Sirkulasi langsung mengisi kode anggota. Halaman kartu dibuka di tab baru dengan tombol Cetak (window.print, hanya kartu yang tercetak).</p>
+      <p style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <Link href="/kartu?all=1" target="_blank" className="btn" style={{ textDecoration: "none" }}>Cetak semua kartu siswa</Link>
+        {[...new Set(members.filter((m) => m.role === "member" && m.class_name).map((m) => m.class_name as string))].sort().map((k) => (
+          <Link key={k} href={`/kartu?kelas=${encodeURIComponent(k)}`} target="_blank" className="btn secondary" style={{ textDecoration: "none" }}>Kelas {k}</Link>
+        ))}
+      </p>
+    </div>)}
     <div className="card">{members.length === 0 ? <p>Belum ada anggota terdaftar.</p> :
-      <table><thead><tr><th>Kode</th><th>Nama</th><th>Kelas</th><th>Peran</th></tr></thead>
-      <tbody>{members.map((m) => <tr key={m.id}><td><Link href={`/anggota/${m.member_code}`}>{m.member_code}</Link></td><td>{m.full_name}</td><td>{m.class_name || "—"}</td><td>{ROLE_NAMES[m.role]}</td></tr>)}</tbody></table>}</div>
+      <table><thead><tr><th>Kode</th><th>Nama</th><th>Kelas</th><th>Peran</th>{isAdmin && <th>Aksi</th>}</tr></thead>
+      <tbody>{members.map((m) => <tr key={m.id}><td><Link href={`/anggota/${m.member_code}`}>{m.member_code}</Link></td><td>{m.full_name}</td><td>{m.class_name || "—"}</td><td>{ROLE_NAMES[m.role]}</td>
+        {isAdmin && <td style={{ whiteSpace: "nowrap" }}>
+          <button type="button" className="secondary" onClick={() => { setEditing(m); setEditMsg(""); }}>Ubah</button>
+          {m.role === "member" && <span> <Link href={`/kartu?code=${m.member_code}`} target="_blank">Cetak kartu</Link></span>}
+        </td>}</tr>)}</tbody></table>}</div>
   </>);
 }
