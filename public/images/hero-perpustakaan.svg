@@ -1,61 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="100%" height="100%">
   <defs>
-    <!-- Background Gradients -->
+    <!-- Background Gradients BBGTK Style -->
     <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#eaf4db" />
-      <stop offset="50%" stop-color="#f5faed" />
-      <stop offset="100%" stop-color="#dcebc7" />
+      <stop offset="0%" stop-color="#edf4fc" />
+      <stop offset="50%" stop-color="#f6fafd" />
+      <stop offset="100%" stop-color="#e0eefb" />
     </linearGradient>
 
     <radialGradient id="sun-glow" cx="80%" cy="20%" r="50%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8" />
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
     </radialGradient>
 
     <!-- Clay Shading Gradients -->
     <linearGradient id="desk-grad" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#ffffff" />
-      <stop offset="100%" stop-color="#e4ecd4" />
+      <stop offset="100%" stop-color="#e2edf9" />
     </linearGradient>
 
     <linearGradient id="shelf-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#d8e8c2" />
-      <stop offset="100%" stop-color="#b8cca0" />
+      <stop offset="0%" stop-color="#d0e3f8" />
+      <stop offset="100%" stop-color="#a8c9ee" />
     </linearGradient>
 
-    <linearGradient id="primary-clay" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#9fe652" />
-      <stop offset="100%" stop-color="#3b7a08" />
+    <!-- BBGTK Royal Blue Gradient -->
+    <linearGradient id="blue-clay" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b9df0" />
+      <stop offset="100%" stop-color="#005ea6" />
     </linearGradient>
 
-    <linearGradient id="lime-clay" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ddf8b0" />
-      <stop offset="100%" stop-color="#a8e85c" />
+    <linearGradient id="sky-clay" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d8ebff" />
+      <stop offset="100%" stop-color="#8bc3fc" />
     </linearGradient>
 
-    <linearGradient id="teal-clay" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#8fd6cf" />
-      <stop offset="100%" stop-color="#40847f" />
+    <linearGradient id="cyan-clay" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6be6f7" />
+      <stop offset="100%" stop-color="#0369d1" />
     </linearGradient>
 
-    <linearGradient id="warm-clay" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fed69f" />
-      <stop offset="100%" stop-color="#e28731" />
+    <!-- BBGTK Orange Gradient -->
+    <linearGradient id="orange-clay" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffbf73" />
+      <stop offset="100%" stop-color="#e88313" />
     </linearGradient>
 
-    <linearGradient id="coral-clay" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffaba0" />
-      <stop offset="100%" stop-color="#cb4836" />
+    <linearGradient id="amber-clay" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fed650" />
+      <stop offset="100%" stop-color="#ffa544" />
     </linearGradient>
 
     <!-- Drop Shadows -->
     <filter id="clay-shadow" x="-10%" y="-10%" width="130%" height="130%">
-      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#14180c" flood-opacity="0.12" />
-      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#14180c" flood-opacity="0.08" />
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#002d54" flood-opacity="0.14" />
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#002d54" flood-opacity="0.08" />
     </filter>
 
     <filter id="soft-shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#14180c" flood-opacity="0.10" />
+      <feDropShadow dx="0" dy="24" stdDeviation="28" flood-color="#002d54" flood-opacity="0.12" />
     </filter>
   </defs>
 
@@ -63,11 +65,11 @@
   <rect width="1200" height="630" fill="url(#bg-grad)" />
   <rect width="1200" height="630" fill="url(#sun-glow)" />
 
-  <!-- Ambient Decorative Background Shapes (Material 3 Arches & Squircles) -->
+  <!-- Ambient Decorative Background Shapes (BBGTK Arch & Squircles) -->
   <g opacity="0.45">
-    <path d="M 950,50 Q 1150,50 1150,250 L 1150,630 L 950,630 Z" fill="#cbe2af" />
-    <circle cx="220" cy="140" r="120" fill="#e2f0cf" />
-    <circle cx="850" cy="180" r="70" fill="#d4e8ba" />
+    <path d="M 950,50 Q 1150,50 1150,250 L 1150,630 L 950,630 Z" fill="#cbe2f8" />
+    <circle cx="220" cy="140" r="120" fill="#d8ebfc" />
+    <circle cx="850" cy="180" r="70" fill="#c4dff8" />
   </g>
 
   <!-- Large Modern Clay Bookshelf in Background -->
@@ -75,103 +77,103 @@
     <!-- Shelf Outer Frame -->
     <rect x="680" y="90" width="440" height="480" rx="36" fill="url(#shelf-grad)" />
     <!-- Shelf Inner Inset -->
-    <rect x="702" y="112" width="396" height="436" rx="26" fill="#e9f3dc" />
+    <rect x="702" y="112" width="396" height="436" rx="26" fill="#eaf3fc" />
 
     <!-- Shelves Dividers -->
-    <rect x="702" y="250" width="396" height="18" rx="9" fill="#c3d9a7" />
-    <rect x="702" y="400" width="396" height="18" rx="9" fill="#c3d9a7" />
+    <rect x="702" y="250" width="396" height="18" rx="9" fill="#bedaf7" />
+    <rect x="702" y="400" width="396" height="18" rx="9" fill="#bedaf7" />
 
-    <!-- Top Shelf Books -->
-    <rect x="730" y="145" width="36" height="105" rx="10" fill="url(#primary-clay)" />
-    <rect x="772" y="160" width="32" height="90" rx="9" fill="url(#warm-clay)" />
-    <rect x="810" y="135" width="40" height="115" rx="10" fill="url(#teal-clay)" />
-    <rect x="856" y="150" width="34" height="100" rx="10" fill="url(#lime-clay)" />
+    <!-- Top Shelf Books in BBGTK colors -->
+    <rect x="730" y="145" width="36" height="105" rx="10" fill="url(#blue-clay)" />
+    <rect x="772" y="160" width="32" height="90" rx="9" fill="url(#orange-clay)" />
+    <rect x="810" y="135" width="40" height="115" rx="10" fill="url(#cyan-clay)" />
+    <rect x="856" y="150" width="34" height="100" rx="10" fill="url(#sky-clay)" />
     
     <!-- Potted Plant on Top Shelf -->
-    <path d="M 970,220 L 980,250 L 1020,250 L 1030,220 Z" fill="#d29158" />
-    <circle cx="1000" cy="200" r="28" fill="#408420" />
-    <circle cx="985" cy="188" r="22" fill="#5fb030" />
-    <circle cx="1015" cy="188" r="20" fill="#7fce43" />
+    <path d="M 970,220 L 980,250 L 1020,250 L 1030,220 Z" fill="#ffa544" />
+    <circle cx="1000" cy="200" r="28" fill="#0070c0" />
+    <circle cx="985" cy="188" r="22" fill="#1868dd" />
+    <circle cx="1015" cy="188" r="20" fill="#1bd1ea" />
 
     <!-- Middle Shelf: Tilted books & Digital Tablet -->
-    <rect x="735" y="295" width="38" height="105" rx="10" fill="url(#coral-clay)" />
-    <rect x="779" y="310" width="32" height="90" rx="9" fill="url(#primary-clay)" />
+    <rect x="735" y="295" width="38" height="105" rx="10" fill="url(#orange-clay)" />
+    <rect x="779" y="310" width="32" height="90" rx="9" fill="url(#blue-clay)" />
     <!-- Book leaning -->
     <g transform="translate(820, 315) rotate(16)">
-      <rect x="0" y="0" width="34" height="92" rx="9" fill="url(#warm-clay)" />
+      <rect x="0" y="0" width="34" height="92" rx="9" fill="url(#amber-clay)" />
     </g>
     <!-- Smart Tablet Frame on shelf -->
-    <rect x="910" y="280" width="150" height="120" rx="20" fill="#26341d" />
-    <rect x="918" y="288" width="134" height="104" rx="14" fill="#f0fae6" />
+    <rect x="910" y="280" width="150" height="120" rx="20" fill="#14243b" />
+    <rect x="918" y="288" width="134" height="104" rx="14" fill="#f0f7fe" />
     <!-- Tablet screen graph / digital library icon -->
-    <path d="M 935,360 L 960,335 L 985,348 L 1025,305" fill="none" stroke="#2e6a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-    <circle cx="1025" cy="305" r="5" fill="#a5f364" />
+    <path d="M 935,360 L 960,335 L 985,348 L 1025,305" fill="none" stroke="#0070c0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="1025" cy="305" r="6" fill="#ffa544" />
 
     <!-- Bottom Shelf: Book bundles & storage box -->
-    <rect x="730" y="445" width="130" height="95" rx="18" fill="url(#desk-grad)" stroke="#c6d8ae" stroke-width="3" />
-    <circle cx="795" cy="485" r="10" fill="#9db680" />
-    <rect x="885" y="435" width="40" height="115" rx="10" fill="url(#primary-clay)" />
-    <rect x="931" y="450" width="34" height="100" rx="10" fill="url(#teal-clay)" />
-    <rect x="971" y="440" width="36" height="110" rx="10" fill="url(#lime-clay)" />
-    <rect x="1013" y="465" width="30" height="85" rx="8" fill="url(#warm-clay)" />
+    <rect x="730" y="445" width="130" height="95" rx="18" fill="url(#desk-grad)" stroke="#bdd6f4" stroke-width="3" />
+    <circle cx="795" cy="485" r="10" fill="#8cbcf0" />
+    <rect x="885" y="435" width="40" height="115" rx="10" fill="url(#blue-clay)" />
+    <rect x="931" y="450" width="34" height="100" rx="10" fill="url(#cyan-clay)" />
+    <rect x="971" y="440" width="36" height="110" rx="10" fill="url(#sky-clay)" />
+    <rect x="1013" y="465" width="30" height="85" rx="8" fill="url(#orange-clay)" />
   </g>
 
   <!-- Foreground: Modern Curved Reading Study Table -->
   <g filter="url(#soft-shadow)">
     <!-- Desk Tabletop Surface -->
-    <rect x="100" y="390" width="600" height="200" rx="36" fill="url(#desk-grad)" stroke="#dbe7cb" stroke-width="4" />
+    <rect x="100" y="390" width="600" height="200" rx="36" fill="url(#desk-grad)" stroke="#d0e2f7" stroke-width="4" />
     <!-- Desk Legs with rounded clay caps -->
-    <rect x="150" y="580" width="32" height="120" rx="16" fill="#adc294" />
-    <rect x="620" y="580" width="32" height="120" rx="16" fill="#adc294" />
+    <rect x="150" y="580" width="32" height="120" rx="16" fill="#98bee8" />
+    <rect x="620" y="580" width="32" height="120" rx="16" fill="#98bee8" />
   </g>
 
   <!-- Items on Table -->
   <!-- 1. Sleek Modern Reading Lamp -->
   <g filter="url(#clay-shadow)">
-    <path d="M 170,420 C 170,230 260,200 320,240" fill="none" stroke="#314424" stroke-width="12" stroke-linecap="round" />
+    <path d="M 170,420 C 170,230 260,200 320,240" fill="none" stroke="#1d3452" stroke-width="12" stroke-linecap="round" />
     <!-- Lamp Base -->
-    <ellipse cx="170" cy="425" rx="36" ry="14" fill="#314424" />
-    <!-- Lamp Hood Dome -->
-    <path d="M 290,265 C 290,230 350,230 350,265 Z" fill="#8ad93f" />
+    <ellipse cx="170" cy="425" rx="36" ry="14" fill="#1d3452" />
+    <!-- Lamp Hood Dome (BBGTK Orange Accent) -->
+    <path d="M 290,265 C 290,230 350,230 350,265 Z" fill="#ffa544" />
     <!-- Warm Light Glow Cone -->
-    <polygon points="300,265 240,430 400,430 340,265" fill="#fdfae2" opacity="0.3" />
+    <polygon points="300,265 240,430 400,430 340,265" fill="#fffbe8" opacity="0.35" />
   </g>
 
   <!-- 2. Stack of Books on Table -->
   <g filter="url(#clay-shadow)" transform="translate(340, 360)">
     <!-- Bottom Book -->
-    <rect x="0" y="70" width="160" height="34" rx="10" fill="url(#primary-clay)" />
+    <rect x="0" y="70" width="160" height="34" rx="10" fill="url(#blue-clay)" />
     <!-- Middle Book -->
-    <rect x="12" y="38" width="144" height="32" rx="10" fill="url(#warm-clay)" />
+    <rect x="12" y="38" width="144" height="32" rx="10" fill="url(#orange-clay)" />
     <!-- Top Open Book -->
     <g transform="translate(18, 0)">
       <!-- Left Page -->
-      <path d="M 5,28 Q 40,36 68,30 L 68,2 Q 40,8 5,0 Z" fill="#ffffff" stroke="#e0ebcf" stroke-width="2" />
+      <path d="M 5,28 Q 40,36 68,30 L 68,2 Q 40,8 5,0 Z" fill="#ffffff" stroke="#cde2f8" stroke-width="2" />
       <!-- Right Page -->
-      <path d="M 72,30 Q 100,36 135,28 L 135,0 Q 100,8 72,2 Z" fill="#f7fbf0" stroke="#e0ebcf" stroke-width="2" />
+      <path d="M 72,30 Q 100,36 135,28 L 135,0 Q 100,8 72,2 Z" fill="#f5faff" stroke="#cde2f8" stroke-width="2" />
       <!-- Spine -->
-      <line x1="70" y1="2" x2="70" y2="30" stroke="#6b9e38" stroke-width="3" />
+      <line x1="70" y1="2" x2="70" y2="30" stroke="#0070c0" stroke-width="3" />
       <!-- Bookmark ribbon dangling -->
-      <path d="M 70,30 Q 80,48 76,60" fill="none" stroke="#e07b20" stroke-width="4" stroke-linecap="round" />
+      <path d="M 70,30 Q 80,48 76,60" fill="none" stroke="#ffa544" stroke-width="4" stroke-linecap="round" />
     </g>
   </g>
 
   <!-- 3. Ceramic Cup with Tea/Coffee -->
   <g filter="url(#clay-shadow)" transform="translate(530, 420)">
-    <rect x="0" y="0" width="46" height="52" rx="16" fill="#ffffff" stroke="#cdddb7" stroke-width="3" />
+    <rect x="0" y="0" width="46" height="52" rx="16" fill="#ffffff" stroke="#bcd8f6" stroke-width="3" />
     <path d="M 46,14 C 58,14 58,38 46,38" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
     <!-- Steam / Warmth wave -->
-    <path d="M 16,-10 Q 22,-20 18,-30 M 28,-8 Q 34,-18 30,-28" fill="none" stroke="#a2c482" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+    <path d="M 16,-10 Q 22,-20 18,-30 M 28,-8 Q 34,-18 30,-28" fill="none" stroke="#8cbcf0" stroke-width="3" stroke-linecap="round" opacity="0.8" />
   </g>
 
-  <!-- Material 3 Floating Sparkles & Soft Geometry -->
-  <g fill="#2e6a00" opacity="0.65">
+  <!-- Material 3 Floating Sparkles & Soft Geometry in BBGTK colors -->
+  <g fill="#0070c0" opacity="0.7">
     <!-- Star 1 -->
-    <path d="M 640,160 Q 640,180 660,180 Q 640,180 640,200 Q 640,180 620,180 Q 640,180 640,160 Z" />
+    <path d="M 640,160 Q 640,180 660,180 Q 640,180 640,200 Q 640,180 620,180 Q 640,180 640,160 Z" fill="#0070c0" />
     <!-- Star 2 -->
-    <path d="M 280,100 Q 280,115 295,115 Q 280,115 280,130 Q 280,115 265,115 Q 280,115 280,100 Z" fill="#8ad93f" />
+    <path d="M 280,100 Q 280,115 295,115 Q 280,115 280,130 Q 280,115 265,115 Q 280,115 280,100 Z" fill="#ffa544" />
     <!-- Pill dot -->
-    <rect x="660" y="270" width="22" height="10" rx="5" fill="#a5f364" />
-    <circle cx="160" cy="220" r="7" fill="#6fb3ad" />
+    <rect x="660" y="270" width="22" height="10" rx="5" fill="#1bd1ea" />
+    <circle cx="160" cy="220" r="7" fill="#ffa544" />
   </g>
 </svg>

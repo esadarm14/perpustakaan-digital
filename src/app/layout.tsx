@@ -4,15 +4,15 @@ import Nav from "@/components/Nav";
 
 export const metadata: Metadata = {
   title: "Perpustakaan Digital",
-  description: "Katalog, sirkulasi, dan rekomendasi buku sekolah — gaya Google Pixel Material 3.",
-  icons: { icon: "/logo-mark.png" },
+  description: "Katalog, sirkulasi, dan rekomendasi buku sekolah — gaya BBGTK JATIM Kemendikdasmen.",
+  icons: { icon: "/logo-mark.svg" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#2e6a00",
+  themeColor: "#0070c0",
 };
 
 export const dynamic = "force-dynamic";

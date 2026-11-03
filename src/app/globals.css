@@ -1,52 +1,48 @@
 /*
- * Sistem Desain Material 3 Expressive (Google Pixel / finoapp.id) — Perpustakaan Digital
+ * Sistem Desain Material 3 Expressive — Perpustakaan Digital
+ * Palet Warna Resmi: BBGTK Jawa Timur (Kemendikdasmen)
+ * Sumber Acuan: https://bbgtkjatim.kemendikdasmen.go.id/
  *
- * Mengadopsi arsitektur desain finoapp.id:
- * - Palet Tonal Material You (Botanical Forest / Lemongrass khas Pixel 8 & Pixel 9)
- * - Skema Terang & Gelap (OLED Pixel Dark Mode)
- * - Sistem Bentuk M3 Expressive (--shape-* & poligon khas Pixel)
- * - Navigasi Kapsul (Bottom Nav pill indicator & Desktop Top App Bar)
- * - Kurva Gerak Material 3 Emphasized (--ease-emphasized, --ease-spring)
+ * Kombinasi Desain:
+ * - Warna Utama: BBGTK Royal Blue (#0070C0 / #1868dd)
+ * - Aksen & Sorotan: BBGTK Golden Orange (#FFA544 / #ff8f1e)
+ * - Aksen Pendukung: Kemendikbud Cyan / Teal (#1bd1ea / #0369d1) & Blue Gray (#617799)
+ * - Arsitektur UI: Google Pixel Material 3 Expressive (Kapsul, Tonal Elevation, Animasi M3)
  */
 
 :root {
   interpolate-size: allow-keywords;
 
-  /* Palet Warna Inti (Monet Lime & Forest Palette) */
-  --lime-300: #c8f79c;
-  --lime-400: #a5f364;
-  --lime-500: #8ad93f;
-  --lime-600: #6fb528;
-  --forest-700: #2f6b00;
-  --forest-900: #193700;
+  /* Identitas Warna Resmi BBGTK JATIM */
+  --bbgtk-blue: #0070c0;
+  --bbgtk-blue-vibrant: #1868dd;
+  --bbgtk-blue-deep: #004b87;
+  --bbgtk-blue-dark: #002d54;
+  --bbgtk-orange: #ffa544;
+  --bbgtk-orange-deep: #ff8f1e;
+  --bbgtk-cyan: #1bd1ea;
+  --bbgtk-cyan-dark: #0369d1;
+  --bbgtk-blue-gray: #617799;
 
-  /* Tangga Luminansi Terang (Light Tonal Steps) */
-  --md-l-100: #ffffff;
-  --md-l-99: #fbfef6;
-  --md-l-98: #f4faea;
-  --md-l-96: #eaf3d9;
-  --md-l-94: #dfebc9;
-  --md-l-92: #d4e2b8;
-  --md-l-87: #c6d6a6;
+  /* Tangga Luminansi Terang (Kemendikbud Fresh Light) */
+  --bb-l-100: #ffffff;
+  --bb-l-99: #fbfdff;
+  --bb-l-98: #f4f8fd;
+  --bb-l-96: #eaf1fa;
+  --bb-l-94: #dfe9f7;
+  --bb-l-92: #d2e1f4;
+  --bb-l-88: #c0d3ee;
 
-  /* Tangga Luminansi Gelap (Dark Tonal Steps - OLED Pixel) */
-  --md-d-4: #0a0f07;
-  --md-d-6: #10160c;
-  --md-d-10: #151b10;
-  --md-d-12: #1b2216;
-  --md-d-17: #262e20;
-  --md-d-22: #313a2a;
-  --md-d-24: #3a4432;
+  /* Tangga Luminansi Gelap (BBGTK Deep Navy OLED) */
+  --bb-d-4: #070d17;
+  --bb-d-6: #0a1320;
+  --bb-d-10: #101c2e;
+  --bb-d-12: #142238;
+  --bb-d-17: #1c2e4a;
+  --bb-d-22: #243a5c;
+  --bb-d-24: #2d456b;
 
-  --paper-100: #f3ffe2;
-  --char-900: #14180c;
-  --char-600: #5a6350;
-  --orange-500: #e07b20;
-  --orange-300: #f2a15a;
-  --red-600: #c2321f;
-  --red-300: #ff8a75;
-
-  /* Sistem Bentuk M3 (Material 3 Shape Hierarchy) */
+  /* Sistem Bentuk M3 Expressive (Pixel UI) */
   --shape-none: 0;
   --shape-xs: 4px;
   --shape-sm: 8px;
@@ -58,7 +54,7 @@
   --shape-xxl: 48px;
   --shape-full: 9999px;
 
-  /* Poligon Ekspresif Material 3 khas Pixel UI */
+  /* Poligon Ekspresif Material 3 */
   --sh-squircle: polygon(50% 0%, 59.94% 0.01%, 70.59% 0.29%, 82.09% 1.97%, 92.39% 7.61%, 98.03% 17.91%, 99.71% 29.41%, 99.99% 40.06%, 100% 50%, 99.99% 59.94%, 99.71% 70.59%, 98.03% 82.09%, 92.39% 92.39%, 82.09% 98.03%, 70.59% 99.71%, 59.94% 99.99%, 50% 100%, 40.06% 99.99%, 29.41% 99.71%, 17.91% 98.03%, 7.61% 92.39%, 1.97% 82.09%, 0.29% 70.59%, 0.01% 59.94%, 0% 50%, 0.01% 40.06%, 0.29% 29.41%, 1.97% 17.91%, 7.61% 7.61%, 17.91% 1.97%, 29.41% 0.29%, 40.06% 0.01%);
   --sh-pill: polygon(50% 19%, 56.12% 19.23%, 62.44% 19.97%, 69.14% 21.36%, 76.35% 23.65%, 84.01% 27.28%, 91.58% 32.78%, 97.61% 40.53%, 100% 50%, 97.61% 59.47%, 91.58% 67.22%, 84.01% 72.72%, 76.35% 76.35%, 69.14% 78.64%, 62.44% 80.03%, 56.12% 80.77%, 50% 81%, 43.88% 80.77%, 37.56% 80.03%, 30.86% 78.64%, 23.65% 76.35%, 15.99% 72.72%, 8.42% 67.22%, 2.39% 59.47%, 0% 50%, 2.39% 40.53%, 8.42% 32.78%, 15.99% 27.28%, 23.65% 23.65%, 30.86% 21.36%, 37.56% 19.97%, 43.88% 19.23%);
   --sh-arch: polygon(50% 0%, 59.75% 0.96%, 69.13% 3.81%, 77.78% 8.43%, 85.36% 14.64%, 91.57% 22.22%, 96.19% 30.87%, 99.04% 40.25%, 100% 50%, 99.99% 59.94%, 99.71% 70.59%, 98.03% 82.09%, 92.39% 92.39%, 82.09% 98.03%, 70.59% 99.71%, 59.94% 99.99%, 50% 100%, 40.06% 99.99%, 29.41% 99.71%, 17.91% 98.03%, 7.61% 92.39%, 1.97% 82.09%, 0.29% 70.59%, 0.01% 59.94%, 0% 50%, 0.96% 40.25%, 3.81% 30.87%, 8.43% 22.22%, 14.64% 14.64%, 22.22% 8.43%, 30.87% 3.81%, 40.25% 0.96%);
@@ -67,70 +63,73 @@
   /* Padding & Spacing */
   --pad-card: 1.15rem;
   --pad-card-lg: 1.5rem;
-  --pad-hero: 1.75rem;
+  --pad-hero: 1.85rem;
 
-  /* Kurva Animasi & Waktu M3 */
+  /* Kurva Animasi M3 */
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
-  --ease-emphasized-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
   --ease-spring: cubic-bezier(0.34, 1.42, 0.64, 1);
   --dur-short: 0.2s;
   --dur-medium: 0.3s;
   --dur-long: 0.5s;
 
-  /* ========== SKEMA TERANG (LIGHT MODE) ========== */
+  /* ========== SKEMA TERANG (BBGTK JATIM LIGHT) ========== */
   color-scheme: light;
-  --background: var(--md-l-98);
+  --background: var(--bb-l-98);
   --foreground: var(--on-surface);
 
-  --surface-container-lowest: var(--md-l-100);
-  --surface-container-low: var(--md-l-98);
-  --surface-container: var(--md-l-96);
-  --surface-container-high: var(--md-l-94);
-  --surface-container-highest: var(--md-l-92);
-  --surface-dim: var(--md-l-87);
-  --surface-bright: var(--md-l-99);
+  --surface-container-lowest: var(--bb-l-100);
+  --surface-container-low: var(--bb-l-98);
+  --surface-container: var(--bb-l-96);
+  --surface-container-high: var(--bb-l-94);
+  --surface-container-highest: var(--bb-l-92);
+  --surface-dim: var(--bb-l-88);
+  --surface-bright: var(--bb-l-99);
 
-  --on-surface: #131a09;
-  --on-surface-variant: #454f39;
-  --outline: #6d7862;
-  --outline-variant: #b9c7a2;
-  --inverse-surface: #2a3122;
-  --inverse-on-surface: #eef4e2;
+  --on-surface: #101c2e;
+  --on-surface-variant: #43546e;
+  --outline: #7287a5;
+  --outline-variant: #cbd9ec;
+  --inverse-surface: #1c2b42;
+  --inverse-on-surface: #f0f5fc;
 
-  --primary: #2e6a00;
+  /* Primary Blue khas BBGTK */
+  --primary: #0070c0;
   --on-primary: #ffffff;
-  --primary-container: #c3ef92;
-  --on-primary-container: #0f2e00;
+  --primary-container: #d8eaff;
+  --on-primary-container: #002c52;
 
-  --secondary: #4a6344;
+  /* Secondary Orange GTK khas Kemendikbud */
+  --secondary: #d97818;
   --on-secondary: #ffffff;
-  --secondary-container: #d5e6bf;
-  --on-secondary-container: #35452a;
+  --secondary-container: #ffeedb;
+  --on-secondary-container: #4f2700;
 
-  --tertiary: #3a7a75;
+  /* Tertiary Cyan */
+  --tertiary: #0369d1;
   --on-tertiary: #ffffff;
-  --tertiary-container: #c3e5e1;
-  --on-tertiary-container: #0d2f2c;
+  --tertiary-container: #d4f2fa;
+  --on-tertiary-container: #003642;
 
-  --hero-container: #c3ef92;
-  --hero-ink: #0f2e00;
-  --hero-accent: #9fda58;
-  --hero-stroke: #2f6b00;
-  --hero-stroke-alt: #f4faea;
+  /* Hero Banner BBGTK Gradient */
+  --hero-container: #0070c0;
+  --hero-ink: #ffffff;
+  --hero-accent: #ffa544;
+  --hero-stroke: #1868dd;
+  --hero-stroke-alt: #d8eaff;
 
-  --warning: var(--orange-500);
-  --warning-surface: #fbead8;
-  --warning-ink: #8a4a08;
-  --danger: var(--red-600);
-  --danger-surface: #fbe2de;
-  --danger-ink: #8e1f10;
+  --warning: #ffa544;
+  --warning-surface: #fff3e5;
+  --warning-ink: #7a3e00;
+  --danger: #d93829;
+  --danger-surface: #feebe8;
+  --danger-ink: #7a150c;
 
-  /* Elevasi Bayangan Lembut M3 */
-  --md-sys-elevation-1: 0 1px 3px rgba(20, 24, 12, 0.08), 0 1px 2px rgba(20, 24, 12, 0.04);
-  --md-sys-elevation-2: 0 3px 6px rgba(20, 24, 12, 0.12), 0 2px 4px rgba(20, 24, 12, 0.06);
-  --md-sys-elevation-3: 0 6px 16px rgba(20, 24, 12, 0.14), 0 3px 8px rgba(20, 24, 12, 0.08);
+  /* Elevasi M3 */
+  --md-sys-elevation-1: 0 1px 3px rgba(0, 44, 82, 0.08), 0 1px 2px rgba(0, 44, 82, 0.04);
+  --md-sys-elevation-2: 0 4px 8px rgba(0, 44, 82, 0.12), 0 2px 4px rgba(0, 44, 82, 0.06);
+  --md-sys-elevation-3: 0 8px 20px rgba(0, 44, 82, 0.15), 0 3px 8px rgba(0, 44, 82, 0.08);
 
-  /* Kompatibilitas Token M3 Lama */
+  /* Kompatibilitas Token M3 */
   --md-sys-color-primary: var(--primary);
   --md-sys-color-on-primary: var(--on-primary);
   --md-sys-color-primary-container: var(--primary-container);
@@ -157,56 +156,56 @@
   --md-sys-shape-full: var(--shape-full);
 }
 
-/* ========== SKEMA GELAP (DARK MODE - OLED PIXEL) ========== */
+/* ========== SKEMA GELAP (BBGTK NAVY OLED DARK) ========== */
 html.dark,
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     color-scheme: dark;
-    --background: var(--md-d-6);
+    --background: var(--bb-d-6);
     --foreground: var(--on-surface);
 
-    --surface-container-lowest: var(--md-d-4);
-    --surface-container-low: var(--md-d-10);
-    --surface-container: var(--md-d-12);
-    --surface-container-high: var(--md-d-17);
-    --surface-container-highest: var(--md-d-22);
-    --surface-dim: var(--md-d-6);
-    --surface-bright: var(--md-d-24);
+    --surface-container-lowest: var(--bb-d-4);
+    --surface-container-low: var(--bb-d-10);
+    --surface-container: var(--bb-d-12);
+    --surface-container-high: var(--bb-d-17);
+    --surface-container-highest: var(--bb-d-22);
+    --surface-dim: var(--bb-d-6);
+    --surface-bright: var(--bb-d-24);
 
-    --on-surface: var(--paper-100);
-    --on-surface-variant: #aab5a0;
-    --outline: #8d9884;
-    --outline-variant: #414c39;
-    --inverse-surface: #e4ecd6;
-    --inverse-on-surface: #131a09;
+    --on-surface: #f0f5fc;
+    --on-surface-variant: #a2b4cc;
+    --outline: #6d829f;
+    --outline-variant: #283952;
+    --inverse-surface: #d8e5f7;
+    --inverse-on-surface: #0a1320;
 
-    --primary: var(--lime-400);
-    --on-primary: var(--forest-900);
-    --primary-container: #295c00;
-    --on-primary-container: var(--lime-300);
+    --primary: #52a7ff;
+    --on-primary: #002d54;
+    --primary-container: #004b87;
+    --on-primary-container: #d8eaff;
 
-    --secondary: #b5ccaf;
-    --on-secondary: #21351e;
-    --secondary-container: #303a28;
-    --on-secondary-container: #d9e8c6;
+    --secondary: #ffb86b;
+    --on-secondary: #4a2400;
+    --secondary-container: #4f2700;
+    --on-secondary-container: #ffeedb;
 
-    --tertiary: #6fb3ad;
-    --on-tertiary: #083633;
-    --tertiary-container: #234b48;
-    --on-tertiary-container: #cfe9e6;
+    --tertiary: #5fd5ea;
+    --on-tertiary: #003642;
+    --tertiary-container: #004e5f;
+    --on-tertiary-container: #d4f2fa;
 
-    --hero-container: #a9e772;
-    --hero-ink: #0f2e00;
-    --hero-accent: #7fce43;
-    --hero-stroke: #1f4b00;
-    --hero-stroke-alt: #e6f7cf;
+    --hero-container: #003a6c;
+    --hero-ink: #ffffff;
+    --hero-accent: #ffa544;
+    --hero-stroke: #52a7ff;
+    --hero-stroke-alt: #102640;
 
-    --warning: var(--orange-300);
-    --warning-surface: #f2a15a26;
-    --warning-ink: var(--orange-300);
-    --danger: var(--red-300);
-    --danger-surface: #ff8a7526;
-    --danger-ink: var(--red-300);
+    --warning: #ffa544;
+    --warning-surface: #ffa54426;
+    --warning-ink: #ffb86b;
+    --danger: #ff7f73;
+    --danger-surface: #ff7f7326;
+    --danger-ink: #ffb4ab;
 
     --md-sys-elevation-1: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.2);
     --md-sys-elevation-2: 0 3px 6px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.3);
@@ -233,7 +232,7 @@ html.dark,
   }
 }
 
-/* Reset Dasar */
+/* Reset & Base */
 * { box-sizing: border-box; }
 img, svg, video { max-width: 100%; height: auto; }
 p, td, h1, h2, h3 { overflow-wrap: anywhere; }
@@ -253,7 +252,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Tipografi Material 3 Expressive */
+/* Tipografi Material 3 */
 h1 {
   font-size: clamp(28px, 4vw, 36px);
   line-height: 1.15;
@@ -301,7 +300,7 @@ a:hover {
   opacity: 0.9;
 }
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--secondary);
   outline-offset: 3px;
   border-radius: var(--shape-sm);
 }
@@ -338,7 +337,6 @@ header.top .brand-logo {
   height: auto;
   display: block;
   flex: none;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.05));
 }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -370,11 +368,11 @@ header.top nav.desktop-nav a {
 }
 header.top nav.desktop-nav a:hover {
   background: var(--surface-container-high);
-  color: var(--on-surface);
+  color: var(--primary);
   text-decoration: none;
 }
 
-/* Dropdown Menu Lainnya (Desktop) */
+/* Dropdown Menu Lainnya */
 .more-menu { position: relative; flex: none; }
 .more-menu-button {
   padding: 8px 16px;
@@ -393,7 +391,7 @@ header.top nav.desktop-nav a:hover {
 }
 .more-menu-button:hover {
   background: var(--surface-container-high);
-  color: var(--on-surface);
+  color: var(--primary);
 }
 .more-menu-caret { transition: transform var(--dur-short) ease; flex: none; }
 .more-menu-caret.open { transform: rotate(180deg); }
@@ -458,7 +456,7 @@ header.top .account {
   transform: rotate(15deg);
 }
 
-/* Profile Chip Pixel Style */
+/* Profile Chip BBGTK */
 .profile-chip {
   display: inline-flex;
   align-items: center;
@@ -500,10 +498,10 @@ header.top .account {
   min-height: 40px;
   padding: 8px 16px;
   border-radius: var(--shape-full);
-  background: var(--primary-container);
-  color: var(--on-primary-container) !important;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container) !important;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   transition: all var(--dur-short) var(--ease-emphasized);
 }
 .nav-activation-link:hover {
@@ -519,7 +517,7 @@ main {
   padding: 24px 20px 48px;
 }
 
-/* ---------- Kartu M3 Expressive (Fino Style) ---------- */
+/* ---------- Kartu M3 Expressive ---------- */
 .card {
   background: var(--surface-container-lowest);
   border: 1px solid var(--outline-variant);
@@ -539,38 +537,46 @@ main {
 }
 .grid .card { margin: 0; }
 
-/* Tonal Hero Card (fino-section ala finoapp.id) */
+/* Hero Banner BBGTK JATIM Gradient */
 .hero, .home-hero {
   border-radius: var(--shape-xl-inc) !important;
-  background: linear-gradient(135deg, var(--hero-container) 0%, var(--secondary-container) 100%) !important;
-  color: var(--hero-ink);
+  background: linear-gradient(135deg, #0070c0 0%, #1868dd 45%, #21069b 100%) !important;
+  color: #ffffff;
   padding: var(--pad-hero);
   border: 0 !important;
-  box-shadow: var(--md-sys-elevation-2);
+  box-shadow: var(--md-sys-elevation-3);
   position: relative;
   overflow: hidden;
 }
 .home-eyebrow {
   margin: 0 0 8px;
-  color: var(--forest-700);
+  color: var(--secondary);
   font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-.dark .home-eyebrow { color: var(--forest-900); }
+.home-hero .home-eyebrow {
+  color: #ffa544 !important;
+}
 .home-hero-copy h1 {
-  color: var(--hero-ink);
+  color: #ffffff !important;
   font-size: clamp(32px, 5vw, 44px);
   font-weight: 800;
   letter-spacing: -0.03em;
   margin: 0 0 14px;
 }
 .home-hero-copy > .muted {
-  color: var(--hero-ink);
-  opacity: 0.85;
+  color: rgba(255, 255, 255, 0.9) !important;
   font-size: 16px;
   line-height: 24px;
+}
+.home-hero .home-activation-note {
+  color: rgba(255, 255, 255, 0.85);
+}
+.home-hero .home-activation-note a {
+  color: #ffa544;
+  font-weight: 700;
 }
 
 /* Grid Statistik Beranda */
@@ -594,7 +600,7 @@ main {
   border-color: transparent;
 }
 .home-stats-grid .card:first-child .stat {
-  color: var(--on-primary-container);
+  color: var(--primary);
 }
 .home-stats-grid .stat {
   font-size: 36px;
@@ -620,7 +626,7 @@ main {
   margin-top: 20px;
 }
 
-/* ---------- Tombol M3 Expressive ---------- */
+/* ---------- Tombol BBGTK JATIM ---------- */
 button, .btn {
   display: inline-flex;
   align-items: center;
@@ -642,7 +648,7 @@ button, .btn {
   transition: all var(--dur-short) var(--ease-emphasized);
 }
 button:hover, .btn:hover {
-  filter: brightness(0.94);
+  filter: brightness(0.92);
   box-shadow: var(--md-sys-elevation-2);
   text-decoration: none;
 }
@@ -652,6 +658,7 @@ button:active, .btn:active {
 }
 button:disabled { opacity: 0.38; cursor: default; box-shadow: none; }
 
+/* Tombol Aksen Orange BBGTK JATIM */
 button.secondary, .btn.secondary, button.tonal, .btn.tonal {
   background: var(--secondary-container);
   color: var(--on-secondary-container);
@@ -703,10 +710,10 @@ input, select, textarea {
 input:focus, select:focus, textarea:focus {
   border-color: var(--primary);
   outline: none;
-  box-shadow: 0 0 0 2px var(--primary-container);
+  box-shadow: 0 0 0 3px var(--primary-container);
 }
 
-/* Pixel Pill Search Bar (Kapsul Penuh Khas Google Pixel) */
+/* Pixel Pill Search Bar */
 .search, input.search {
   font-size: 16px;
   min-height: 56px;
@@ -723,7 +730,7 @@ input:focus, select:focus, textarea:focus {
   box-shadow: 0 0 0 3px var(--primary-container) !important;
 }
 
-/* ---------- Chip & Badge Material 3 ---------- */
+/* ---------- Chip & Badge BBGTK ---------- */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -753,16 +760,16 @@ input:focus, select:focus, textarea:focus {
   margin-right: 6px;
 }
 .badge.warn {
-  background: var(--tertiary-container);
-  color: var(--on-tertiary-container);
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
 }
 .badge.error {
   background: var(--danger-surface);
   color: var(--danger-ink);
 }
 .banner {
-  background: var(--tertiary-container);
-  color: var(--on-tertiary-container);
+  background: var(--primary-container);
+  color: var(--on-primary-container);
   border-radius: var(--shape-xl);
   padding: 16px 20px;
   margin: 16px 0;
@@ -789,7 +796,7 @@ th {
   letter-spacing: 0.05em;
 }
 
-/* ---------- FAB M3 (Floating Action Button Khas Pixel) ---------- */
+/* ---------- FAB M3 (Floating Action Button) ---------- */
 .fab {
   position: fixed;
   right: 24px;
@@ -799,8 +806,8 @@ th {
   height: 58px;
   padding: 0;
   border-radius: var(--shape-xl);
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+  background: var(--secondary);
+  color: #ffffff;
   box-shadow: var(--md-sys-elevation-3);
   font-size: 26px;
   transition: transform var(--dur-short) var(--ease-spring), filter var(--dur-short) ease;
@@ -859,11 +866,11 @@ th {
   transition: background-color var(--dur-short) var(--ease-emphasized), color var(--dur-short) var(--ease-emphasized);
 }
 .bottom-nav-item.active, .bottom-nav-button.active {
-  color: var(--on-surface);
+  color: var(--primary);
 }
 .bottom-nav-item.active .bottom-nav-icon, .bottom-nav-button.active .bottom-nav-icon {
   background: var(--primary-container);
-  color: var(--on-primary-container);
+  color: var(--primary);
 }
 .more-scrim {
   position: fixed;
