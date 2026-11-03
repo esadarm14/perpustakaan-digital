@@ -77,7 +77,6 @@ export default function Login() {
     showMsg(`Berhasil masuk sebagai ${ROLES[role]}. Mengarahkan…`, "success");
     window.setTimeout(() => { window.location.href = MODE_INFO[mode].target; }, 500);
   };
-
   return (<div className="login-page">
     <div className="login-heading">
       <SafeImage src="/logo-mark.png" alt="" width={52} height={52} priority />

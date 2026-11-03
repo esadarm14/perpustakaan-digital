@@ -67,11 +67,7 @@ export default async function Nav() {
     <>
       <header className="top">
         <Link href="/" className="brand" style={{ textDecoration: "none" }}>
-          {/* Logo PNG transparan berisi mark buku dan wordmark Digilit.
-              Teks HTML disembunyikan visual (sr-only)
-              agar tidak tampil ganda, tetapi tetap ada untuk aksesibilitas
-              dan sebagai fallback: bila gambar gagal dimuat, SafeImage
-              menyembunyikan img dan CSS di bawah menampilkan teksnya. */}
+          {/* Logo PNG transparan berisi mark buku dan wordmark Digilit. Teks HTML disembunyikan visual (sr-only), tetap terbaca pembaca layar, dan menjadi fallback bila logo gagal dimuat. */}
           <SafeImage src="/logo-digilit.png" alt="Logo Digilit Perpustakaan Digital" width={144} height={55} priority className="brand-logo" />
           <span className="brand-text sr-only">Perpustakaan Digital</span>
         </Link>

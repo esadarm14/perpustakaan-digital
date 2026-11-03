@@ -128,7 +128,7 @@ header.top .brand:not(:has(img)) .brand-text {
   position: static; width: auto; height: auto; margin: 0;
   overflow: visible; clip: auto; white-space: nowrap;
 }
-/* Logo PNG di bilah atas: ukuran lebar tetap, tinggi mengikuti aspek asli.
+/* Logo PNG di bilah atas: lebar tetap, tinggi mengikuti aspek aslinya.
    Di HP yang sempit logo mengecil agar tetap muat bersama chip profil. */
 header.top .brand-logo { width: 144px; height: auto; display: block; flex: none; }
 @media (max-width: 720px) {
