@@ -42,7 +42,7 @@ export default function Home() {
         <p className="home-activation-note">Siswa baru? <Link href="/aktivasi">Aktivasi dengan token undangan</Link>.</p>
       </div>
       <div className="scene-3d home-hero-art">
-        <SafeImage src="/images/hero-perpustakaan.webp" alt="Ruang perpustakaan sekolah yang terang dengan rak-rak buku dan meja baca" width={1200} height={630} priority className="hero-img" />
+        <SafeImage src="/images/hero-perpustakaan.svg" alt="Ruang perpustakaan sekolah yang terang dengan rak-rak buku dan meja baca" width={1200} height={630} priority className="hero-img" />
       </div>
     </section>
     <ConfigBanner />
@@ -66,7 +66,7 @@ export default function Home() {
 
     <section className="home-feature-grid" aria-label="Jelajahi perpustakaan">
       <article className="card img-card">
-        <div className="scene-3d"><SafeImage src="/images/sudut-baca.webp" alt="Sudut baca yang nyaman dengan kursi dan lampu baca di dekat rak buku" width={800} height={450} className="img-card-img" /></div>
+        <div className="scene-3d"><SafeImage src="/images/sudut-baca.svg" alt="Sudut baca yang nyaman dengan kursi dan lampu baca di dekat rak buku" width={800} height={450} className="img-card-img" /></div>
         <div className="img-card-body">
           <p className="home-eyebrow">MULAI MEMBACA</p>
           <h2>Sudut Baca</h2>
@@ -74,7 +74,7 @@ export default function Home() {
         </div>
       </article>
       <article className="card img-card">
-        <div className="scene-3d"><SafeImage src="/images/tumpukan-buku.webp" alt="Tumpukan buku-buku berwarna di atas meja perpustakaan" width={800} height={450} className="img-card-img" /></div>
+        <div className="scene-3d"><SafeImage src="/images/tumpukan-buku.svg" alt="Tumpukan buku-buku berwarna di atas meja perpustakaan" width={800} height={450} className="img-card-img" /></div>
         <div className="img-card-body">
           <p className="home-eyebrow">REKOMENDASI UNTUKMU</p>
           <h2>Temukan bacaan favorit</h2>

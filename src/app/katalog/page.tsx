@@ -7,9 +7,6 @@ import BookCover from "@/components/BookCover";
 import { bookStatus } from "@/lib/data";
 import type { Book } from "@/lib/types";
 
-// Katalog memakai data nyata dari /api/books. Bila API mengembalikan
-// 401 (belum login) atau galat lain, tampilkan pesan yang jelas —
-// jangan pernah menampilkan daftar buku contoh sebagai gantinya.
 export default function Katalog() {
   const [books, setBooks] = useState<Book[]>([]);
   const [state, setState] = useState<"loading" | "login" | "ready" | "error">("loading");
@@ -55,7 +52,7 @@ export default function Katalog() {
       </article>))}
     </div>
     {list.length === 0 && <div className="card" style={{ textAlign: "center" }}>
-      <div className="scene-3d"><SafeImage src="/images/tumpukan-buku.webp" alt="Tumpukan buku-buku berwarna di atas meja perpustakaan" width={800} height={450} className="empty-img" /></div>
+      <div className="scene-3d"><SafeImage src="/images/tumpukan-buku.svg" alt="Tumpukan buku-buku berwarna di atas meja perpustakaan" width={800} height={450} className="empty-img" /></div>
       {books.length === 0
         ? (<><h2>Belum ada buku di katalog</h2><p className="muted">Katalog sekolah ini masih kosong. Admin dapat menambahkan buku lewat menu <Link href="/impor">Impor</Link>.</p></>)
         : (<><h2>Belum ada buku yang cocok</h2><p className="muted">Coba kata kunci lain, atau ubah kategori, rak, dan status di atas. Rak perpustakaan masih menunggu buku berikutnya untukmu.</p></>)}
