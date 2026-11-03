@@ -8,9 +8,8 @@ const roboto = Roboto({ subsets: ["latin"], weight: ["400", "500", "700"], varia
 export const metadata: Metadata = {
   title: "Perpustakaan Digital",
   description: "Katalog, sirkulasi, dan rekomendasi buku sekolah.",
-  // SVG didukung browser modern sebagai favicon; tidak membuat ICO biner.
-  // Memakai mark saja (logo-mark.svg) karena ikon tab tampil sangat kecil.
-  icons: { icon: "/logo-mark.svg" },
+  // Ikon PNG transparan dari mark logo Digilit untuk ukuran tab.
+  icons: { icon: "/logo-mark.png" },
 };
 // viewportFit cover agar padding safe-area (notch / gesture bar) di HP dihormati CSS.
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0b57d0" };

@@ -116,7 +116,7 @@ header.top .brand-mark {
   font-size: 20px; flex: none;
 }
 /* Teks yang disembunyikan visual tetapi tetap terbaca pembaca layar.
-   Dipakai untuk brand-text: logo SVG sudah memuat wordmark, jadi teks HTML
+   Dipakai untuk brand-text: logo PNG sudah memuat wordmark, jadi teks HTML
    tidak boleh tampil ganda — kecuali gambarnya gagal dimuat. */
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -128,12 +128,11 @@ header.top .brand:not(:has(img)) .brand-text {
   position: static; width: auto; height: auto; margin: 0;
   overflow: visible; clip: auto; white-space: nowrap;
 }
-/* Logo SVG di bilah atas: lockup horizontal (mark + wordmark dua baris).
-   Tinggi tetap, lebar mengikuti aspek; di HP yang sempit logo mengecil
-   agar tetap muat bersama chip profil. */
-header.top .brand-logo { height: 40px; width: auto; display: block; flex: none; }
+/* Logo PNG di bilah atas: lebar tetap, tinggi mengikuti aspek aslinya.
+   Di HP yang sempit logo mengecil agar tetap muat bersama chip profil. */
+header.top .brand-logo { width: 144px; height: auto; display: block; flex: none; }
 @media (max-width: 720px) {
-  header.top .brand-logo { height: 32px; }
+  header.top .brand-logo { width: 120px; }
 }
 /* Navigasi desktop: SATU baris, tidak pernah melipat. Tautan utama tampil
    langsung; sisanya masuk dropdown "Lainnya" (lihat DesktopMoreMenu). */
@@ -366,8 +365,7 @@ th { font-size: 14px; font-weight: 500; color: var(--md-sys-color-on-surface-var
 @media (max-width: 390px) {
   .bottom-nav-item, .bottom-nav-button { font-size: 11px; }
   .bottom-nav-icon { width: 56px; }
-  /* brand-text kini sr-only (logo SVG sudah memuat wordmark dua baris),
-     jadi tidak perlu disembunyikan lagi di layar kecil. */
+  /* brand-text tetap sr-only karena wordmark sudah ada di dalam logo. */
 }
 
 /* ---------- Ilustrasi perpustakaan (gambar WebP lokal, public/images/) ---------- */
