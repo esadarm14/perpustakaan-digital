@@ -32,9 +32,11 @@ export default function Katalog() {
     return (!q || hay.includes(q.toLowerCase())) && (cat === "Semua" || b.category === cat) && (shelf === "Semua" || b.shelf === shelf) && (status === "Semua" || bookStatus(b) === status);
   });
   return (<>
-    <h1>Katalog Buku</h1><ConfigBanner />
+    <h1>Katalog Buku</h1>
+    <p className="muted">Katalog dan status ketersediaan buku ini khusus warga UPT SD Negeri Gunung Gede 03; masuk dengan akun sekolah untuk melihat koleksi.</p>
+    <ConfigBanner />
     {state === "loading" && <div className="card"><p>Memuat katalog…</p></div>}
-    {state === "login" && <div className="card"><p>Silakan <Link href="/login">masuk</Link> dulu untuk melihat katalog sekolah Anda.</p></div>}
+    {state === "login" && <div className="card"><p>Katalog ini hanya untuk warga sekolah. Silakan <Link href="/login">masuk dengan akun sekolah</Link> untuk melihat koleksi.</p></div>}
     {state === "error" && <div className="card"><p>Gagal memuat katalog. Coba muat ulang halaman atau masuk lagi.</p></div>}
     {state === "ready" && (<>
     <input className="search" placeholder="🔍 Cari judul, penulis, kode BK-xxxx, atau ISBN…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Pencarian katalog" />

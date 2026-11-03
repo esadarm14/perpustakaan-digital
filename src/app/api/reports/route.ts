@@ -78,7 +78,7 @@ export async function GET() {
   const { auth, response } = await requireAuth(["admin", "librarian"]);
   if (response || !auth) return response ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (auth.demo) return NextResponse.json({ ...compute(DEMO_BOOKS, DEMO_LOANS, DEMO_MEMBERS), demo: true });
-  const sb = createServerSupabase()!;
+  const sb = (await createServerSupabase())!;
   const [{ data: loans, error: loansErr }, { data: books, error: booksErr }, { data: members, error: membersErr }] = await Promise.all([
     sb.from("loans").select("id,book_id,member_id,borrowed_at,due_at,returned_at,status").eq("school_id", auth.schoolId),
     sb.from("books").select("id,code,title,category,copies,available").eq("school_id", auth.schoolId),

@@ -9,8 +9,8 @@ type School = { id: string; name: string };
 // Lengkapi data diri untuk pengguna yang SUDAH login (mis. lewat Google)
 // tetapi BELUM punya profil. Halaman ini TIDAK PERNAH membuat admin:
 // profil baru yang dibuat dari sini selalu member, dan penautan kode
-// AG-xxxx hanya boleh ke profil kosong yang sudah dibuat admin (peran
-// profil itu dipertahankan server, form tidak bisa menaikkannya).
+// AG-xxxx hanya boleh ke profil member kosong yang sudah dibuat admin.
+// Akun staf harus ditautkan melalui proses administrator.
 export default function LengkapiProfil() {
   const [schools, setSchools] = useState<School[]>([]);
   const [checking, setChecking] = useState(true);
@@ -54,7 +54,7 @@ export default function LengkapiProfil() {
   if (!loggedIn) return (<><h1>Lengkapi Data Diri</h1><ConfigBanner /><div className="card"><p>Silakan <Link href="/login">masuk</Link> dulu (mis. lewat Google), lalu kembali ke halaman ini untuk mengisi data diri.</p></div></>);
   return (<><h1>Lengkapi Data Diri</h1><ConfigBanner />
     <div className="card">
-      <p className="muted">Akun Anda sudah masuk, tetapi belum punya profil perpustakaan. Isi data di bawah ini. Bila admin sudah memberikan kode anggota AG-xxxx kepada Anda, isi kode itu agar profil Anda tertaut ke data yang sudah dibuat admin; bila tidak, kode baru dibuat otomatis.</p>
+      <p className="muted">Akun Anda sudah masuk, tetapi belum punya profil perpustakaan. Isi data di bawah ini. Bila admin sudah memberikan kode anggota AG-xxxx kepada Anda, isi kode itu agar profil anggota Anda tertaut ke data yang sudah dibuat admin; bila tidak, profil anggota baru dan kode baru dibuat otomatis. Akun admin/pustakawan harus ditautkan oleh administrator.</p>
       <form onSubmit={submit} style={{ display: "grid", gap: 12, maxWidth: 520 }}>
         <label>Nama lengkap <input name="full_name" required /></label>
         <label>Sekolah <select name="school_id" required defaultValue="">
@@ -65,6 +65,6 @@ export default function LengkapiProfil() {
         <label>Kode anggota AG-xxxx (opsional, bila sudah diberikan admin) <input name="member_code" placeholder="AG-0001" /></label>
         <button type="submit">Simpan data diri</button>{msg && <p>{msg}</p>}
       </form>
-      <p className="muted">Form ini tidak bisa membuat Anda menjadi admin: profil baru selalu dibuat sebagai siswa, dan peran profil yang ditautkan lewat kode ditentukan admin, bukan form ini.</p>
+      <p className="muted">Form ini hanya membuat atau menautkan profil anggota. Form ini tidak dapat memberikan peran admin atau pustakawan.</p>
     </div></>);
 }

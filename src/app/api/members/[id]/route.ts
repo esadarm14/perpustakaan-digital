@@ -38,18 +38,19 @@ function cleanDate(v: unknown): string | null | undefined {
   return "__invalid__";
 }
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { auth, response } = await requireAuth(["admin"]);
   if (response || !auth) return response ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const demoErr = rejectDemoWrite(auth); if (demoErr) return demoErr;
+  const { id } = await params;
   let body: unknown;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Body JSON tidak valid." }, { status: 400 }); }
   const b = (body ?? {}) as Record<string, unknown>;
   if (b.member_code !== undefined || b.role !== undefined) {
     return NextResponse.json({ error: "Kode anggota (AG-xxxx) dan peran tidak dapat diubah lewat endpoint ini." }, { status: 400 });
   }
-  const sb = createServerSupabase()!;
-  const { data: target, error: fetchErr } = await sb.from("profiles").select("*").eq("id", params.id).eq("school_id", auth.schoolId).single();
+  const sb = (await createServerSupabase())!;
+  const { data: target, error: fetchErr } = await sb.from("profiles").select("*").eq("id", id).eq("school_id", auth.schoolId).single();
   const oldUsername = target?.username as string | null | undefined;
   if (fetchErr || !target) return NextResponse.json({ error: "Anggota tidak ditemukan di sekolah ini." }, { status: 404 });
 

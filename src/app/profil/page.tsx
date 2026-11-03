@@ -13,7 +13,7 @@ const ROLE_LABEL: Record<string, string> = {
   admin: "Admin Perpustakaan", librarian: "Pustakawan", member: "Siswa",
 };
 export default async function ProfilSaya() {
-  const sb = createServerSupabase();
+  const sb = await createServerSupabase();
   if (!sb) {
     return (<><h1>Profil Saya</h1><ConfigBanner />
       <div className="card"><p>Supabase belum dikonfigurasi, jadi profil nyata belum bisa ditampilkan.</p>

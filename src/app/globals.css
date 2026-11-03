@@ -116,7 +116,7 @@ header.top .brand-mark {
   font-size: 20px; flex: none;
 }
 /* Teks yang disembunyikan visual tetapi tetap terbaca pembaca layar.
-   Dipakai untuk brand-text: logo SVG sudah memuat wordmark, jadi teks HTML
+   Dipakai untuk brand-text: logo PNG sudah memuat wordmark, jadi teks HTML
    tidak boleh tampil ganda — kecuali gambarnya gagal dimuat. */
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -128,12 +128,11 @@ header.top .brand:not(:has(img)) .brand-text {
   position: static; width: auto; height: auto; margin: 0;
   overflow: visible; clip: auto; white-space: nowrap;
 }
-/* Logo SVG di bilah atas: lockup horizontal (mark + wordmark dua baris).
-   Tinggi tetap, lebar mengikuti aspek; di HP yang sempit logo mengecil
-   agar tetap muat bersama chip profil. */
-header.top .brand-logo { height: 40px; width: auto; display: block; flex: none; }
+/* Logo PNG di bilah atas: ukuran lebar tetap, tinggi mengikuti aspek asli.
+   Di HP yang sempit logo mengecil agar tetap muat bersama chip profil. */
+header.top .brand-logo { width: 144px; height: auto; display: block; flex: none; }
 @media (max-width: 720px) {
-  header.top .brand-logo { height: 32px; }
+  header.top .brand-logo { width: 120px; }
 }
 /* Navigasi desktop: SATU baris, tidak pernah melipat. Tautan utama tampil
    langsung; sisanya masuk dropdown "Lainnya" (lihat DesktopMoreMenu). */
@@ -366,8 +365,7 @@ th { font-size: 14px; font-weight: 500; color: var(--md-sys-color-on-surface-var
 @media (max-width: 390px) {
   .bottom-nav-item, .bottom-nav-button { font-size: 11px; }
   .bottom-nav-icon { width: 56px; }
-  /* brand-text kini sr-only (logo SVG sudah memuat wordmark dua baris),
-     jadi tidak perlu disembunyikan lagi di layar kecil. */
+  /* brand-text tetap sr-only karena wordmark sudah ada di dalam logo. */
 }
 
 /* ---------- Ilustrasi perpustakaan (gambar WebP lokal, public/images/) ---------- */
@@ -455,3 +453,81 @@ body, main { overflow-x: clip; }
   font-size: 14px; text-align: center; background: var(--md-sys-color-surface);
 }
 .site-footer a { color: var(--md-sys-color-primary); font-weight: 500; }
+
+/* ---------- Beranda dan login: hierarki CTA lebih cepat terlihat ---------- */
+.home-hero {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
+  align-items: center; gap: clamp(20px, 4vw, 48px); min-height: 330px;
+  padding: clamp(20px, 4vw, 40px); margin-top: 8px;
+  background:
+    radial-gradient(ellipse at 85% 12%, rgba(255, 255, 255, 0.9), transparent 34%),
+    linear-gradient(125deg, #e8f1ff 0%, #f4f8ff 54%, #e7f5f3 100%);
+  border-color: #d5e5fa;
+}
+.home-hero-copy { padding: 0; max-width: 560px; }
+.home-eyebrow {
+  margin: 0 0 8px; color: var(--md-sys-color-primary); font-size: 12px;
+  font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.home-hero-copy h1 { margin: 0 0 12px; max-width: 520px; font-size: clamp(32px, 4.5vw, 48px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 700; }
+.home-hero-copy > .muted { max-width: 460px; font-size: 16px; line-height: 24px; }
+.home-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.home-hero-actions .btn { min-height: 50px; }
+.home-activation-note { margin-top: 14px; font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
+.home-hero-art { min-width: 0; }
+.home-hero .hero-img { height: 280px; border-radius: 20px; }
+.home-stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
+.home-stats-grid .card { margin: 0; min-width: 0; padding: 18px 12px; text-align: center; background: linear-gradient(180deg, #fff, #f7faff); }
+.home-stats-grid .stat { font-size: 34px; font-weight: 700; }
+.home-login-prompt { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 24px; background: linear-gradient(105deg, #edf4ff, #f7fbff); }
+.home-login-prompt h2 { margin-top: 0; }
+.home-login-prompt p { margin-bottom: 0; }
+.home-login-prompt .btn { flex: none; }
+.home-feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.home-feature-grid .img-card { margin: 0; }
+
+.login-page { max-width: 720px; margin: 0 auto; }
+.login-heading { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.login-heading img { width: 48px; height: 48px; object-fit: contain; }
+.login-heading .home-eyebrow { margin: 0 0 2px; }
+.login-heading h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; }
+.login-page .banner { margin: 10px 0; padding: 12px 16px; }
+.login-card { margin: 12px 0; padding: 20px; }
+.login-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.login-tabs button { min-height: 44px; }
+.login-mode-desc { margin: 6px 0 14px; }
+.login-form { display: grid; gap: 10px; max-width: 520px; }
+.login-form label { margin: 0; }
+.login-form input { min-height: 44px; }
+.login-forgot { margin: -2px 0 0; text-align: right; font-size: 14px; }
+.login-message { margin: 2px 0; font-size: 14px; font-weight: 600; }
+.login-message.error { color: #b3261e; }
+.login-message.success { color: #146c2e; }
+.login-message.info { color: #44546b; }
+.login-google { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; margin-top: 14px; }
+.login-google button { min-height: 44px; }
+.login-divider { display: inline-flex; align-items: center; gap: 8px; color: var(--md-sys-color-on-surface-variant); font-size: 13px; }
+.login-divider::after { content: ""; width: 32px; height: 1px; background: var(--md-sys-color-outline-variant); }
+.login-help { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--md-sys-color-outline-variant); font-size: 14px; }
+.login-help p { margin: 6px 0; }
+.nav-activation-link { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 14px; border-radius: var(--md-sys-shape-full); background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container) !important; font-size: 13px; font-weight: 600; }
+.nav-activation-link:hover { background: #c7dcfb; text-decoration: none; }
+
+@media (max-width: 800px) {
+  .home-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 14px; }
+  .home-hero-art { grid-row: 2; }
+  .home-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-feature-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-login-prompt { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 560px) {
+  .home-hero { padding: 18px; }
+  .home-hero-copy h1 { font-size: 34px; }
+  .home-hero .hero-img { height: 180px; }
+  .home-hero-actions { gap: 8px; }
+  .home-hero-actions .btn { flex: 1 1 auto; padding: 11px 16px; }
+  .login-card { padding: 16px; }
+  .login-google { grid-template-columns: 1fr; gap: 6px; }
+  .login-divider::after { flex: 1; }
+  .nav-activation-link { padding: 7px 10px; font-size: 12px; }
+}

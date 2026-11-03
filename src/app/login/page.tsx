@@ -1,4 +1,5 @@
 "use client";
+
 import { useState } from "react";
 import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
@@ -8,20 +9,10 @@ import { ROLES, type Role } from "@/lib/types";
 
 type LoginMode = "admin" | "student";
 const MODE_INFO: Record<LoginMode, { title: string; desc: string; target: string }> = {
-  admin: {
-    title: "Administrator",
-    desc: "Untuk pengelola perpustakaan (Admin / Pustakawan). Setelah masuk, Anda diarahkan ke Sirkulasi untuk mengelola peminjaman dan pengembalian.",
-    target: "/sirkulasi",
-  },
-  student: {
-    title: "Siswa",
-    desc: "Untuk siswa. Setelah masuk, Anda diarahkan ke Untukku untuk melihat rekomendasi buku dan riwayat peminjaman Anda.",
-    target: "/untukku",
-  },
+  admin: { title: "Pengelola", desc: "Untuk administrator dan pustakawan.", target: "/sirkulasi" },
+  student: { title: "Siswa", desc: "Untuk melihat katalog dan pinjaman Anda.", target: "/untukku" },
 };
-function targetForRole(role: Role): string {
-  return role === "member" ? "/untukku" : "/sirkulasi";
-}
+function targetForRole(role: Role): string { return role === "member" ? "/untukku" : "/sirkulasi"; }
 function matchesMode(role: Role, mode: LoginMode): boolean {
   return mode === "student" ? role === "member" : role === "admin" || role === "librarian";
 }
@@ -30,111 +21,104 @@ export default function Login() {
   const [mode, setMode] = useState<LoginMode>("student");
   const [msg, setMsg] = useState("");
   const [msgKind, setMsgKind] = useState<"info" | "error" | "success">("info");
-  // Pesan gagal login SELALU berbahasa Indonesia dan jelas; error mentah
-  // Supabase (bahasa Inggris, mis. "Invalid login credentials") dipetakan
-  // dulu, dan email sintetis internal tidak pernah ditampilkan.
   const showMsg = (text: string, kind: "info" | "error" | "success" = "info") => { setMsg(text); setMsgKind(kind); };
+
   const signInGoogle = async () => {
     const sb = createClient();
-    if (!sb) { setMsg("Supabase belum dikonfigurasi — login dinonaktifkan di mode demo."); return; }
-    const { error } = await sb.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-    if (error) setMsg(`Gagal masuk dengan Google: ${error.message}`);
-    // Bila provider Google belum diaktifkan di dasbor Supabase, Supabase
-    // mengembalikan galat di sini — itu langkah dasbor, bukan bug kode.
+    if (!sb) { showMsg("Supabase belum dikonfigurasi — login dinonaktifkan di mode demo.", "error"); return; }
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/auth/callback` } });
+    if (error) showMsg("Masuk dengan Google belum tersedia. Coba username/email atau hubungi administrator.", "error");
   };
-  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); const fd = new FormData(e.currentTarget);
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
     const sb = createClient();
-    if (!sb) { setMsg("Supabase belum dikonfigurasi — login dinonaktifkan di mode demo. Lihat DEPLOY.md."); return; }
-    // Masuk bisa memakai email ATAU username. Username dipetakan dulu ke
-    // email sintetis internalnya lewat server (email sintetis itu tidak
-    // pernah ditampilkan ke pengguna); kata sandi tetap diverifikasi
-    // Supabase Auth seperti biasa.
-    const rawLogin = String(fd.get("email") ?? "").trim();
+    if (!sb) { showMsg("Supabase belum dikonfigurasi — login dinonaktifkan di mode demo. Lihat DEPLOY.md.", "error"); return; }
+    const rawLogin = String(formData.get("email") ?? "").trim();
     let email = rawLogin;
     if (!rawLogin.includes("@")) {
-      const r = await fetch("/api/auth/resolve-username", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: rawLogin }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) {
-        // Login GAGAL total di sini: tidak ada redirect, tidak ada sesi.
-        if (r.status === 404) showMsg("Username tidak ditemukan. Periksa lagi atau hubungi administrator.", "error");
-        else if (r.status === 409) showMsg("Username dipakai di lebih dari satu sekolah — masuk dengan email.", "error");
-        else if (r.status === 400) showMsg("Username tidak valid. Periksa lagi.", "error");
-        else showMsg(j.error ? `Gagal masuk: ${j.error}` : "Layanan login bermasalah. Coba lagi nanti.", "error");
+      const response = await fetch("/api/auth/resolve-username", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: rawLogin }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status === 404) showMsg("Username tidak ditemukan. Periksa lagi atau hubungi administrator.", "error");
+        else if (response.status === 409) showMsg("Username dipakai di lebih dari satu sekolah — masuk dengan email.", "error");
+        else if (response.status === 400) showMsg("Username tidak valid. Periksa lagi.", "error");
+        else showMsg("Layanan login bermasalah. Coba lagi nanti.", "error");
         return;
       }
-      email = String(j.email ?? "");
+      email = String(result.email ?? "");
     }
-    const { error } = await sb.auth.signInWithPassword({ email, password: String(fd.get("password")) });
+    const { error } = await sb.auth.signInWithPassword({ email, password: String(formData.get("password")) });
     if (error) {
-      // Login GAGAL total di sini: tidak ada redirect, tidak ada sesi.
-      const m = error.message || "";
-      if (m.includes("Invalid login credentials")) showMsg("Username/email atau kata sandi salah. Silakan coba lagi.", "error");
-      else if (m.toLowerCase().includes("not confirmed") || m.toLowerCase().includes("not been confirmed")) showMsg("Akun ini belum dikonfirmasi. Hubungi administrator.", "error");
-      else showMsg(`Gagal masuk: ${m}`, "error");
+      const message = error.message || "";
+      if (message.includes("Invalid login credentials")) showMsg("Username/email atau kata sandi salah. Silakan coba lagi.", "error");
+      else if (message.toLowerCase().includes("not confirmed") || message.toLowerCase().includes("not been confirmed")) showMsg("Akun ini belum dikonfirmasi. Hubungi administrator.", "error");
+      else showMsg("Login belum berhasil. Coba lagi atau hubungi administrator.", "error");
       return;
     }
-    // Pilihan di halaman ini hanya panduan UX: peran tetap dibaca dari
-    // profil Supabase dan ditegakkan di server (src/lib/server/auth.ts).
-    // Pilihan ini tidak mengubah peran dan tidak melewati RLS/API.
     const { data: { user } } = await sb.auth.getUser();
-    if (!user) { showMsg("Gagal masuk: sesi tidak ditemukan. Coba masuk lagi.", "error"); return; }
+    if (!user) { showMsg("Sesi tidak ditemukan. Coba masuk lagi.", "error"); return; }
     const { data: profile } = await sb.from("profiles").select("role").eq("user_id", user.id).single();
     if (!profile) {
-      showMsg("Profil belum ditautkan ke akun ini. Anda akan diarahkan untuk melengkapi data diri.");
-      // Muat ulang penuh (bukan router.push): komponen navigasi server
-      // harus dirender ulang dengan sesi baru, supaya chip profil langsung
-      // tampil di pojok kanan atas dan tidak tertinggal header lama.
-      window.setTimeout(() => { window.location.href = "/lengkapi-profil"; }, 1800);
+      showMsg("Profil belum ditautkan ke akun ini. Anda akan diarahkan untuk menautkannya.");
+      window.setTimeout(() => { window.location.href = "/lengkapi-profil"; }, 1500);
       return;
     }
     const role = profile.role as Role;
     if (!matchesMode(role, mode)) {
-      const correct = targetForRole(role);
-      showMsg(`Akun ini terdaftar sebagai ${ROLES[role]} (${role}), bukan ${MODE_INFO[mode].title}. Anda akan diarahkan ke area yang sesuai peran Anda.`);
-      window.setTimeout(() => { window.location.href = correct; }, 1800);
+      showMsg(`Akun ini terdaftar sebagai ${ROLES[role]}. Anda akan diarahkan ke area yang sesuai.`, "info");
+      window.setTimeout(() => { window.location.href = targetForRole(role); }, 1500);
       return;
     }
-    showMsg(`Berhasil masuk sebagai ${ROLES[role]}. Mengarahkan ke ${MODE_INFO[mode].title === "Administrator" ? "Sirkulasi" : "Untukku"}…`, "success");
-    window.setTimeout(() => { window.location.href = MODE_INFO[mode].target; }, 600);
+    showMsg(`Berhasil masuk sebagai ${ROLES[role]}. Mengarahkan…`, "success");
+    window.setTimeout(() => { window.location.href = MODE_INFO[mode].target; }, 500);
   };
-  return (<><h1>Masuk</h1><ConfigBanner />
-    <div className="scene-3d"><SafeImage src="/images/hero-perpustakaan.webp" alt="Ruang perpustakaan sekolah yang terang dengan rak-rak buku dan meja baca" width={1200} height={500} priority className="login-img" /></div>
-    <div style={{ textAlign: "center", margin: "4px 0 16px" }}>
-      {/* Logo penuh (mark + wordmark dua baris) ukuran sedang di atas form. */}
-      <SafeImage src="/logo.svg" alt="Logo Perpustakaan Digital" width={220} height={61} priority />
+
+  return (<div className="login-page">
+    <div className="login-heading">
+      <SafeImage src="/logo-mark.png" alt="" width={52} height={52} priority />
+      <div><p className="home-eyebrow">PERPUSTAKAAN DIGITAL</p><h1>Masuk</h1></div>
     </div>
-    <div className="card">
-      <p className="muted">Pilih jenis login Anda. Pilihan ini hanya menentukan tujuan awal setelah masuk; jenis akun Anda tetap ditentukan oleh profil di server.</p>
-      <div role="tablist" aria-label="Pilih jenis login" style={{ display: "flex", gap: 8, marginBottom: 16 }}>
-        {(["admin", "student"] as LoginMode[]).map((m) => (
-          <button key={m} type="button" role="tab" aria-selected={mode === m} className={mode === m ? "" : "secondary"} onClick={() => { setMode(m); setMsg(""); setMsgKind("info"); }}>
-            {MODE_INFO[m].title}
+    <ConfigBanner />
+    <section className="card login-card">
+      <div className="login-tabs" role="tablist" aria-label="Pilih jenis akun">
+        {(["student", "admin"] as LoginMode[]).map((item) => (
+          <button key={item} type="button" role="tab" aria-selected={mode === item}
+            className={mode === item ? "" : "secondary"}
+            onClick={() => { setMode(item); setMsg(""); setMsgKind("info"); }}>
+            {MODE_INFO[item].title}
           </button>
         ))}
       </div>
-      <h2 style={{ marginTop: 0 }}>Login {MODE_INFO[mode].title}</h2>
-      <p className="muted">{MODE_INFO[mode].desc}</p>
-      <form onSubmit={submit} style={{ display: "grid", gap: 12, maxWidth: 420 }}>
-        <label>Email atau username <input name="email" type="text" required autoComplete="username" placeholder="email atau username" /></label>
-        <label>Kata sandi <input name="password" type="password" required autoComplete="current-password" /></label>
+      <p className="muted login-mode-desc">{MODE_INFO[mode].desc}</p>
+      <form onSubmit={submit} className="login-form">
+        <label>Email atau username
+          <input name="email" type="text" required autoComplete="username" placeholder="email atau username" />
+        </label>
+        <label>Kata sandi
+          <input name="password" type="password" required autoComplete="current-password" />
+        </label>
         <button type="submit">Masuk sebagai {MODE_INFO[mode].title}</button>
-        {msg && (<p role="alert" style={msgKind === "error" ? { color: "#b3261e", fontWeight: 600 } : msgKind === "success" ? { color: "#146c2e", fontWeight: 600 } : undefined}>{msg}</p>)}
+        <p className="login-forgot"><Link href="/lupa-password">Lupa kata sandi?</Link></p>
+        {msg && <p role="alert" className={`login-message ${msgKind}`}>{msg}</p>}
       </form>
-      <div style={{ marginTop: 16, display: "grid", gap: 8, maxWidth: 420 }}>
+      <div className="login-google">
+        <span className="login-divider">atau</span>
         <button type="button" className="secondary" onClick={signInGoogle}>Masuk dengan Google</button>
-        <p className="muted">Masuk dengan Google memakai akun Gmail Anda. Bila Anda belum punya profil perpustakaan, setelah masuk Anda akan diarahkan untuk melengkapi data diri.</p>
       </div>
-      {mode === "student" && (<>
-        <p className="muted">Siswa yang belum tertaut: <Link href="/klaim">klaim kode anggota AG-xxxx</Link> setelah masuk.</p>
-        <p><strong>Siswa baru?</strong> Data Anda sudah didata sekolah tetapi belum punya akun masuk? <Link href="/aktivasi">Aktifkan akun Anda di sini →</Link> (cukup siapkan nama, NISN di kartu anggota, dan buat kata sandi sendiri).</p>
-      </>)}
-      {mode === "admin" && (
-        <p className="muted">Pengelola yang belum punya akun: minta akun dibuatkan oleh admin lewat Authentication Supabase, lalu ditautkan ke profil admin/pustakawan.</p>
+      {mode === "student" ? (
+        <div className="login-help">
+          <p><strong>Siswa baru?</strong> <Link href="/aktivasi">Aktifkan akun dengan token undangan</Link>.</p>
+          <p className="muted">Sudah punya akun tetapi profil belum tertaut? <Link href="/klaim">Tautkan kode anggota AG-xxxx</Link>.</p>
+          <p className="muted">Akun siswa tanpa email pemulihan dapat dibantu reset oleh administrator sekolah.</p>
+        </div>
+      ) : (
+        <p className="muted login-help">Belum punya akun pengelola? Minta administrator sekolah membuat dan menautkan akun Anda.</p>
       )}
-    </div>
-  </>);
+    </section>
+  </div>);
 }

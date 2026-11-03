@@ -9,7 +9,7 @@ export async function GET() {
   const { auth, response } = await requireAuth(["admin", "librarian", "member"]);
   if (response || !auth) return response ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (auth.demo) return NextResponse.json({ books: DEMO_BOOKS, demo: true });
-  const sb = createServerSupabase()!; const { data, error } = await sb.from("books").select("*").eq("school_id", auth.schoolId);
+  const sb = (await createServerSupabase())!; const { data, error } = await sb.from("books").select("*").eq("school_id", auth.schoolId);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ books: data });
 }
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   let body: unknown;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Body JSON tidak valid." }, { status: 400 }); }
   const b = (body ?? {}) as Record<string, unknown>;
-  const sb = createServerSupabase()!;
+  const sb = (await createServerSupabase())!;
   const title = cleanStr(b.title);
   const author = cleanStr(b.author);
   if (!title) return NextResponse.json({ error: "Judul wajib diisi." }, { status: 400 });
@@ -69,7 +69,7 @@ export async function DELETE(req: Request) {
   const { auth, response } = await requireAuth(["admin"]); // pustakawan DITOLAK di server
   if (response || !auth) return response ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const demoErr = rejectDemoWrite(auth); if (demoErr) return demoErr;
-  const id = new URL(req.url).searchParams.get("id"); const sb = createServerSupabase()!;
+  const id = new URL(req.url).searchParams.get("id"); const sb = (await createServerSupabase())!;
   // Ambil judul dulu agar log penghapusan tetap informatif.
   const { data: doomed } = await sb.from("books").select("id,title,author,code").eq("id", id).eq("school_id", auth.schoolId).single();
   const { error } = await sb.from("books").delete().eq("id", id).eq("school_id", auth.schoolId);

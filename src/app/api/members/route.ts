@@ -14,7 +14,7 @@ export async function GET() {
   const { auth, response } = await requireAuth(["admin", "librarian", "member"]);
   if (response || !auth) return response ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (auth.demo) return NextResponse.json({ members: auth.role === "member" ? DEMO_MEMBERS.slice(0, 1) : DEMO_MEMBERS, demo: true });
-  const sb = createServerSupabase()!;
+  const sb = (await createServerSupabase())!;
   if (auth.role === "member") {
     const { data } = await sb.from("profiles").select("*").eq("id", auth.profileId!).single();
     return NextResponse.json({ members: data ? [data] : [] });
@@ -81,7 +81,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Kata sandi minimal 8 karakter." }, { status: 400 });
     }
   }
-  const sb = createServerSupabase()!;
+  const sb = (await createServerSupabase())!;
   let member_code = requestedCode;
   if (!member_code) {
     const { data: existing, error: listErr } = await sb.from("profiles").select("member_code").eq("school_id", auth.schoolId);

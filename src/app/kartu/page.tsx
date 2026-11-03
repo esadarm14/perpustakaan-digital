@@ -116,9 +116,9 @@ function KartuInner() {
           return (
           <div className="kartu" key={m.id}>
             <div className="kartu-head">
-              {/* Mark saja agar hemat ruang di kartu kecil; nama sekolah
+              {/* Ikon saja agar hemat ruang di kartu kecil; nama sekolah
                   sudah tampil sebagai teks di sampingnya. */}
-              <img src="/logo-mark.svg" alt="Logo Perpustakaan Digital" />
+              <img src="/logo-mark.png" alt="Logo Digilit Perpustakaan Digital" />
               <div className="sekolah">{schoolName ?? "Nama sekolah belum diatur"}</div>
             </div>
             <div className="kartu-body">

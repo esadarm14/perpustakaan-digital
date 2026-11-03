@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createServerClient } from "@supabase/ssr";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
 // Callback OAuth (Google): menukar ?code= menjadi sesi Supabase, lalu
@@ -19,6 +19,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const origin = url.origin;
   const code = url.searchParams.get("code");
+  const passwordRecovery = url.searchParams.get("next") === "password-reset";
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!code || !supabaseUrl || !supabaseKey) {
@@ -27,16 +28,20 @@ export async function GET(req: Request) {
 
   // Objek respons tunggal; tujuannya diubah lewat header Location di akhir.
   const response = NextResponse.redirect(`${origin}/untukku`);
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const sb = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
       getAll: () => cookieStore.getAll(),
-      setAll: (all: { name: string; value: string; options: Parameters<ReturnType<typeof cookies>[ "set" ]>[2] }[]) => { all.forEach(({ name, value, options }) => response.cookies.set(name, value, options)); },
+      setAll: (all: { name: string; value: string; options: CookieOptions }[]) => { all.forEach(({ name, value, options }) => response.cookies.set(name, value, options)); },
     },
   });
   const { error } = await sb.auth.exchangeCodeForSession(code);
   if (error) {
     response.headers.set("Location", `${origin}/login`);
+    return response;
+  }
+  if (passwordRecovery) {
+    response.headers.set("Location", `${origin}/ganti-password`);
     return response;
   }
   const { data: { user } } = await sb.auth.getUser();

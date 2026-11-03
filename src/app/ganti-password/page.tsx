@@ -44,10 +44,10 @@ export default function GantiPassword() {
   };
   if (state === "loading") return (<><h1>Ganti Kata Sandi</h1><ConfigBanner /><div className="card"><p>Memuat…</p></div></>);
   if (state === "login") return (<><h1>Ganti Kata Sandi</h1><ConfigBanner />
-    <div className="card"><p>Silakan <Link href="/login">masuk</Link> dulu untuk mengganti kata sandi.</p></div></>);
+    <div className="card"><p>Sesi pemulihan tidak ditemukan atau tautannya sudah kedaluwarsa. <Link href="/lupa-password">Minta tautan pemulihan baru</Link>, atau <Link href="/login">masuk</Link> bila Anda masih ingat kata sandi.</p></div></>);
   return (<><h1>Ganti Kata Sandi</h1><ConfigBanner />
     <div className="card">
-      <p className="muted">Kata sandi baru minimal 8 karakter. Setelah berhasil, akun Anda keluar di perangkat lain dan harus masuk ulang dengan kata sandi baru.</p>
+      <p className="muted">Kata sandi baru minimal 8 karakter. Tautan pemulihan hanya dapat digunakan untuk akun yang memiliki email pemulihan yang bisa Anda akses.</p>
       <form onSubmit={submit} style={{ display: "grid", gap: 12, maxWidth: 420 }}>
         <label>Kata sandi baru <input name="password1" type="password" required autoComplete="new-password" /></label>
         <label>Ulangi kata sandi baru <input name="password2" type="password" required autoComplete="new-password" /></label>

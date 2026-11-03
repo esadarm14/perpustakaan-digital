@@ -13,7 +13,7 @@ export function forbidden(msg = "Peran Anda tidak diizinkan untuk aksi ini") { r
  * agar scaffold bisa dibangun & didemokan; tulis selalu ditolak (503).
  */
 export async function requireAuth(allowed: Role[]): Promise<{ auth: AuthContext | null; response: NextResponse | null }> {
-  const sb = createServerSupabase();
+  const sb = await createServerSupabase();
   if (!sb) {
     // Mode demo: hanya baca untuk katalog/laporan. Route tulis memeriksa auth.demo.
     return { auth: { userId: "demo", role: "admin", schoolId: "demo-school", profileId: null, demo: true, name: "Demo" }, response: null };
