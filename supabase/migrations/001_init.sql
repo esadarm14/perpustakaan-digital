@@ -1,5 +1,6 @@
--- Perpustakaan Digital — migration 001: skema + RLS
--- Jalankan di Supabase SQL Editor / CLI, dalam urutan 001 lalu 002 (seed contoh).
+-- Perpustakaan Digital — migration 001: skema awal + RLS
+-- Ikuti supabase/README.md untuk urutan migrasi lengkap. 001 sendiri belum
+-- aman untuk produksi: migration 006 wajib diterapkan sebelum aplikasi dibuka.
 -- Isolasi per sekolah: hampir semua tabel punya school_id dan kebijakan
 -- membandingkan school_id baris dengan school_id profil pengguna saat ini.
 create extension if not exists pgcrypto;
@@ -87,8 +88,9 @@ create policy "schools_admin_write" on schools for all using (id = public.curren
 -- hanya profil di school_id yang sama.
 create policy "profiles_self" on profiles for select using (user_id = auth.uid() or (school_id = public.current_school_id() and public.current_role() in ('admin','librarian')));
 create policy "profiles_admin_write" on profiles for all using (school_id = public.current_school_id() and public.current_role() = 'admin');
--- Klaim AG-xxxx: siswa yang sudah login boleh menautkan user_id-nya ke satu
--- profil kosong (user_id null) di sekolahnya — dibatasi juga di API /api/claim.
+-- Policy klaim sementara untuk kompatibilitas saat bootstrap. Jangan buka
+-- aplikasi ke pengguna sebelum migration 006 menghapus policy ini; bila tetap
+-- ada, pengguna dapat mengubah kolom profil lain saat mengklaim baris kosong.
 create policy "profiles_claim" on profiles for update using (user_id is null) with check (user_id = auth.uid());
 
 -- BOOKS: semua peran di sekolah yang sama boleh baca katalog.

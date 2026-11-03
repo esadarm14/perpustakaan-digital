@@ -100,7 +100,7 @@ export async function POST(req: Request) {
   if (!adminSb) {
     return NextResponse.json({ error: "Service-role Supabase belum dikonfigurasi di server, sehingga akun login tidak bisa dibuat. Tidak ada baris yang diimpor." }, { status: 503 });
   }
-  const sb = createServerSupabase()!;
+  const sb = (await createServerSupabase())!;
   const { data: existing, error: listErr } = await sb.from("profiles")
     .select("member_code,username,full_name").eq("school_id", auth.schoolId);
   if (listErr) {

@@ -1,10 +1,4 @@
 // Halaman publik (tanpa login): Kebijakan Privasi Perpustakaan Digital.
-// Dibutuhkan Google sebagai "Application privacy policy link" agar
-// aplikasi OAuth Google dapat dipublikasikan. Isinya jujur dan sesuai
-// fakta aplikasi: data yang dikumpulkan, tujuan, penyimpanan, login
-// Google (scope email + profil untuk autentikasi saja), tidak ada
-// pembagian ke pihak ketiga, hak pengguna, dan kontak pengelola
-// (tanpa mengarang nama/email/nomor telepon).
 export const metadata = {
   title: "Kebijakan Privasi — Perpustakaan Digital",
   description: "Kebijakan privasi aplikasi Perpustakaan Digital UPT SD Negeri Gunung Gede 03.",
@@ -24,55 +18,65 @@ const SECTIONS: { h: string; body: string[] }[] = [
       "• Data anggota: nama lengkap, kelas, NISN (untuk guru: NIK), tanggal lahir, jenis kelamin, nama orang tua/wali, kode anggota (AG-xxxx), username, dan masa berlaku kartu anggota.",
       "• Data buku: judul, penulis, ISBN, kategori, rak, jumlah eksemplar, penerbit, dan seri.",
       "• Data sirkulasi: riwayat peminjaman dan pengembalian buku, termasuk tanggal pinjam, tanggal jatuh tempo, dan status keterlambatan.",
-      "• Data akun login: bagi pengguna yang masuk dengan Google, kami menerima alamat email dan nama profil dari Google semata-mata untuk autentikasi (memastikan Anda adalah pemilik akun tersebut).",
+      "• Data akun login: bagi pengguna yang masuk dengan Google, kami menerima alamat email dan nama profil dasar dari Google untuk autentikasi dan menautkan sesi ke profil sekolah.",
     ],
   },
   {
     h: "3. Tujuan penggunaan data",
     body: [
-      "Data digunakan hanya untuk: mengelola koleksi dan sirkulasi buku perpustakaan sekolah; menerbitkan kartu anggota; mencatat dan menampilkan riwayat peminjaman; menyusun statistik dan rekomendasi buku; serta mengelola akun pengguna (siswa, pustakawan, dan admin). Data tidak digunakan untuk tujuan komersial.",
+      "Data digunakan untuk mengelola koleksi dan sirkulasi buku perpustakaan sekolah; menerbitkan kartu anggota; mencatat dan menampilkan riwayat peminjaman; menyusun statistik dan rekomendasi buku; serta mengelola akun siswa, pustakawan, dan admin. Data tidak digunakan untuk tujuan komersial.",
     ],
   },
   {
     h: "4. Penyimpanan dan keamanan data",
     body: [
-      "Data disimpan pada layanan basis data Supabase (region Asia Selatan/Mumbai) dan aplikasi di-hosting pada Vercel. Akses ke data dibatasi berdasarkan peran: siswa hanya dapat melihat data, riwayat, dan rekomendasinya sendiri; pustakawan dan admin sekolah dapat mengelola data perpustakaan sesuai tugasnya. Kami menerapkan batasan akses di sisi server dan tidak menyimpan kata sandi dalam bentuk yang dapat dibaca.",
+      "Data aplikasi disimpan menggunakan Supabase, sedangkan aplikasi di-hosting pada Vercel. Pengelola menerapkan pembatasan akses berdasarkan peran dan sekolah; siswa hanya dapat melihat data dan riwayatnya sendiri, sedangkan pustakawan/admin mengakses data sesuai tugasnya. Kata sandi tidak disimpan dalam bentuk yang dapat dibaca.",
     ],
   },
   {
-    h: "5. Login dengan Google",
+    h: "5. Lama penyimpanan data",
     body: [
-      "Aplikasi menyediakan opsi “Masuk dengan Google”. Saat Anda menggunakannya, Google meminta persetujuan Anda untuk membagikan alamat email dan nama profil dasar kepada aplikasi ini. Informasi tersebut hanya dipakai untuk masuk (autentikasi) dan menautkan sesi Anda ke profil anggota yang sudah terdaftar oleh admin sekolah. Kami tidak mengakses email, kontak, atau data Google Anda yang lain.",
+      "Data profil anggota disimpan selama keanggotaan aktif. Setelah keanggotaan berakhir atau akun dinonaktifkan, data profil pribadi akan dihapus atau dianonimkan paling lambat 12 bulan kemudian, kecuali data tertentu masih perlu disimpan untuk pinjaman yang belum selesai atau kewajiban pencatatan sekolah.",
+      "Riwayat pinjaman yang sudah selesai disimpan selama 2 tahun sejak buku dikembalikan, lalu dihapus atau dianonimkan. Untuk pinjaman yang belum selesai, masa penyimpanan dihitung setelah pengembalian atau penyelesaiannya dicatat.",
+      "Lama penyimpanan salinan cadangan (backup) Supabase/Vercel belum dikonfirmasi. Karena itu, kebijakan ini tidak menetapkan jangka waktu penghapusan dari backup; pengelola perlu memastikan pengaturan dan ketentuan penyedia layanan sebelum menjanjikan penghapusan dari salinan cadangan.",
     ],
   },
   {
-    h: "6. Pembagian data",
+    h: "6. Permintaan akses, perbaikan, atau penghapusan",
     body: [
-      "Kami tidak menjual, menyewakan, atau membagikan data pribadi pengguna kepada pihak ketiga untuk tujuan pemasaran atau tujuan lain di luar pengelolaan perpustakaan sekolah ini. Data hanya diproses oleh layanan infrastruktur yang menjalankan aplikasi (Supabase dan Vercel) sebagaimana dijelaskan di bagian 4.",
+      "Siswa atau orang tua/wali dapat menyampaikan permintaan melihat, memperbaiki, menonaktifkan, atau menghapus data kepada pustakawan/admin UPT SD Negeri Gunung Gede 03. Sertakan kode anggota (AG-xxxx), jenis permintaan, dan informasi yang membantu pengelola menemukan data. Pustakawan/admin akan memverifikasi identitas pemohon sebelum menindaklanjuti.",
+      "Permintaan penghapusan ditinjau oleh pengelola sekolah. Data yang masih diperlukan untuk menutup pinjaman aktif atau memenuhi pencatatan sekolah dapat dipertahankan selama kebutuhan tersebut berlangsung; pengelola akan menghapus atau menganonimkan data yang tidak lagi diperlukan. Aplikasi saat ini tidak menyediakan tombol penghapusan mandiri; permintaan diproses secara manual oleh pengelola sekolah.",
     ],
   },
   {
-    h: "7. Hak pengguna",
+    h: "7. Login dengan Google dan pemulihan kata sandi",
     body: [
-      "Siswa dan orang tua/wali berhak melihat data pribadi yang tersimpan, meminta perbaikan data yang tidak tepat, dan meminta penonaktifan akun. Permintaan tersebut dapat disampaikan kepada pustakawan atau admin sekolah, yang akan memprosesnya melalui aplikasi.",
+      "Saat Anda memilih “Masuk dengan Google”, Google meminta persetujuan untuk membagikan alamat email dan nama profil dasar kepada aplikasi. Informasi tersebut digunakan untuk autentikasi dan menautkan sesi ke profil yang sudah terdaftar; aplikasi tidak meminta akses ke email, kontak, atau data Google lain.",
+      "Akun yang masuk hanya dengan username dan memakai alamat email sintetis tidak memiliki inbox untuk menerima tautan pemulihan. Jika lupa kata sandi, hubungi administrator sekolah; administrator akan memverifikasi identitas sebelum meresetnya. Pemulihan melalui email hanya berlaku bila akun memiliki alamat email yang benar-benar dapat diakses pengguna.",
     ],
   },
   {
-    h: "8. Data anak",
+    h: "8. Penyedia layanan",
     body: [
-      "Sebagian besar pengguna aplikasi ini adalah siswa sekolah dasar. Data siswa dikelola oleh pihak sekolah selaku pengelola perpustakaan dan hanya digunakan untuk keperluan layanan perpustakaan sebagaimana dijelaskan dalam kebijakan ini.",
+      "Supabase dan Vercel menyediakan infrastruktur yang menjalankan aplikasi dan memproses data sesuai fungsi layanan masing-masing. Pengelola sekolah tidak menjual atau menyewakan data pengguna, dan tidak menggunakannya untuk pemasaran.",
     ],
   },
   {
-    h: "9. Perubahan kebijakan",
+    h: "9. Data anak",
     body: [
-      "Kebijakan ini dapat diperbarui mengikuti perkembangan aplikasi. Versi terbaru selalu tersedia di halaman ini.",
+      "Sebagian besar pengguna aplikasi ini adalah siswa sekolah dasar. Data siswa dikelola untuk keperluan layanan perpustakaan sekolah. Orang tua/wali dapat menyampaikan pertanyaan atau permintaan terkait data anak kepada pustakawan/admin sekolah melalui prosedur pada bagian 6.",
     ],
   },
   {
-    h: "10. Kontak",
+    h: "10. Perubahan kebijakan",
     body: [
-      "Untuk pertanyaan mengenai kebijakan privasi atau data Anda di aplikasi ini, hubungi pustakawan atau admin sekolah UPT SD Negeri Gunung Gede 03.",
+      "Kebijakan ini dapat diperbarui mengikuti perubahan layanan atau keputusan pengelola sekolah. Versi terbaru selalu tersedia di halaman ini.",
+    ],
+  },
+  {
+    h: "11. Kontak",
+    body: [
+      "Untuk pertanyaan mengenai kebijakan privasi atau data Anda, hubungi pustakawan atau admin sekolah UPT SD Negeri Gunung Gede 03. Sampaikan kode anggota agar pengelola dapat memeriksa data yang dimaksud.",
     ],
   },
 ];
@@ -83,11 +87,11 @@ export default function Privasi() {
       <h1>Kebijakan Privasi</h1>
       <p className="muted">Perpustakaan Digital — UPT SD Negeri Gunung Gede 03 · Berlaku sejak Oktober 2026</p>
       <div className="card">
-        {SECTIONS.map((s) => (
-          <section key={s.h} style={{ marginBottom: 20 }}>
-            <h2 style={{ fontSize: 18 }}>{s.h}</h2>
-            {s.body.map((p, i) => (
-              <p key={i} style={{ whiteSpace: "pre-line" }}>{p}</p>
+        {SECTIONS.map((section) => (
+          <section key={section.h} style={{ marginBottom: 20 }}>
+            <h2 style={{ fontSize: 18 }}>{section.h}</h2>
+            {section.body.map((paragraph, index) => (
+              <p key={index} style={{ whiteSpace: "pre-line" }}>{paragraph}</p>
             ))}
           </section>
         ))}

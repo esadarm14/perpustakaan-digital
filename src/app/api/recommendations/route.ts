@@ -8,7 +8,7 @@ export async function GET() {
   const { auth, response } = await requireAuth(["admin", "librarian", "member"]);
   if (response || !auth) return response ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (auth.demo) return NextResponse.json({ recommendations: computeRecommendations(DEMO_MEMBERS[0], DEMO_BOOKS, DEMO_LOANS, DEMO_MEMBERS), demo: true });
-  const sb = createServerSupabase()!;
+  const sb = (await createServerSupabase())!;
   const [{ data: profile }, { data: books }, { data: loans }, { data: members }] = await Promise.all([
     sb.from("profiles").select("*").eq("id", auth.profileId!).single(),
     sb.from("books").select("*").eq("school_id", auth.schoolId),

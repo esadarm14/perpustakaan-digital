@@ -15,7 +15,7 @@ export async function GET() {
       member_code: null, full_name: "Mode demo", class_name: "",
     });
   }
-  const sb = createServerSupabase()!;
+  const sb = (await createServerSupabase())!;
   const { data: profile } = await sb.from("profiles").select("id,school_id,role,member_code,full_name,class_name").eq("id", auth.profileId!).single();
   if (!profile) return NextResponse.json({ error: "Profil tidak ditemukan" }, { status: 404 });
   // Nama sekolah diambil dari tabel schools (bukan hardcode) — dipakai

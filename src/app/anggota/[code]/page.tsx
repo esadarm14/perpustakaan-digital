@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
+import ActivationInviteButton from "@/components/ActivationInviteButton";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ROLES } from "@/lib/types";
 
@@ -19,8 +20,9 @@ function tglID(s?: string | null): string {
 // dan loans miliknya sendiri, staf hanya sekolahnya sendiri; (2) cek
 // eksplisit di sini — Anggota yang membuka kode orang lain hanya
 // menerima pesan penolakan, tanpa membocorkan apakah kode itu ada.
-export default async function ProfilAnggota({ params }: { params: { code: string } }) {
-  const sb = createServerSupabase();
+export default async function ProfilAnggota({ params }: { params: Promise<{ code: string }> }) {
+  const { code: routeCode } = await params;
+  const sb = await createServerSupabase();
   if (!sb) {
     return (<><p><Link href="/anggota">← Daftar anggota</Link></p><h1>Profil Anggota</h1><ConfigBanner />
       <div className="card"><p>Supabase belum dikonfigurasi, jadi profil nyata belum bisa ditampilkan.</p></div></>);
@@ -35,7 +37,7 @@ export default async function ProfilAnggota({ params }: { params: { code: string
     return (<><p><Link href="/anggota">← Daftar anggota</Link></p><h1>Profil Anggota</h1><ConfigBanner />
       <div className="card"><p>Profil Anda belum ditautkan. <Link href="/klaim">Klaim kode anggota AG-xxxx</Link> dulu.</p></div></>);
   }
-  const code = params.code.toUpperCase();
+  const code = routeCode.toUpperCase();
   if (me.role === "member" && me.member_code !== code) {
     return (<><p><Link href="/anggota">← Daftar anggota</Link></p><h1>Profil Anggota</h1><ConfigBanner />
       <div className="card"><p>Anda hanya bisa melihat profil dan riwayat Anda sendiri.</p></div></>);
@@ -78,6 +80,11 @@ export default async function ProfilAnggota({ params }: { params: { code: string
       <p><strong>Kode anggota:</strong> {m.member_code} · <strong>Kelas:</strong> {m.class_name || "—"} · <strong>Peran:</strong> {ROLES[m.role as keyof typeof ROLES] ?? m.role}</p>
       {m.username && <p><strong>Username:</strong> {m.username}</p>}
       <p><strong>Ringkasan:</strong> {history.length} peminjaman · {borrowed} sedang dipinjam · {returned} dikembalikan · {late} terlambat</p></div>)}
+    {isStaff && m.role === "member" && !m.user_id && (<div className="card">
+      <h2>Aktivasi akun siswa</h2>
+      <p className="muted">Terbitkan token sekali pakai dan sampaikan kepada siswa atau orang tua/wali melalui kanal pribadi.</p>
+      <ActivationInviteButton profileId={m.id} />
+    </div>)}
     <div className="card"><h2>Riwayat peminjaman</h2>{history.length === 0 ? <p>Belum ada peminjaman.</p> : <table><thead><tr><th>Buku</th><th>Pinjam</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody>{history.map((l) => <tr key={l.id}><td>{(l.books as { title?: string } | null)?.title ?? "—"}</td><td>{l.borrowed_at}</td><td>{l.due_at}</td><td>{l.status}</td></tr>)}</tbody></table>}</div>
   </>);
 }

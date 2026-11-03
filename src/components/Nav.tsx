@@ -25,7 +25,7 @@ export default async function Nav() {
   let role: Role | null = null;
   let linked = false;
   let profileName = "";
-  const sb = createServerSupabase();
+  const sb = await createServerSupabase();
   if (sb) {
     const { data: { user } } = await sb.auth.getUser();
     if (user) {
@@ -67,10 +67,7 @@ export default async function Nav() {
     <>
       <header className="top">
         <Link href="/" className="brand" style={{ textDecoration: "none" }}>
-          {/* Logo PNG transparan berisi mark buku dan wordmark Digilit.
-              Teks HTML disembunyikan visual (sr-only) agar tidak tampil ganda,
-              tetapi tetap ada untuk aksesibilitas dan sebagai fallback bila
-              gambar gagal dimuat. */}
+          {/* Logo PNG transparan berisi mark buku dan wordmark Digilit. Teks HTML disembunyikan visual (sr-only), tetap terbaca pembaca layar, dan menjadi fallback bila logo gagal dimuat. */}
           <SafeImage src="/logo-digilit.png" alt="Logo Digilit Perpustakaan Digital" width={144} height={55} priority className="brand-logo" />
           <span className="brand-text sr-only">Perpustakaan Digital</span>
         </Link>
@@ -91,7 +88,7 @@ export default async function Nav() {
               </span>
             </Link>
           ) : (
-            <span><Link href="/login">Masuk</Link> · <Link href="/klaim">Klaim AG-xxxx</Link></span>
+            <Link href="/aktivasi" className="nav-activation-link">Siswa baru? Aktivasi</Link>
           )}
         </span>
       </header>

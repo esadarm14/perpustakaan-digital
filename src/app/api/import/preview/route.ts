@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     const preview = previewImport((rows ?? []) as never[], DEMO_BOOKS);
     return NextResponse.json({ preview, summary: { baru: preview.filter((r) => r.status === "Baru").length, duplikat: preview.filter((r) => r.status === "Duplikat").length, tidakValid: preview.filter((r) => r.status === "Tidak valid").length }, demo: true, note: "Mode demo: tidak ada baris yang ditulis." });
   }
-  const sb = createServerSupabase()!;
+  const sb = (await createServerSupabase())!;
   const { data: existing } = await sb.from("books").select("isbn,title,author,code").eq("school_id", auth.schoolId);
   const preview = previewImport((rows ?? []) as never[], existing ?? []);
   const baru = preview.filter((r) => r.status === "Baru");
