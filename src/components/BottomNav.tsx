@@ -2,12 +2,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ThemeToggle from "./ThemeToggle";
 
 export type NavItem = { label: string; href: string; icon: string };
 
-// Ikon garis gaya Material (digambar sendiri, bukan aset material-web).
 function Icon({ name }: { name: string }) {
-  const common = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+  const common = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
   switch (name) {
     case "home": return (<svg {...common}><path d="M3 11 12 3l9 8" /><path d="M5 9.5V21h14V9.5" /><path d="M9.5 21v-6h5v6" /></svg>);
     case "katalog": return (<svg {...common}><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V3Z" /><path d="M5 3v16" /><path d="M9 7h6M9 11h6" /></svg>);
@@ -31,6 +31,7 @@ export default function BottomNav({ primary, secondary }: { primary: NavItem[]; 
   const [open, setOpen] = useState(false);
   const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
   const moreActive = secondary.some((i) => isActive(i.href));
+
   return (
     <>
       <nav className="bottom-nav" aria-label="Navigasi utama">
@@ -38,14 +39,16 @@ export default function BottomNav({ primary, secondary }: { primary: NavItem[]; 
           {primary.map((item) => (
             <li key={item.href}>
               <Link href={item.href} className={`bottom-nav-item${isActive(item.href) ? " active" : ""}`} aria-current={isActive(item.href) ? "page" : undefined}>
-                <span className="bottom-nav-icon"><Icon name={item.icon} /></span>{item.label}
+                <span className="bottom-nav-icon"><Icon name={item.icon} /></span>
+                <span className="bottom-nav-label">{item.label}</span>
               </Link>
             </li>
           ))}
           {secondary.length > 0 && (
             <li>
               <button type="button" className={`bottom-nav-button${moreActive ? " active" : ""}`} aria-expanded={open} onClick={() => setOpen(!open)}>
-                <span className="bottom-nav-icon"><Icon name="lainnya" /></span>Lainnya
+                <span className="bottom-nav-icon"><Icon name="lainnya" /></span>
+                <span className="bottom-nav-label">Lainnya</span>
               </button>
             </li>
           )}
@@ -55,10 +58,14 @@ export default function BottomNav({ primary, secondary }: { primary: NavItem[]; 
         <>
           <button type="button" className="more-scrim" aria-label="Tutup menu Lainnya" onClick={() => setOpen(false)} />
           <div className="more-sheet" role="menu">
-            <p className="muted" style={{ margin: "4px 8px 8px" }}>Menu lainnya</p>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", margin: "4px 8px 12px" }}>
+              <p className="muted" style={{ margin: 0, fontWeight: 600 }}>Menu lainnya</p>
+              <ThemeToggle />
+            </div>
             {secondary.map((item) => (
               <Link key={item.href} href={item.href} onClick={() => setOpen(false)} style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <Icon name={item.icon} />{item.label}
+                <Icon name={item.icon} />
+                <span>{item.label}</span>
               </Link>
             ))}
           </div>
