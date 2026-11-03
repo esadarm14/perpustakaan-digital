@@ -104,8 +104,8 @@ export default function Login() {
   return (<><h1>Masuk</h1><ConfigBanner />
     <div className="scene-3d"><SafeImage src="/images/hero-perpustakaan.webp" alt="Ruang perpustakaan sekolah yang terang dengan rak-rak buku dan meja baca" width={1200} height={500} priority className="login-img" /></div>
     <div style={{ textAlign: "center", margin: "4px 0 16px" }}>
-      {/* Logo penuh (mark + wordmark dua baris) ukuran sedang di atas form. */}
-      <SafeImage src="/logo.svg" alt="Logo Perpustakaan Digital" width={220} height={61} priority />
+      {/* Logo transparan berisi mark dan wordmark Digilit, proporsional di atas form. */}
+      <SafeImage src="/logo-digilit.png" alt="Logo Digilit Perpustakaan Digital" width={220} height={82} priority />
     </div>
     <div className="card">
       <p className="muted">Pilih jenis login Anda. Pilihan ini hanya menentukan tujuan awal setelah masuk; jenis akun Anda tetap ditentukan oleh profil di server.</p>
