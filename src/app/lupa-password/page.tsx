@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ConfigBanner from "@/components/ConfigBanner";
 import { createClient } from "@/lib/supabase/client";
 import { requestPasswordRecovery } from "@/lib/auth/password-recovery.mjs";
@@ -10,6 +10,10 @@ export default function LupaPassword() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  // Diarahkan ke sini dari /auth/callback atau /auth/confirm bila tautan
+  // reset dari email tidak dapat dipakai.
+  const [linkFailed, setLinkFailed] = useState(false);
+  useEffect(() => { setLinkFailed(new URLSearchParams(window.location.search).get("gagal") === "1"); }, []);
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -43,6 +47,11 @@ export default function LupaPassword() {
     <>
       <h1>Lupa Kata Sandi</h1>
       <ConfigBanner />
+      {linkFailed && !submitted && (
+        <div className="callout danger" role="alert">
+          <p><strong>Tautan reset tidak dapat dipakai.</strong> Tautan di email hanya berlaku sekali dan sebentar. Minta tautan baru di bawah, lalu klik tautan di email terbaru <strong>satu kali saja</strong>. Sebaiknya buka email di browser yang sama dengan tempat Anda meminta tautan.</p>
+        </div>
+      )}
       <div className="card">
         {submitted ? <p role="status">{message}</p> : (
           <>
