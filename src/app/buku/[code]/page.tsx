@@ -7,6 +7,7 @@ import ConfigBanner from "@/components/ConfigBanner";
 import BookCover from "@/components/BookCover";
 import BookCard from "@/components/BookCard";
 import Icon from "@/components/Icon";
+import Illustration from "@/components/Illustration";
 import { SkeletonBlock } from "@/components/Skeleton";
 import { useMe } from "@/components/useMe";
 import type { Book } from "@/lib/types";
@@ -42,7 +43,7 @@ export default function DetailBuku() {
     {state === "loading" && <SkeletonBlock lines={4} />}
     {state === "login" && <div className="card empty-state"><h2>Masuk untuk melihat detail buku</h2><Link className="btn" href="/login">Masuk</Link></div>}
     {state === "error" && <div className="callout danger" role="alert"><Icon name="peringatan" size={20} /><p>Detail buku belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.</p></div>}
-    {state === "notfound" && <div className="card empty-state"><h1>Buku tidak ditemukan</h1><p className="muted">Tidak ada buku dengan kode {code} di katalog sekolah ini.</p><Link className="btn" href="/katalog">Buka katalog</Link></div>}
+    {state === "notfound" && <div className="card empty-state"><Illustration name="cari" className="empty-img" /><h1>Buku tidak ditemukan</h1><p className="muted">Tidak ada buku dengan kode {code} di katalog sekolah ini.</p><Link className="btn" href="/katalog">Buka katalog</Link></div>}
     {state === "ready" && book && (<>
       <section className="card detail-layout">
         <BookCover title={book.title} author={book.author} category={book.category} size="lg" pick={book.librarian_pick} />

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
 import SafeImage from "@/components/SafeImage";
+import Illustration from "@/components/Illustration";
 import { createClient } from "@/lib/supabase/client";
 import { ROLES, type Role } from "@/lib/types";
 
@@ -83,6 +84,7 @@ export default function Login() {
     window.setTimeout(() => { window.location.href = MODE_INFO[mode].target; }, 500);
   };
   return (<div className="login-page">
+    <Illustration name="masuk" className="login-art" />
     <div className="login-heading">
       <SafeImage src="/logo-mark.png" alt="" width={52} height={52} priority />
       <div><p className="home-eyebrow">PERPUSTAKAAN DIGITAL</p><h1>Masuk</h1></div>

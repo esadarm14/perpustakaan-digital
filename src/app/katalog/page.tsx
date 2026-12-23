@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
-import SafeImage from "@/components/SafeImage";
+import Illustration from "@/components/Illustration";
 import BookCard from "@/components/BookCard";
 import Icon from "@/components/Icon";
 import PageHeader from "@/components/PageHeader";
@@ -59,6 +59,7 @@ export default function Katalog() {
     {state === "loading" && <SkeletonCards count={8} />}
     {state === "login" && (
       <div className="card empty-state">
+        <Illustration name="masuk" className="empty-img" />
         <h2>Masuk untuk melihat koleksi</h2>
         <p className="muted">Katalog ini khusus warga UPT SD Negeri Gunung Gede 03.</p>
         <Link className="btn" href="/login">Masuk dengan akun sekolah</Link>
@@ -88,7 +89,7 @@ export default function Katalog() {
       {list.length > 0 && <div className="book-grid">{list.map((b) => <BookCard key={b.id} book={b} />)}</div>}
       {list.length === 0 && (
         <div className="card empty-state">
-          <SafeImage src="/images/tumpukan-buku.svg" alt="" width={800} height={450} className="empty-img" />
+          <Illustration name={books.length === 0 ? "kosong" : "cari"} className="empty-img" />
           {books.length === 0
             ? (<><h2>Belum ada buku di katalog</h2><p className="muted">Katalog sekolah ini masih kosong.{isStaff && <> Tambahkan koleksi lewat menu <Link href="/impor">Impor</Link>.</>}</p></>)
             : (<><h2>Tidak ada buku yang cocok</h2><p className="muted">Coba kata kunci lain atau hapus filter yang sedang aktif.</p><button type="button" className="secondary" onClick={reset}>Hapus semua filter</button></>)}

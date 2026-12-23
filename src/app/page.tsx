@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ConfigBanner from "@/components/ConfigBanner";
-import SafeImage from "@/components/SafeImage";
+import Illustration from "@/components/Illustration";
 import BookCard from "@/components/BookCard";
 import Icon from "@/components/Icon";
 import { SkeletonCards } from "@/components/Skeleton";
@@ -76,7 +76,7 @@ export default function Home() {
         </div>
       </div>
       <div className="scene-3d home-hero-art">
-        <SafeImage src="/images/hero-perpustakaan.svg" alt="" width={1200} height={630} priority className="hero-img" />
+        <Illustration name="hero" className="hero-img" />
         {state === "ready" && (
           <div className="hero-float" aria-hidden="true">
             <span className="page-header-icon"><Icon name="buku" size={20} /></span>
@@ -119,7 +119,7 @@ export default function Home() {
     {state === "error" && <div className="callout danger" role="alert"><Icon name="peringatan" size={20} /><p>Data perpustakaan belum dapat dimuat. Periksa koneksi internet lalu muat ulang halaman.</p></div>}
     {state === "ready" && total === 0 && (
       <div className="card empty-state">
-        <SafeImage src="/images/tumpukan-buku.svg" alt="" width={800} height={450} className="empty-img" />
+        <Illustration name="kosong" className="empty-img" />
         <h2>Katalog masih kosong</h2>
         <p className="muted">Belum ada buku yang terdata.{isStaff && <> Tambahkan koleksi lewat menu <Link href="/impor">Impor</Link>.</>}</p>
       </div>
