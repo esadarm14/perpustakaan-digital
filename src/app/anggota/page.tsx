@@ -66,7 +66,7 @@ export default function Anggota() {
   const [bulkText, setBulkText] = useState("");
   const [bulkMsg, setBulkMsg] = useState("");
   const [bulkBusy, setBulkBusy] = useState(false);
-  const [bulkRole, setBulkRole] = useState<"member" | "admin">("member");
+  const [bulkRole, setBulkRole] = useState<"member" | "librarian">("member");
   type BulkResult = { full_name: string; class_name: string; role?: string; member_code?: string; username?: string; nisn?: string; password?: string; ok: boolean; error?: string };
   const [bulkResults, setBulkResults] = useState<BulkResult[] | null>(null);
   // Parser CSV sadar header. Mendukung dua format impor:
@@ -88,9 +88,12 @@ export default function Anggota() {
       else if (ch !== "\r") cur += ch;
     }
     if (cur !== "" || row.length > 0) pushRow();
-    let start = 0; const idx: Record<string, number> = { nama: 0, kelas: 1, nisn: 2, tgl: 3, jk: 4, ortu: 5 };
+    let start = 0; let idx: Record<string, number> = { nama: 0, kelas: 1, nisn: 2, tgl: 3, jk: 4, ortu: 5 };
     if (rows.length > 0 && (rows[0][0] ?? "").trim().toLowerCase() === "nama_lengkap") {
-      start = 1;
+      // Dengan baris judul, kolom yang TIDAK disebut dibiarkan kosong (-1).
+      // Dulu posisi bawaan tetap dipakai, sehingga file guru tanpa kolom
+      // "kelas" mengisi kelas dengan NIK dari kolom ke-2.
+      start = 1; idx = { nama: -1, kelas: -1, nisn: -1, tgl: -1, jk: -1, ortu: -1 };
       rows[0].forEach((h, i) => {
         const k = h.trim().toLowerCase();
         if (k === "nama_lengkap") idx.nama = i;
@@ -101,7 +104,7 @@ export default function Anggota() {
         else if (k === "nama_orang_tua") idx.ortu = i;
       });
     }
-    const get = (r: string[], i: number) => (r[i] ?? "").trim();
+    const get = (r: string[], i: number) => (i < 0 ? "" : (r[i] ?? "").trim());
     return rows.slice(start).map((r) => ({
       full_name: get(r, idx.nama), class_name: get(r, idx.kelas),
       nisn: get(r, idx.nisn), birth_date: get(r, idx.tgl),
@@ -123,7 +126,7 @@ export default function Anggota() {
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setBulkMsg(`Gagal: ${j.error ?? res.status}`); if (j.results) setBulkResults(j.results); return; }
       setBulkResults(j.results ?? []);
-      setBulkMsg(bulkRole === "admin"
+      setBulkMsg(bulkRole === "librarian"
         ? `Impor selesai: ${j.success} berhasil, ${j.failed} gagal. Unduh daftar akun di bawah untuk dibagikan ke pemiliknya.`
         : `Impor selesai: ${j.success} berhasil, ${j.failed} gagal. Siswa yang berhasil bisa langsung masuk dengan NISN dan kata sandi awal sekolah.`);
       const mres = await fetch("/api/members");
@@ -322,28 +325,28 @@ export default function Anggota() {
             <fieldset className="segmented" style={{ maxWidth: 420 }}>
               <legend>Jenis impor</legend>
               <label><input type="radio" name="bulkRole" checked={bulkRole === "member"} onChange={() => setBulkRole("member")} /> Siswa</label>
-              <label><input type="radio" name="bulkRole" checked={bulkRole === "admin"} onChange={() => setBulkRole("admin")} /> Guru (admin)</label>
+              <label><input type="radio" name="bulkRole" checked={bulkRole === "librarian"} onChange={() => setBulkRole("librarian")} /> Guru (pustakawan)</label>
             </fieldset>
-            <p className="field-hint">Kolom: <code>{bulkRole === "admin" ? "nama_lengkap, nisn, tanggal_lahir, jenis_kelamin" : "nama_lengkap, kelas, nisn, tanggal_lahir, jenis_kelamin, nama_orang_tua"}</code> — tanggal ditulis TTTT-BB-HH.</p>
+            <p className="field-hint">Kolom: <code>{bulkRole === "librarian" ? "nama_lengkap, nisn, tanggal_lahir, jenis_kelamin" : "nama_lengkap, kelas, nisn, tanggal_lahir, jenis_kelamin, nama_orang_tua"}</code> — tanggal ditulis TTTT-BB-HH.</p>
           </div>
           <div className="step">
             <h2>Unggah atau tempel daftar</h2>
             <label className="file-drop"><Icon name="impor" size={26} /> Pilih file CSV
               <span className="field-hint">atau tempel isinya di kotak bawah</span>
               <input type="file" accept=".csv,text/csv" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setBulkText(await f.text()); }} /></label>
-            <textarea value={bulkText} onChange={(e) => setBulkText(e.target.value)} rows={5} style={{ marginTop: 10 }} aria-label="Tempel daftar CSV" placeholder={bulkRole === "admin" ? "nama_lengkap,nisn,tanggal_lahir,jenis_kelamin" : "nama_lengkap,kelas,nisn,tanggal_lahir,jenis_kelamin,nama_orang_tua"} />
+            <textarea value={bulkText} onChange={(e) => setBulkText(e.target.value)} rows={5} style={{ marginTop: 10 }} aria-label="Tempel daftar CSV" placeholder={bulkRole === "librarian" ? "nama_lengkap,nisn,tanggal_lahir,jenis_kelamin" : "nama_lengkap,kelas,nisn,tanggal_lahir,jenis_kelamin,nama_orang_tua"} />
           </div>
           <div className="step">
             <h2>Periksa lalu impor</h2>
             {bulkParsed.length === 0 ? <p className="muted">Pratinjau muncul setelah daftar diisi.</p> : (<>
               <div className="summary-pills">
-                <span className="status-badge info">{bulkParsed.length} {bulkRole === "admin" ? "guru" : "siswa"}</span>
+                <span className="status-badge info">{bulkParsed.length} {bulkRole === "librarian" ? "guru" : "siswa"}</span>
                 {bulkRole === "member" && [...bulkPerClass.entries()].map(([k, v]) => <span key={k} className="badge">Kelas {k}: {v}</span>)}
               </div>
               {bulkDupes.length > 0 && <div className="callout warn"><Icon name="peringatan" size={20} /><p>Nama ganda di daftar: {[...new Set(bulkDupes)].join(", ")}. Baris yang sama dengan anggota yang sudah ada akan dilewati.</p></div>}
-              <button type="button" onClick={runBulkImport} disabled={bulkBusy}>{bulkBusy ? "Mengimpor…" : `Impor ${bulkParsed.length} ${bulkRole === "admin" ? "guru" : "siswa"}`}</button>
+              <button type="button" onClick={runBulkImport} disabled={bulkBusy}>{bulkBusy ? "Mengimpor…" : `Impor ${bulkParsed.length} ${bulkRole === "librarian" ? "guru" : "siswa"}`}</button>
             </>)}
-            <p className="field-hint">{bulkRole === "admin"
+            <p className="field-hint">{bulkRole === "librarian"
               ? "Setiap guru mendapat kode anggota, username (nama.depan.nama.belakang), dan kata sandi acak. Kata sandi hanya tersedia di file hasil unduhan."
               : "NISN wajib diisi. Setiap siswa mendapat kode anggota dan langsung bisa masuk dengan NISN dan kata sandi awal sekolah."}</p>
           </div>
@@ -351,8 +354,8 @@ export default function Anggota() {
         {bulkMsg && <div className={`callout ${bulkMsg.startsWith("Gagal") || bulkMsg.startsWith("Tidak") ? "danger" : "success"}`} role="status"><Icon name="info" size={20} /><p>{bulkMsg}</p></div>}
         {bulkResults && (<div style={{ marginTop: 12 }}>
           <div className="summary-pills"><span className="status-badge success">{bulkResults.filter((r) => r.ok).length} berhasil</span><span className="status-badge danger">{bulkResults.filter((r) => !r.ok).length} gagal</span></div>
-          <div className="table-wrap"><table><thead><tr><th>Nama</th><th>Kelas</th><th>Peran</th><th>Kode</th><th>{bulkRole === "admin" ? "Username" : "NISN"}</th><th>Status</th></tr></thead>
-          <tbody>{bulkResults.map((r, i) => (<tr key={i}><td>{r.full_name}</td><td>{r.class_name || "—"}</td><td>{r.role === "admin" ? "Admin" : "Siswa"}</td><td>{r.member_code ?? "—"}</td><td>{r.role === "admin" ? (r.username ?? "—") : (r.nisn ?? "—")}</td><td>{r.ok ? <span className="status-badge success">Berhasil</span> : <span className="status-badge danger">Gagal: {r.error ?? ""}</span>}</td></tr>))}</tbody></table></div>
+          <div className="table-wrap"><table><thead><tr><th>Nama</th><th>Kelas</th><th>Peran</th><th>Kode</th><th>{bulkRole === "librarian" ? "Username" : "NISN"}</th><th>Status</th></tr></thead>
+          <tbody>{bulkResults.map((r, i) => (<tr key={i}><td>{r.full_name}</td><td>{r.class_name || "—"}</td><td>{r.role === "member" ? "Siswa" : r.role === "admin" ? "Admin" : "Pustakawan"}</td><td>{r.member_code ?? "—"}</td><td>{r.role !== "member" ? (r.username ?? "—") : (r.nisn ?? "—")}</td><td>{r.ok ? <span className="status-badge success">Berhasil</span> : <span className="status-badge danger">Gagal: {r.error ?? ""}</span>}</td></tr>))}</tbody></table></div>
           {bulkResults.some((r) => r.ok && r.password) && <div className="callout warn"><Icon name="peringatan" size={20} /><p>File unduhan berisi kata sandi. Simpan secara pribadi dan jangan dibagikan di grup.</p></div>}
           <div className="action-row">
             {bulkResults.some((r) => r.ok && r.password) && <button type="button" onClick={downloadBulkCsv}><Icon name="unduh" size={18} /> Unduh daftar akun</button>}

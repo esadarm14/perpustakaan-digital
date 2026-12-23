@@ -43,18 +43,17 @@ export default async function Nav() {
   let primary: NavItem[] = [beranda, katalog];
   let secondary: NavItem[] = [];
   if (staff) {
-    primary = [beranda, katalog, { label: "Sirkulasi", href: "/sirkulasi", icon: "sirkulasi" }, { label: "Anggota", href: "/anggota", icon: "anggota" }];
-    secondary = [
-      { label: "Impor", href: "/impor", icon: "impor" },
-      { label: "Pindai ISBN", href: "/pindai", icon: "pindai" },
-      { label: "Untukku", href: "/untukku", icon: "untukku" },
+    // Sengaja hanya 5 menu tanpa "Lainnya" agar pengelola tidak bingung.
+    // Halaman yang jarang dipakai tetap ada, tetapi dibuka dari tempat yang
+    // berkaitan: Pindai ISBN & Impor dari tombol di Katalog, Aktivitas dari
+    // Laporan, Pengaturan & Tambah Admin dari halaman Profil.
+    primary = [
+      beranda,
+      katalog,
+      { label: "Peminjaman", href: "/sirkulasi", icon: "sirkulasi" },
+      { label: "Anggota", href: "/anggota", icon: "anggota" },
       { label: "Laporan", href: "/laporan", icon: "laporan" },
-      { label: "Pengaturan", href: "/pengaturan", icon: "pengaturan" },
     ];
-    if (role === "admin") {
-      secondary.unshift({ label: "Tambah Admin", href: "/anggota#panel-tambah", icon: "tambah" });
-      secondary.unshift({ label: "Aktivitas", href: "/aktivitas", icon: "aktivitas" });
-    }
   } else if (member) {
     primary = [beranda, katalog, { label: "Untukku", href: "/untukku", icon: "untukku" }];
   } else {
