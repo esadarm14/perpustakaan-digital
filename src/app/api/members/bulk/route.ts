@@ -156,7 +156,8 @@ export async function POST(req: Request) {
     const gender = genderRaw === "" ? null : ["Laki-laki", "Perempuan"].includes(genderRaw) ? genderRaw : null;
     if (row.gender && !gender) { results.push({ full_name, class_name, role, ok: false, error: "Jenis kelamin tidak valid (Laki-laki atau Perempuan)." }); continue; }
     const parent_name = cleanStr(row.parent_name) || null;
-    const member_code = nextCode(usedCodes);
+    // Siswa: kode anggota = NISN. Guru: AG-xxxx (NIK tidak dipakai).
+    const member_code = role === "member" ? (nisn as string) : nextCode(usedCodes);
     if (!member_code) { results.push({ full_name, class_name, role, ok: false, error: "Tidak ada kode AG-xxxx kosong yang tersisa." }); continue; }
     const username = uniqueUsername(deriveUsernameBase(full_name), usedUsernames);
     const password = randomPassword();

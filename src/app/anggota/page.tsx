@@ -245,7 +245,7 @@ export default function Anggota() {
       <h2 id="daftar-anggota" className="sr-only">Daftar anggota</h2>
       <div className="toolbar">
         <div className="search-wrap"><Icon name="cari" size={20} />
-          <input className="search" type="search" placeholder="Cari nama, kode AG-xxxx, username, atau NISN…" value={memberSearch} onChange={(e) => setMemberSearch(e.target.value)} aria-label="Cari anggota" /></div>
+          <input className="search" type="search" placeholder="Cari nama, NISN, kode, atau username…" value={memberSearch} onChange={(e) => setMemberSearch(e.target.value)} aria-label="Cari anggota" /></div>
         <label>Peran<select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as typeof roleFilter)}>
           <option value="semua">Semua</option><option value="member">Siswa</option><option value="librarian">Pustakawan</option><option value="admin">Admin</option>
         </select></label>
