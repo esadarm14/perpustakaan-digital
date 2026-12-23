@@ -1,10 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans, Pixelify_Sans } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 
 // Huruf karya desainer Indonesia; bobot tebal untuk judul ekspresif.
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-jakarta", display: "swap" });
+// Huruf piksel (lisensi OFL) untuk judul tema "Dunia Blok".
+const pixelify = Pixelify_Sans({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-pixel", display: "swap" });
+
+// Tema tampilan: "blok" (Dunia Blok, voxel & pixel) atau "kaca" (Liquid Glass).
+const TEMA = "blok";
 
 export const metadata: Metadata = {
   title: "Perpustakaan Digital",
@@ -26,7 +31,7 @@ export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={jakarta.variable} suppressHydrationWarning>
+    <html lang="id" className={`${jakarta.variable} ${pixelify.variable}`} data-theme={TEMA} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

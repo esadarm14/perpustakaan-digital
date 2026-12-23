@@ -1,4 +1,5 @@
 import { useId } from "react";
+import IllustrationBlok from "./IllustrationBlok";
 
 /**
  * Ilustrasi vektor buatan sendiri bergaya "Liquid Glass" + Material 3
@@ -206,7 +207,17 @@ const VIEWBOX: Record<IllustrationName, string> = {
   cari: "0 0 320 220",
 };
 
-export default function Illustration({ name, className, title }: Props) {
+/** Menampilkan versi ilustrasi sesuai tema (html[data-theme]); CSS yang memilih. */
+export default function Illustration(props: Props) {
+  return (
+    <>
+      <IllustrationKaca {...props} className={`${props.className ?? ""} ill-tema-kaca`} />
+      <IllustrationBlok name={props.name} className={`${props.className ?? ""} ill-tema-blok`} />
+    </>
+  );
+}
+
+function IllustrationKaca({ name, className, title }: Props) {
   const p = useId().replace(/[^a-zA-Z0-9]/g, "") + name;
   return (
     <svg

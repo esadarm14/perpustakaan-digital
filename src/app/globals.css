@@ -2229,6 +2229,325 @@ html.dark .home-hero .btn.hero-primary { background: #ffffff; color: #12408f; }
   body::before { display: none; }
 }
 
+/* =====================================================================
+ * TEMA "DUNIA BLOK" — html[data-theme="blok"]
+ * Gaya voxel & pixel orisinal (balok, garis tepi tegas, bayangan keras,
+ * tombol yang "tertekan"). Tidak memakai nama, karakter, tekstur, atau
+ * logo game mana pun. Ganti ke tema kaca: data-theme="kaca" di layout.
+ * ===================================================================== */
+.ill-tema-blok { display: none !important; }
+html[data-theme="blok"] .ill-tema-kaca { display: none !important; }
+html[data-theme="blok"] .ill-tema-blok { display: block !important; }
+
+html[data-theme="blok"] {
+  --font-pixel-stack: var(--font-pixel), "Pixelify Sans", ui-monospace, monospace;
+  --ink: #1d2333;
+  --edge: 3px solid var(--ink);
+  --bevel: inset -4px -4px 0 rgba(0, 0, 0, 0.16), inset 4px 4px 0 rgba(255, 255, 255, 0.55);
+  --drop: 0 6px 0 rgba(29, 35, 51, 0.85);
+  --drop-sm: 0 4px 0 rgba(29, 35, 51, 0.85);
+
+  --background: #dff3ff;
+  --mesh-base: #bfe6ff;
+  --surface-container-lowest: #fffaf0;
+  --surface-container-low: #fff6e6;
+  --surface-container: #fbefd9;
+  --surface-container-high: #f4e3c3;
+  --surface-container-highest: #ecd7ae;
+  --on-surface: #1d2333;
+  --on-surface-variant: #4a4f63;
+  --outline: #1d2333;
+  --outline-variant: #d9c49c;
+
+  --primary: #2a8f3c;
+  --on-primary: #ffffff;
+  --primary-container: #d6f5c9;
+  --on-primary-container: #0f3d17;
+  --secondary: #c55f0e;
+  --secondary-container: #ffe2bf;
+  --on-secondary-container: #4a2200;
+  --tertiary: #1f6fd1;
+  --tertiary-container: #d3e8ff;
+  --info-surface: #d3e8ff;
+  --info-ink: #0b3570;
+
+  --glass-bg: #fffaf0;
+  --glass-bg-strong: #fffaf0;
+  --glass-border: var(--ink);
+  --glass-hairline: rgba(29, 35, 51, 0.35);
+  --glass-sheen: linear-gradient(transparent, transparent);
+  --glass-highlight: var(--bevel);
+  --glass-shadow: var(--drop);
+  --glass-shadow-hover: 0 9px 0 rgba(29, 35, 51, 0.85);
+  --grad-primary: linear-gradient(#3fb552, #2a8f3c);
+  --radius-card: 10px;
+  --radius-card-hover: 10px;
+}
+html.dark[data-theme="blok"] {
+  --ink: #05070d;
+  --background: #0c1430;
+  --mesh-base: #0a1028;
+  --surface-container-lowest: #23293f;
+  --surface-container-low: #262d45;
+  --surface-container: #2b334d;
+  --surface-container-high: #333c59;
+  --surface-container-highest: #3c4666;
+  --on-surface: #f4f1e6;
+  --on-surface-variant: #c3c6d6;
+  --outline-variant: #454f70;
+  --primary: #6fd36b;
+  --on-primary: #08260c;
+  --primary-container: #1f4a24;
+  --on-primary-container: #d6f5c9;
+  --secondary: #ffad5c;
+  --secondary-container: #5a2f0a;
+  --on-secondary-container: #ffe2bf;
+  --tertiary: #7ab8ff;
+  --tertiary-container: #17345e;
+  --info-surface: #17345e;
+  --info-ink: #d3e8ff;
+  --glass-bg: #23293f;
+  --glass-bg-strong: #23293f;
+  --bevel: inset -4px -4px 0 rgba(0, 0, 0, 0.35), inset 4px 4px 0 rgba(255, 255, 255, 0.08);
+  --drop: 0 6px 0 #000;
+  --drop-sm: 0 4px 0 #000;
+  --glass-shadow-hover: 0 9px 0 #000;
+  --grad-primary: linear-gradient(#55c45a, #2f9a3a);
+}
+
+/* Langit kotak-kotak: gradasi biru + awan & tanah piksel di latar. */
+html[data-theme="blok"] body::before {
+  inset: 0;
+  background:
+    linear-gradient(to top, #7a4f29 0 26px, #5cc049 26px 40px, transparent 40px) bottom / 100% 100% no-repeat,
+    linear-gradient(#ffffff, #ffffff) 8% 14% / 96px 24px no-repeat,
+    linear-gradient(#ffffff, #ffffff) calc(8% + 24px) calc(14% - 18px) / 48px 20px no-repeat,
+    linear-gradient(#ffffff, #ffffff) 88% 26% / 120px 26px no-repeat,
+    linear-gradient(#ffffff, #ffffff) calc(88% - 30px) calc(26% - 20px) / 56px 22px no-repeat,
+    linear-gradient(180deg, #7cc8ff 0%, #bfe6ff 55%, #e6f6ff 100%);
+  opacity: 0.9;
+}
+html.dark[data-theme="blok"] body::before {
+  background:
+    linear-gradient(to top, #3b2614 0 26px, #2f6e2a 26px 40px, transparent 40px) bottom / 100% 100% no-repeat,
+    linear-gradient(#f6f0c8, #f6f0c8) 86% 12% / 40px 40px no-repeat,
+    radial-gradient(#fff 1.5px, transparent 2px) 0 0 / 90px 90px,
+    radial-gradient(#cfe3ff 1px, transparent 1.5px) 45px 30px / 120px 120px,
+    linear-gradient(180deg, #0a1028 0%, #142050 100%);
+  opacity: 1;
+}
+
+/* Tipografi piksel untuk judul */
+/* Hanya judul besar: angka dan teks kecil dalam huruf piksel sulit dibaca. */
+html[data-theme="blok"] h1:not(.empty-state h1),
+html[data-theme="blok"] .section-head h2 {
+  font-family: var(--font-pixel-stack);
+  letter-spacing: 0.01em;
+  font-weight: 700;
+}
+html[data-theme="blok"] h1 { letter-spacing: 0; line-height: 1.05; }
+html[data-theme="blok"] .home-hero-copy h1 { letter-spacing: 0; text-shadow: 4px 4px 0 rgba(10, 30, 70, 0.45); }
+
+/* Permukaan balok: tepi tegas, bevel, bayangan keras */
+html[data-theme="blok"] .card,
+html[data-theme="blok"] .stat-tile,
+html[data-theme="blok"] details.panel,
+html[data-theme="blok"] .demo-banner,
+html[data-theme="blok"] .callout,
+html[data-theme="blok"] header.top,
+html[data-theme="blok"] .bottom-nav,
+html[data-theme="blok"] .more-sheet {
+  border: var(--edge);
+  border-radius: 10px;
+  box-shadow: var(--drop), var(--bevel);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="blok"] .card,
+html[data-theme="blok"] .stat-tile,
+html[data-theme="blok"] details.panel,
+html[data-theme="blok"] header.top,
+html[data-theme="blok"] .bottom-nav { background: var(--surface-container-lowest); }
+html[data-theme="blok"] .card .card { box-shadow: var(--bevel); }
+html[data-theme="blok"] .demo-banner { background: #fff0c9; }
+html.dark[data-theme="blok"] .demo-banner { background: #4a3a12; }
+html[data-theme="blok"] .callout.info { background: var(--info-surface); }
+html[data-theme="blok"] .callout.warn { background: var(--warning-surface); }
+html[data-theme="blok"] .callout.success { background: var(--success-surface); }
+html[data-theme="blok"] .callout.danger { background: var(--danger-surface); }
+html[data-theme="blok"] .stat-tile.alert { background: var(--danger-surface); border-color: var(--ink); }
+html[data-theme="blok"] .card.book-card { background: var(--surface-container-lowest); }
+html[data-theme="blok"] .loan-item { border: 2px solid var(--ink); border-radius: 8px; background: var(--surface-container-low); box-shadow: var(--drop-sm); }
+html[data-theme="blok"] .empty-state:not(.card) { border: 0; box-shadow: none; background: transparent; }
+
+/* Gerak: lompat seperti balok, tanpa membulat */
+html[data-theme="blok"] a.card:hover,
+html[data-theme="blok"] .feature-card:hover,
+html[data-theme="blok"] .card.book-card:hover,
+html[data-theme="blok"] a.stat-tile:hover {
+  transform: translate(0, -4px);
+  border-radius: 10px;
+  box-shadow: var(--glass-shadow-hover), var(--bevel);
+}
+html[data-theme="blok"] a.card:active,
+html[data-theme="blok"] .feature-card:active,
+html[data-theme="blok"] .card.book-card:active,
+html[data-theme="blok"] a.stat-tile:active { transform: translate(0, 4px); box-shadow: 0 2px 0 rgba(29, 35, 51, 0.85), var(--bevel); }
+
+/* Ikon: blok bersudut dengan bevel; berputar 90° saat disentuh */
+html[data-theme="blok"] .page-header-icon {
+  clip-path: none;
+  border: var(--edge);
+  border-radius: 8px;
+  box-shadow: var(--drop-sm), var(--bevel);
+}
+html[data-theme="blok"] .feature-card:hover .page-header-icon,
+html[data-theme="blok"] a.stat-tile:hover .page-header-icon { clip-path: none; transform: translateY(-3px) rotate(-6deg); }
+html[data-theme="blok"] .feature-card:hover .page-header-icon svg,
+html[data-theme="blok"] a.stat-tile:hover .page-header-icon svg { transform: rotate(6deg); }
+html[data-theme="blok"] .tone-primary { background: #9be37f; color: #0f3d17; }
+html[data-theme="blok"] .tone-secondary { background: #ffc27a; color: #4a2200; }
+html[data-theme="blok"] .tone-tertiary { background: #8cc8ff; color: #0b3570; }
+html[data-theme="blok"] .tone-success { background: #8fe0b0; color: #0b4a26; }
+html[data-theme="blok"] .tone-danger { background: #ff9d8f; color: #5c0f08; }
+
+/* Tombol balok: bevel, bayangan bawah, "tertekan" saat diklik */
+html[data-theme="blok"] button,
+html[data-theme="blok"] .btn {
+  border: var(--edge);
+  border-radius: 8px;
+  background: var(--grad-primary);
+  color: #fff;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+  box-shadow: var(--drop-sm), var(--bevel);
+  transition: transform 0.08s steps(2), box-shadow 0.08s steps(2), filter 0.15s ease;
+}
+html[data-theme="blok"] button:hover,
+html[data-theme="blok"] .btn:hover { filter: brightness(1.08); box-shadow: var(--drop-sm), var(--bevel); }
+html[data-theme="blok"] button:active,
+html[data-theme="blok"] .btn:active { transform: translateY(4px); border-radius: 8px; box-shadow: 0 0 0 transparent, var(--bevel); }
+html[data-theme="blok"] button.secondary,
+html[data-theme="blok"] .btn.secondary,
+html[data-theme="blok"] button.tonal,
+html[data-theme="blok"] .btn.tonal { background: linear-gradient(#ffc27a, #f39a3c); color: #3a1a00; text-shadow: none; }
+html[data-theme="blok"] button.outlined,
+html[data-theme="blok"] .btn.outlined,
+html[data-theme="blok"] button.text,
+html[data-theme="blok"] .btn.text { background: var(--surface-container-lowest); color: var(--on-surface); text-shadow: none; }
+/* Tombol yang memang polos (navigasi, tab, chip) tetap polos */
+html[data-theme="blok"] .bottom-nav-item,
+html[data-theme="blok"] .bottom-nav-button,
+html[data-theme="blok"] .login-tabs button,
+html[data-theme="blok"] .password-field button,
+html[data-theme="blok"] .theme-toggle-btn,
+html[data-theme="blok"] .more-sheet button,
+html[data-theme="blok"] summary button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-shadow: none;
+  box-shadow: none;
+}
+html[data-theme="blok"] .theme-toggle-btn { border: 2px solid var(--ink); border-radius: 8px; background: var(--surface-container); box-shadow: var(--drop-sm); }
+html[data-theme="blok"] .password-field button { color: var(--primary); }
+
+/* Kolom isian & chip */
+html[data-theme="blok"] input,
+html[data-theme="blok"] select,
+html[data-theme="blok"] textarea {
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fffdf7;
+  box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.08);
+}
+html.dark[data-theme="blok"] input,
+html.dark[data-theme="blok"] select,
+html.dark[data-theme="blok"] textarea { background: #1a1f31; }
+html[data-theme="blok"] input:focus,
+html[data-theme="blok"] select:focus,
+html[data-theme="blok"] textarea:focus { border-radius: 6px; border-color: var(--tertiary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tertiary) 35%, transparent); }
+html[data-theme="blok"] input[type="checkbox"], html[data-theme="blok"] input[type="radio"] { border: 0; box-shadow: none; }
+html[data-theme="blok"] .chip,
+html[data-theme="blok"] button.chip {
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  text-shadow: none;
+  box-shadow: var(--drop-sm);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-theme="blok"] button.chip[aria-pressed="true"],
+html[data-theme="blok"] .chip.active { background: var(--grad-primary); color: #fff; }
+html[data-theme="blok"] .segmented,
+html[data-theme="blok"] .login-tabs,
+html[data-theme="blok"] .filter-tabs { border: 2px solid var(--ink); border-radius: 8px; background: var(--surface-container); box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.1); }
+html[data-theme="blok"] .segmented label:has(input:checked),
+html[data-theme="blok"] .login-tabs button[aria-selected="true"] { background: var(--surface-container-lowest); border-radius: 6px; box-shadow: var(--drop-sm); }
+
+/* Bilah atas & navigasi bawah */
+html[data-theme="blok"] header.top { border-radius: 12px; }
+html[data-theme="blok"] header.top nav.desktop-nav a { border-radius: 6px; font-weight: 700; }
+html[data-theme="blok"] header.top nav.desktop-nav a[aria-current="page"] { background: var(--grad-primary); color: #fff; border: 2px solid var(--ink); box-shadow: var(--drop-sm); text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3); }
+html[data-theme="blok"] .nav-activation-link { border: 2px solid var(--ink); border-radius: 6px; box-shadow: var(--drop-sm); }
+html[data-theme="blok"] .bottom-nav { border-radius: 14px; }
+html[data-theme="blok"] .bottom-nav-item.active .bottom-nav-icon,
+html[data-theme="blok"] .bottom-nav-button.active .bottom-nav-icon { background: var(--grad-primary); border: 2px solid var(--ink); border-radius: 6px; box-shadow: var(--drop-sm); }
+html.dark[data-theme="blok"] header.top .brand-logo { border-radius: 6px; }
+
+/* Hero: langit siang dengan tanah balok di bawah */
+html[data-theme="blok"] .hero,
+html[data-theme="blok"] .home-hero {
+  background:
+    linear-gradient(to top, #7a4f29 0 18px, #1d2333 18px 21px, #5cc049 21px 36px, transparent 36px),
+    linear-gradient(180deg, #1f78d6 0%, #3a9cf0 60%, #6cc0ff 100%) !important;
+  border: var(--edge) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 8px 0 rgba(29, 35, 51, 0.9) !important;
+  padding-bottom: calc(clamp(22px, 4vw, 44px) + 30px) !important;
+}
+html.dark[data-theme="blok"] .home-hero {
+  background:
+    linear-gradient(to top, #3b2614 0 18px, #000 18px 21px, #2f6e2a 21px 36px, transparent 36px),
+    radial-gradient(#fff 1.5px, transparent 2px) 0 0 / 70px 70px,
+    linear-gradient(180deg, #0a1440 0%, #1b2a6b 100%) !important;
+}
+html[data-theme="blok"] .home-hero::before { display: none; }
+html[data-theme="blok"] .home-hero .home-eyebrow { color: #ffe08a !important; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35); }
+html[data-theme="blok"] .home-hero-copy > .muted { text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35); }
+html[data-theme="blok"] .hero-search { background: #fffdf7; border: var(--edge); border-radius: 10px; box-shadow: var(--drop-sm); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.dark[data-theme="blok"] .hero-search { background: #1a1f31; }
+html[data-theme="blok"] .hero-search input { border: 0 !important; box-shadow: none !important; }
+html[data-theme="blok"] .hero-chips a,
+html[data-theme="blok"] .home-hero .btn.hero-ghost { background: rgba(0, 0, 0, 0.18); border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 6px; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35); }
+html[data-theme="blok"] .home-hero .btn.hero-ghost { border: var(--edge); background: linear-gradient(#ffc27a, #f39a3c); color: #3a1a00; text-shadow: none; box-shadow: var(--drop-sm), var(--bevel); }
+html[data-theme="blok"] .home-hero .btn.hero-primary { background: #fffdf7; color: #1d2333; text-shadow: none; box-shadow: var(--drop-sm), var(--bevel); }
+html[data-theme="blok"] .hero-float { background: #fffdf7; color: #1d2333; border: var(--edge); border-radius: 8px; box-shadow: var(--drop-sm); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme="blok"] .hero-float strong { color: #2a8f3c; }
+
+/* Sampul buku jadi balok bertepi */
+html[data-theme="blok"] .book-cover { border: 2px solid var(--ink); border-radius: 6px; box-shadow: 0 4px 0 rgba(29, 35, 51, 0.85), inset 6px 0 0 rgba(0, 0, 0, 0.18); }
+html[data-theme="blok"] .status-badge, html[data-theme="blok"] .badge, html[data-theme="blok"] .code-tag { border-radius: 4px; }
+html[data-theme="blok"] .site-footer { background: #7a4f29; color: #fff3df; border-top: 3px solid var(--ink); }
+html[data-theme="blok"] .site-footer a { color: #ffe08a; }
+html[data-theme="blok"] .bar-fill, html[data-theme="blok"] .col .b, html[data-theme="blok"] .col .r { border-radius: 2px; }
+
+/* Animasi piksel: awan bergeser, kilau berkedip */
+.ill-drift { animation: pixDrift 9s steps(9) infinite alternate; }
+.ill-drift-slow { animation: pixDrift 14s steps(12) infinite alternate-reverse; }
+.ill-blink { animation: pixBlink 1.6s steps(2) infinite; }
+.ill-blink-late { animation: pixBlink 1.6s steps(2) 0.8s infinite; }
+@keyframes pixDrift { from { translate: 0 0; } to { translate: 36px 0; } }
+@keyframes pixBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+html[data-theme="blok"] .ill-blok .ill-float-a,
+html[data-theme="blok"] .ill-blok .ill-float-b,
+html[data-theme="blok"] .ill-blok .ill-float-c { animation-timing-function: steps(4); }
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-theme="blok"] body::before { display: block; }
+}
+
 /* ---------- Cetak ---------- */
 @media print {
   body::before { display: none; }
