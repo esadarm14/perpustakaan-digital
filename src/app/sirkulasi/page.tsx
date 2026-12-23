@@ -1,35 +1,45 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
+import PageHeader from "@/components/PageHeader";
+import StatusBadge from "@/components/StatusBadge";
+import Icon from "@/components/Icon";
+import { SkeletonBlock } from "@/components/Skeleton";
+import { formatTanggal, keteranganJatuhTempo, statusEfektif } from "@/lib/format";
+import type { Book } from "@/lib/types";
 
-type ApiLoan = { id: string; due_at: string; status: string; book_title?: string; member_name?: string; books?: { title?: string } | null; profiles?: { full_name?: string } | null };
+type ApiLoan = { id: string; book_id: string; member_id: string; due_at: string; borrowed_at: string; status: string; book_title?: string; member_name?: string; books?: { title?: string } | null; profiles?: { full_name?: string } | null };
 type MemberRow = { id: string; member_code: string; full_name: string; class_name?: string; role: string };
+type Action = "borrow" | "return";
 
-// Tabel sirkulasi memakai data nyata dari GET /api/loans. Form pinjam/
-// kembali tetap memakai POST /api/loans yang sama (server hanya mengizinkan
-// Admin/Pustakawan, memeriksa school_id, dan menolak bila stok habis).
-// Siswa TIDAK perlu login agar pinjaman tercatat: admin/pustakawan yang
-// mencatatnya, dan riwayat itu otomatis muncul di akun siswa lewat
-// GET /api/loans yang difilter ke member_id sendiri.
-// Pemindai kamera (BarcodeDetector bila tersedia, fallback input manual)
-// membaca QR buku (BK-xxxx) dan QR kartu anggota (AG-xxxx) — kedua QR
-// itu berisi kodenya saja, sehingga hasil pindai langsung mengisi field
-// yang sesuai. Bila kamera tidak mendukung formatnya, ketik manual.
+// Sirkulasi: staf mencatat pinjam/kembali. Server (POST /api/loans) yang
+// menegakkan izin, sekolah yang sama, dan stok. Pemindai kamera memakai
+// BarcodeDetector bila tersedia; kalau tidak, kode diketik manual.
+// QR buku berisi BK-xxxx dan QR kartu anggota berisi AG-xxxx.
+function initials(name: string) {
+  const p = name.trim().split(/\s+/);
+  return ((p[0]?.[0] ?? "") + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase() || "?";
+}
+
 export default function Sirkulasi() {
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useState<{ kind: "success" | "danger"; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
   const [loans, setLoans] = useState<ApiLoan[]>([]);
+  const [books, setBooks] = useState<Book[]>([]);
+  const [members, setMembers] = useState<MemberRow[]>([]);
   const [state, setState] = useState<"loading" | "login" | "ready" | "error">("loading");
+  const [action, setAction] = useState<Action>("borrow");
   const [bookCode, setBookCode] = useState("");
   const [memberCode, setMemberCode] = useState("");
   const [memberQuery, setMemberQuery] = useState("");
-  const [members, setMembers] = useState<MemberRow[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [filter, setFilter] = useState<"aktif" | "terlambat">("aktif");
   const [scanTarget, setScanTarget] = useState<"book" | "member" | null>(null);
   const [scanMsg, setScanMsg] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
-  const scanTargetRef = useRef<"book" | "member" | null>(null);
   const scanActiveRef = useRef(false);
+
   const load = useCallback(async () => {
     try {
       const res = await fetch("/api/loans");
@@ -39,17 +49,26 @@ export default function Sirkulasi() {
       setState("ready");
     } catch { setState("error"); }
   }, []);
-  useEffect(() => { load(); }, [load]);
   useEffect(() => {
-    // Daftar anggota untuk pencarian (staf melihat semua anggota sekolahnya;
-    // anggota biasa hanya dirinya sendiri — server yang menegakkan itu).
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("buku")) setBookCode(p.get("buku")!.toUpperCase());
+    if (p.get("aksi") === "return") setAction("return");
+    if (p.get("filter") === "terlambat") setFilter("terlambat");
+    load();
     (async () => {
       try {
-        const res = await fetch("/api/members");
-        if (res.ok) setMembers((await res.json()).members ?? []);
-      } catch { /* pencarian tetap bisa lewat kode manual */ }
+        const [m, b] = await Promise.all([fetch("/api/members"), fetch("/api/books")]);
+        if (m.ok) setMembers((await m.json()).members ?? []);
+        if (b.ok) setBooks((await b.json()).books ?? []);
+      } catch { /* kode tetap bisa diketik manual */ }
     })();
-  }, []);
+  }, [load]);
+
+  const bookById = useMemo(() => new Map(books.map((b) => [b.id, b])), [books]);
+  const memberById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
+  const selectedBook = books.find((b) => b.code === bookCode.trim().toUpperCase());
+  const selectedMember = members.find((m) => m.member_code === memberCode.trim().toUpperCase());
+
   const stopScan = useCallback(() => {
     scanActiveRef.current = false;
     setScanTarget(null);
@@ -58,13 +77,14 @@ export default function Sirkulasi() {
       videoRef.current.srcObject = null;
     }
   }, []);
+  useEffect(() => stopScan, [stopScan]);
   const startScan = async (target: "book" | "member") => {
     const Detector = (window as unknown as { BarcodeDetector?: new () => { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> } }).BarcodeDetector;
-    if (!Detector) { setScanMsg("Pemindai kamera tidak tersedia di browser ini — ketik kode secara manual."); return; }
+    if (!Detector) { setScanMsg("Browser ini belum mendukung pemindaian kamera. Ketik kodenya secara manual."); return; }
     const prefix = target === "book" ? "BK-" : "AG-";
-    const label = target === "book" ? "buku (BK-xxxx)" : "kartu anggota (AG-xxxx)";
+    const label = target === "book" ? "QR buku (BK-xxxx)" : "QR kartu anggota (AG-xxxx)";
     try {
-      setScanMsg(""); setScanTarget(target); scanTargetRef.current = target; scanActiveRef.current = true;
+      setScanMsg(""); setScanTarget(target); scanActiveRef.current = true;
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
       if (!videoRef.current) { stream.getTracks().forEach((t) => t.stop()); return; }
       videoRef.current.srcObject = stream; await videoRef.current.play();
@@ -76,87 +96,160 @@ export default function Sirkulasi() {
         if (raw) {
           if (raw.startsWith(prefix)) {
             if (target === "book") setBookCode(raw);
-            else {
-              setMemberCode(raw);
-              const hit = members.find((m) => m.member_code === raw);
-              setMemberQuery(hit ? `${hit.full_name} (${hit.member_code})` : raw);
-            }
-            setScanMsg(`Terpindai: ${raw}`);
+            else { setMemberCode(raw); setMemberQuery(""); }
+            setScanMsg(`Berhasil dipindai: ${raw}`);
             stopScan();
-          } else {
-            setScanMsg(`Kode yang terpindai (${raw}) bukan ${label} — arahkan kamera ke QR yang benar.`);
+            return;
           }
+          setScanMsg(`Yang terpindai (${raw}) bukan ${label}. Arahkan kamera ke QR yang benar.`);
         }
         if (scanActiveRef.current) requestAnimationFrame(tick);
       };
       tick();
     } catch {
-      setScanMsg("Kamera tidak dapat diakses. Ketik kode secara manual.");
+      setScanMsg("Kamera tidak dapat diakses. Ketik kodenya secara manual.");
       stopScan();
     }
   };
+
+  const send = async (payload: { book_code: string; member_code: string; action: Action }) => {
+    setBusy(true); setMsg(null);
+    try {
+      const res = await fetch("/api/loans", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) { setMsg({ kind: "danger", text: j.error ?? "Transaksi belum berhasil. Coba lagi." }); return false; }
+      setMsg({ kind: "success", text: payload.action === "borrow" ? "Peminjaman tercatat. Jatuh tempo 14 hari dari hari ini." : "Pengembalian tercatat. Terima kasih!" });
+      load();
+      return true;
+    } catch { setMsg({ kind: "danger", text: "Tidak dapat terhubung. Periksa koneksi internet lalu coba lagi." }); return false; }
+    finally { setBusy(false); }
+  };
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const res = await fetch("/api/loans", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ book_code: bookCode.trim().toUpperCase(), member_code: memberCode.trim().toUpperCase(), action: fd.get("action") }) });
-    const j = await res.json(); setMsg(res.ok ? "Tersimpan." : `Gagal: ${j.error ?? res.status}`);
-    if (res.ok) load();
+    const ok = await send({ book_code: bookCode.trim().toUpperCase(), member_code: memberCode.trim().toUpperCase(), action });
+    if (ok) { setBookCode(""); setMemberCode(""); setMemberQuery(""); }
   };
+
   const q = memberQuery.trim().toLowerCase();
   const suggestions = q.length === 0 ? [] : members.filter((m) =>
-    m.full_name.toLowerCase().includes(q) || m.member_code.toLowerCase().includes(q)).slice(0, 8);
-  const active = loans.filter((l) => l.status !== "dikembalikan");
-  return (<><h1>Sirkulasi — Pinjam &amp; Kembali</h1><ConfigBanner />
-    {state === "login" && <div className="card"><p>Silakan <Link href="/login">masuk</Link> dulu untuk mengelola sirkulasi.</p></div>}
-    {state !== "login" && (<>
-    <div className="card"><form onSubmit={submit} style={{ display: "grid", gap: 12, maxWidth: 480 }}>
-      <label>Kode buku (BK-xxxx)
-        <input name="book" required placeholder="BK-0001" value={bookCode} onChange={(e) => setBookCode(e.target.value)} />
-      </label>
-      <p style={{ marginTop: -8 }}><button type="button" className="secondary" onClick={() => startScan("book")}>📷 Pindai QR buku</button></p>
-      <label>Cari siswa (nama atau kode AG-xxxx)
-        <input
-          placeholder="Ketik nama siswa…"
-          value={memberQuery}
-          onChange={(e) => { setMemberQuery(e.target.value); setShowSuggestions(true); }}
-          onFocus={() => setShowSuggestions(true)}
-          autoComplete="off"
-        />
-      </label>
-      {showSuggestions && suggestions.length > 0 && (
-        <ul style={{ listStyle: "none", margin: "-8px 0 0", padding: 0, border: "1px solid #ccc", borderRadius: 8 }}>
-          {suggestions.map((m) => (
-            <li key={m.id}>
-              <button type="button" style={{ width: "100%", textAlign: "left", background: "none", border: "none", padding: "10px 12px", cursor: "pointer" }}
-                onClick={() => { setMemberCode(m.member_code); setMemberQuery(`${m.full_name} (${m.member_code})`); setShowSuggestions(false); }}>
-                {m.full_name} · {m.member_code}{m.class_name ? ` · Kelas ${m.class_name}` : ""}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {showSuggestions && q.length > 0 && suggestions.length === 0 && <p className="muted" style={{ marginTop: -8 }}>Tidak ditemukan — periksa ejaan atau ketik kode AG-xxxx langsung di bawah.</p>}
-      <label>Kode anggota (AG-xxxx)
-        <input name="member" required placeholder="AG-0001" value={memberCode} onChange={(e) => setMemberCode(e.target.value)} />
-      </label>
-      <p style={{ marginTop: -8 }}><button type="button" className="secondary" onClick={() => startScan("member")}>📷 Pindai kartu anggota</button></p>
-      {/* Video selalu terpasang (disembunyikan saat tidak memindai) agar
-          ref-nya sudah ada saat kamera mulai — kalau tidak, stream bisa
-          berhenti sebelum pemindaian sempat berjalan. */}
-      <video ref={videoRef} style={{ width: "100%", maxWidth: 480, display: scanTarget ? "block" : "none" }} playsInline muted />
-      {scanTarget && <p><button type="button" className="secondary" onClick={stopScan}>Batalkan pemindaian</button></p>}
-      {scanMsg && <p>{scanMsg}</p>}
-      <label>Aksi <select name="action"><option value="borrow">Pinjam (jatuh tempo 14 hari)</option><option value="return">Kembalikan</option></select></label>
-      <button type="submit">Simpan</button>{msg && <p>{msg}</p>}
-    </form><p className="muted">Di server, POST /api/loans hanya mengizinkan admin &amp; pustakawan, memeriksa school_id yang sama, dan menolak bila stok tersedia = 0. Pengembalian terlambat dicatat sebagai “terlambat”. Siswa tidak perlu login saat admin mencatat pinjaman — riwayat itu otomatis muncul di akun siswa (Untukku / Profil) karena API pinjaman untuk siswa difilter ke miliknya sendiri. Bila kamera tidak tersedia atau tidak membaca QR, ketik kode BK-xxxx / AG-xxxx secara manual.</p></div>
-    <div className="card"><h2>Peminjaman aktif &amp; terlambat</h2>
-      {state === "loading" && <p>Memuat peminjaman…</p>}
-      {state === "error" && <p>Gagal memuat peminjaman. Coba muat ulang halaman.</p>}
-      {state === "ready" && (active.length === 0
-        ? <p>Belum ada peminjaman aktif. Peminjaman yang dicatat lewat form di atas akan muncul di sini.</p>
-        : <table><thead><tr><th>Buku</th><th>Anggota</th><th>Jatuh tempo</th><th>Status</th></tr></thead>
-          <tbody>{active.map((l) => <tr key={l.id}><td>{l.books?.title ?? l.book_title ?? "—"}</td><td>{l.profiles?.full_name ?? l.member_name ?? "—"}</td><td>{l.due_at}</td><td>{l.status}</td></tr>)}</tbody></table>)}
-    </div>
-    </>)}
+    m.full_name.toLowerCase().includes(q) || m.member_code.toLowerCase().includes(q)).slice(0, 6);
+  const active = loans.filter((l) => l.status !== "dikembalikan")
+    .map((l) => ({ ...l, status: statusEfektif(l) }))
+    .sort((a, b) => a.due_at.localeCompare(b.due_at));
+  const lateCount = active.filter((l) => l.status === "terlambat").length;
+  const shown = filter === "terlambat" ? active.filter((l) => l.status === "terlambat") : active;
+
+  return (<>
+    <PageHeader icon="sirkulasi" eyebrow="Meja layanan" title="Sirkulasi"
+      description="Catat peminjaman dan pengembalian buku. Pindai QR atau ketik kodenya." />
+    <ConfigBanner />
+    {state === "login" && <div className="card empty-state"><h2>Masuk untuk mengelola sirkulasi</h2><Link className="btn" href="/login">Masuk</Link></div>}
+    {state !== "login" && (
+      <div className="layout-2col">
+        <section className="card sticky-card" aria-labelledby="form-transaksi">
+          <h2 id="form-transaksi" style={{ marginTop: 0 }}>Transaksi baru</h2>
+          <form onSubmit={submit} className="form-stack">
+            <fieldset className="segmented">
+              <legend>Jenis transaksi</legend>
+              <label><input type="radio" name="action" value="borrow" checked={action === "borrow"} onChange={() => setAction("borrow")} /><Icon name="unduh" size={18} /> Pinjam</label>
+              <label><input type="radio" name="action" value="return" checked={action === "return"} onChange={() => setAction("return")} /><Icon name="kembali" size={18} /> Kembalikan</label>
+            </fieldset>
+
+            <div>
+              <label htmlFor="kode-buku">Buku</label>
+              <div className="input-with-action">
+                <input id="kode-buku" required placeholder="Kode buku, mis. BK-0001" value={bookCode} onChange={(e) => setBookCode(e.target.value.toUpperCase())} autoComplete="off" />
+                <button type="button" className="secondary icon-btn" onClick={() => startScan("book")} aria-label="Pindai QR buku"><Icon name="kamera" size={20} /></button>
+              </div>
+              {bookCode && (selectedBook
+                ? <span className="field-hint">📖 {selectedBook.title} — {selectedBook.available > 0 ? `${selectedBook.available} tersedia` : "semua eksemplar sedang dipinjam"}</span>
+                : books.length > 0 && /^BK-\d{4}$/.test(bookCode) && <span className="field-hint">Kode ini tidak ada di katalog.</span>)}
+            </div>
+
+            <div>
+              <label htmlFor="cari-anggota">Anggota</label>
+              {selectedMember ? (
+                <div className="selected-member">
+                  <span className="avatar" aria-hidden="true">{initials(selectedMember.full_name)}</span>
+                  <span className="grow"><strong>{selectedMember.full_name}</strong><br /><span style={{ fontSize: 13 }}>{selectedMember.member_code}{selectedMember.class_name ? ` · Kelas ${selectedMember.class_name}` : ""}</span></span>
+                  <button type="button" onClick={() => { setMemberCode(""); setMemberQuery(""); }} aria-label="Ganti anggota"><Icon name="tutup" size={18} /></button>
+                </div>
+              ) : (<>
+                <div className="input-with-action">
+                  <input id="cari-anggota" placeholder="Ketik nama atau kode AG-xxxx" value={memberQuery || memberCode}
+                    onChange={(e) => {
+                      const v = e.target.value; setMemberQuery(v); setShowSuggestions(true);
+                      setMemberCode(/^AG-\d{4}$/i.test(v.trim()) ? v.trim().toUpperCase() : "");
+                    }}
+                    onFocus={() => setShowSuggestions(true)} autoComplete="off" aria-autocomplete="list" aria-controls="saran-anggota" required={!memberCode} />
+                  <button type="button" className="secondary icon-btn" onClick={() => startScan("member")} aria-label="Pindai kartu anggota"><Icon name="kamera" size={20} /></button>
+                </div>
+                {showSuggestions && suggestions.length > 0 && (
+                  <ul className="suggest-list" id="saran-anggota">
+                    {suggestions.map((m) => (
+                      <li key={m.id}>
+                        <button type="button" onClick={() => { setMemberCode(m.member_code); setMemberQuery(""); setShowSuggestions(false); }}>
+                          <span>{m.full_name}{m.class_name ? ` · Kelas ${m.class_name}` : ""}</span><span className="code-tag">{m.member_code}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {showSuggestions && q.length > 1 && suggestions.length === 0 && !memberCode && <span className="field-hint">Tidak ditemukan. Periksa ejaan atau ketik kode AG-xxxx.</span>}
+              </>)}
+            </div>
+
+            <video ref={videoRef} className="scan-video" style={{ display: scanTarget ? "block" : "none" }} playsInline muted aria-label="Pratinjau kamera pemindai" />
+            {scanTarget && <button type="button" className="outlined" onClick={stopScan}>Batalkan pemindaian</button>}
+            {scanMsg && <p className="field-hint" role="status">{scanMsg}</p>}
+
+            <button type="submit" disabled={busy}>{busy ? "Menyimpan…" : action === "borrow" ? "Catat peminjaman" : "Catat pengembalian"}</button>
+            {msg && <div className={`callout ${msg.kind}`} role={msg.kind === "danger" ? "alert" : "status"}><Icon name={msg.kind === "success" ? "cek" : "peringatan"} size={20} /><p>{msg.text}</p></div>}
+            {action === "borrow" && <p className="field-hint" style={{ margin: 0 }}>Masa pinjam 14 hari. Kartu anggota yang kedaluwarsa tidak bisa dipakai meminjam.</p>}
+          </form>
+        </section>
+
+        <section className="card" aria-labelledby="daftar-pinjaman">
+          <div className="section-head" style={{ marginBottom: 10 }}>
+            <h2 id="daftar-pinjaman">Sedang dipinjam</h2>
+          </div>
+          <div className="filter-tabs" role="group" aria-label="Filter pinjaman">
+            <button type="button" className="chip" aria-pressed={filter === "aktif"} onClick={() => setFilter("aktif")}>Semua <span className="chip-count">{active.length}</span></button>
+            <button type="button" className="chip" aria-pressed={filter === "terlambat"} onClick={() => setFilter("terlambat")}>Terlambat <span className="chip-count">{lateCount}</span></button>
+          </div>
+          {state === "loading" && <SkeletonBlock lines={3} />}
+          {state === "error" && <div className="callout danger" role="alert"><Icon name="peringatan" size={20} /><p>Daftar pinjaman belum dapat dimuat. Muat ulang halaman.</p></div>}
+          {state === "ready" && shown.length === 0 && (
+            <div className="empty-state"><span className="page-header-icon tone-success" style={{ margin: "0 auto" }}><Icon name="cek" /></span>
+              <h3>{filter === "terlambat" ? "Tidak ada yang terlambat" : "Tidak ada pinjaman aktif"}</h3>
+              <p className="muted">{filter === "terlambat" ? "Semua buku dikembalikan tepat waktu." : "Peminjaman yang dicatat akan muncul di sini."}</p></div>
+          )}
+          {state === "ready" && shown.length > 0 && (
+            <ul className="loan-list">
+              {shown.map((l) => {
+                const late = l.status === "terlambat";
+                const b = bookById.get(l.book_id); const m = memberById.get(l.member_id);
+                return (
+                  <li key={l.id} className={`loan-item${late ? " late" : ""}`}>
+                    <span className={`page-header-icon ${late ? "tone-danger" : "tone-primary"}`}><Icon name={late ? "peringatan" : "buku"} size={20} /></span>
+                    <div style={{ minWidth: 0 }}>
+                      <p className="loan-title">{l.books?.title ?? l.book_title ?? b?.title ?? "—"}</p>
+                      <p className="loan-sub">{l.profiles?.full_name ?? l.member_name ?? m?.full_name ?? "—"}{m?.class_name ? ` · Kelas ${m.class_name}` : ""}</p>
+                    </div>
+                    <div className="loan-side">
+                      <StatusBadge status={l.status} />
+                      <span className="loan-due">Jatuh tempo {formatTanggal(l.due_at)} · {keteranganJatuhTempo(l.due_at)}</span>
+                      {b && m && <button type="button" className="text" style={{ minHeight: 32, padding: "4px 10px", fontSize: 13 }} disabled={busy}
+                        onClick={() => send({ book_code: b.code, member_code: m.member_code, action: "return" })}>
+                        <Icon name="kembali" size={16} /> Kembalikan</button>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
+    )}
   </>);
 }

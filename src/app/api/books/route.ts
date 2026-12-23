@@ -17,7 +17,7 @@ export async function GET() {
 // agar tidak bisa menyuntikkan kode BK-xxxx, stok tersedia palsu,
 // atau kolom lain — kode dibuat server, available selalu = copies.
 // ISBN dinormalisasi; bila diisi harus 10/13 digit setelah normalisasi.
-const CODE_RE = /^BK-\d{4}$/;
+const CODE_RE = /^BK-(\d{4})$/;
 function cleanStr(v: unknown): string { return String(v ?? "").trim(); }
 export async function POST(req: Request) {
   const { auth, response } = await requireAuth(["admin", "librarian"]);

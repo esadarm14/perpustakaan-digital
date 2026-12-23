@@ -3,15 +3,29 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
 import SafeImage from "@/components/SafeImage";
-import BookCover from "@/components/BookCover";
+import BookCard from "@/components/BookCard";
+import Icon from "@/components/Icon";
+import PageHeader from "@/components/PageHeader";
+import { SkeletonCards } from "@/components/Skeleton";
+import { useMe } from "@/components/useMe";
 import { bookStatus } from "@/lib/data";
 import type { Book } from "@/lib/types";
 
+type Sort = "judul" | "tersedia" | "penulis";
+
 export default function Katalog() {
+  const { isStaff } = useMe();
   const [books, setBooks] = useState<Book[]>([]);
   const [state, setState] = useState<"loading" | "login" | "ready" | "error">("loading");
-  const [q, setQ] = useState(""); const [cat, setCat] = useState("Semua"); const [shelf, setShelf] = useState("Semua"); const [status, setStatus] = useState("Semua");
+  const [q, setQ] = useState(""); const [cat, setCat] = useState("Semua"); const [shelf, setShelf] = useState("Semua");
+  const [status, setStatus] = useState("Semua"); const [sort, setSort] = useState<Sort>("judul");
+
   useEffect(() => {
+    // Filter awal dari tautan (mis. /katalog?kategori=Fiksi dari beranda).
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("q")) setQ(p.get("q")!);
+    if (p.get("kategori")) setCat(p.get("kategori")!);
+    if (p.get("status") === "tersedia" || p.get("status") === "dipinjam") setStatus(p.get("status")!);
     (async () => {
       try {
         const res = await fetch("/api/books");
@@ -22,41 +36,64 @@ export default function Katalog() {
       } catch { setState("error"); }
     })();
   }, []);
-  const categories = useMemo(() => ["Semua", ...Array.from(new Set(books.map((b) => b.category).filter(Boolean)))], [books]);
-  const shelves = useMemo(() => ["Semua", ...Array.from(new Set(books.map((b) => b.shelf).filter(Boolean)))], [books]);
+
+  const categories = useMemo(() => {
+    const map = new Map<string, number>();
+    books.forEach((b) => b.category && map.set(b.category, (map.get(b.category) ?? 0) + 1));
+    return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0], "id"));
+  }, [books]);
+  const shelves = useMemo(() => ["Semua", ...Array.from(new Set(books.map((b) => b.shelf).filter(Boolean))).sort()], [books]);
   const list = books.filter((b) => {
-    const hay = `${b.title} ${b.author} ${b.code} ${b.isbn ?? ""}`.toLowerCase();
-    return (!q || hay.includes(q.toLowerCase())) && (cat === "Semua" || b.category === cat) && (shelf === "Semua" || b.shelf === shelf) && (status === "Semua" || bookStatus(b) === status);
-  });
+    const hay = `${b.title} ${b.author} ${b.code} ${b.isbn ?? ""} ${b.series ?? ""}`.toLowerCase();
+    return (!q || hay.includes(q.toLowerCase().trim())) && (cat === "Semua" || b.category === cat) && (shelf === "Semua" || b.shelf === shelf) && (status === "Semua" || bookStatus(b) === status);
+  }).sort((a, b) => sort === "tersedia" ? b.available - a.available || a.title.localeCompare(b.title, "id")
+    : sort === "penulis" ? a.author.localeCompare(b.author, "id") : a.title.localeCompare(b.title, "id"));
+  const filtered = q || cat !== "Semua" || shelf !== "Semua" || status !== "Semua";
+  const reset = () => { setQ(""); setCat("Semua"); setShelf("Semua"); setStatus("Semua"); };
+
   return (<>
-    <h1>Katalog Buku</h1>
-    <p className="muted">Katalog dan status ketersediaan buku ini khusus warga UPT SD Negeri Gunung Gede 03; masuk dengan akun sekolah untuk melihat koleksi.</p>
+    <PageHeader icon="katalog" eyebrow="Koleksi sekolah" title="Katalog buku"
+      description="Cari buku berdasarkan judul, penulis, kode, atau ISBN, lalu cek ketersediaannya di rak."
+      actions={isStaff ? <Link href="/impor" className="btn secondary"><Icon name="plus" size={18} /> Tambah buku</Link> : undefined} />
     <ConfigBanner />
-    {state === "loading" && <div className="card"><p>Memuat katalog…</p></div>}
-    {state === "login" && <div className="card"><p>Katalog ini hanya untuk warga sekolah. Silakan <Link href="/login">masuk dengan akun sekolah</Link> untuk melihat koleksi.</p></div>}
-    {state === "error" && <div className="card"><p>Gagal memuat katalog. Coba muat ulang halaman atau masuk lagi.</p></div>}
+    {state === "loading" && <SkeletonCards count={8} />}
+    {state === "login" && (
+      <div className="card empty-state">
+        <h2>Masuk untuk melihat koleksi</h2>
+        <p className="muted">Katalog ini khusus warga UPT SD Negeri Gunung Gede 03.</p>
+        <Link className="btn" href="/login">Masuk dengan akun sekolah</Link>
+      </div>
+    )}
+    {state === "error" && <div className="callout danger" role="alert"><Icon name="peringatan" size={20} /><p>Katalog belum dapat dimuat. Periksa koneksi internet lalu muat ulang halaman.</p></div>}
     {state === "ready" && (<>
-    <input className="search" placeholder="🔍 Cari judul, penulis, kode BK-xxxx, atau ISBN…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Pencarian katalog" />
-    <div style={{ display: "flex", gap: 12, marginTop: 12, flexWrap: "wrap" }}>
-      <label>Kategori <select value={cat} onChange={(e) => setCat(e.target.value)}>{categories.map((c) => <option key={c}>{c}</option>)}</select></label>
-      <label>Rak <select value={shelf} onChange={(e) => setShelf(e.target.value)}>{shelves.map((s) => <option key={s}>{s}</option>)}</select></label>
-      <label>Status <select value={status} onChange={(e) => setStatus(e.target.value)}><option>Semua</option><option value="tersedia">Tersedia</option><option value="dipinjam">Dipinjam</option></select></label>
-    </div>
-    <p className="muted">{list.length} hasil</p>
-    <div className="grid">{list.map((b) => (
-      <article className="card" key={b.id}>
-        <BookCover title={b.title} />
-        <h3><Link href={`/buku/${b.code}`}>{b.title}</Link></h3>
-        <p className="muted">{b.author} · {b.category} · {b.shelf}</p>
-        <p><span className="badge">{b.code}</span>{bookStatus(b) === "tersedia" ? <span className="badge">Tersedia ({b.available}/{b.copies})</span> : <span className="badge warn">Dipinjam</span>}{b.librarian_pick && <span className="badge">⭐ Pilihan pustakawan</span>}</p>
-      </article>))}
-    </div>
-    {list.length === 0 && <div className="card" style={{ textAlign: "center" }}>
-      <div className="scene-3d"><SafeImage src="/images/tumpukan-buku.svg" alt="Tumpukan buku-buku berwarna di atas meja perpustakaan" width={800} height={450} className="empty-img" /></div>
-      {books.length === 0
-        ? (<><h2>Belum ada buku di katalog</h2><p className="muted">Katalog sekolah ini masih kosong. Admin dapat menambahkan buku lewat menu <Link href="/impor">Impor</Link>.</p></>)
-        : (<><h2>Belum ada buku yang cocok</h2><p className="muted">Coba kata kunci lain, atau ubah kategori, rak, dan status di atas. Rak perpustakaan masih menunggu buku berikutnya untukmu.</p></>)}
-    </div>}
+      <div className="toolbar">
+        <div className="search-wrap">
+          <Icon name="cari" size={20} />
+          <input className="search" type="search" placeholder="Cari judul, penulis, kode BK-xxxx, atau ISBN…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari di katalog" />
+        </div>
+        <label>Rak<select value={shelf} onChange={(e) => setShelf(e.target.value)}>{shelves.map((s) => <option key={s}>{s}</option>)}</select></label>
+        <label>Urutkan<select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+          <option value="judul">Judul (A–Z)</option><option value="penulis">Penulis (A–Z)</option><option value="tersedia">Paling tersedia</option>
+        </select></label>
+      </div>
+      <div className="chip-row" role="group" aria-label="Filter kategori">
+        <button type="button" className="chip" aria-pressed={cat === "Semua"} onClick={() => setCat("Semua")}>Semua <span className="chip-count">{books.length}</span></button>
+        {categories.map(([c, n]) => <button type="button" key={c} className="chip" aria-pressed={cat === c} onClick={() => setCat(c)}>{c} <span className="chip-count">{n}</span></button>)}
+        <span style={{ width: 1, background: "var(--outline-variant)", margin: "6px 4px", flex: "none" }} aria-hidden="true" />
+        <button type="button" className="chip" aria-pressed={status === "tersedia"} onClick={() => setStatus(status === "tersedia" ? "Semua" : "tersedia")}>Hanya yang tersedia</button>
+      </div>
+      <p className="result-count" aria-live="polite">
+        {list.length} buku{filtered && <> · <button type="button" className="text" style={{ minHeight: 0, padding: "2px 6px", display: "inline" }} onClick={reset}>Hapus filter</button></>}
+      </p>
+      {list.length > 0 && <div className="book-grid">{list.map((b) => <BookCard key={b.id} book={b} />)}</div>}
+      {list.length === 0 && (
+        <div className="card empty-state">
+          <SafeImage src="/images/tumpukan-buku.svg" alt="" width={800} height={450} className="empty-img" />
+          {books.length === 0
+            ? (<><h2>Belum ada buku di katalog</h2><p className="muted">Katalog sekolah ini masih kosong.{isStaff && <> Tambahkan koleksi lewat menu <Link href="/impor">Impor</Link>.</>}</p></>)
+            : (<><h2>Tidak ada buku yang cocok</h2><p className="muted">Coba kata kunci lain atau hapus filter yang sedang aktif.</p><button type="button" className="secondary" onClick={reset}>Hapus semua filter</button></>)}
+        </div>
+      )}
     </>)}
   </>);
 }

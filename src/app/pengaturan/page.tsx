@@ -1,18 +1,43 @@
 "use client";
-import { useState } from "react";
 import ConfigBanner from "@/components/ConfigBanner";
+import PageHeader from "@/components/PageHeader";
+import Icon from "@/components/Icon";
+import { useMe } from "@/components/useMe";
+import { ROLES } from "@/lib/types";
+
+// Ringkasan hak akses tiap peran. Hak akses ditegakkan di server; halaman
+// ini hanya menjelaskannya kepada pengelola.
+const ROWS: { aksi: string; admin: boolean; librarian: boolean; member: boolean }[] = [
+  { aksi: "Melihat katalog, rekomendasi, dan riwayat sendiri", admin: true, librarian: true, member: true },
+  { aksi: "Mencatat peminjaman dan pengembalian", admin: true, librarian: true, member: false },
+  { aksi: "Menambah dan mengimpor buku", admin: true, librarian: true, member: false },
+  { aksi: "Melihat laporan dan daftar anggota", admin: true, librarian: true, member: false },
+  { aksi: "Menambah atau mengubah anggota", admin: true, librarian: false, member: false },
+  { aksi: "Menghapus data", admin: true, librarian: false, member: false },
+  { aksi: "Melihat log aktivitas", admin: true, librarian: false, member: false },
+];
+
+function Mark({ ok }: { ok: boolean }) {
+  return ok
+    ? <span className="status-badge success" aria-label="Boleh"><Icon name="cek" size={14} /></span>
+    : <span className="status-badge" aria-label="Tidak boleh" style={{ opacity: 0.6 }}>—</span>;
+}
+
 export default function Pengaturan() {
-  const [role, setRole] = useState("admin"); const [msg, setMsg] = useState("");
-  return (<><h1>Pengaturan Peran</h1><ConfigBanner />
-    <div className="card"><p className="muted">Hanya <strong>Admin Perpustakaan</strong> yang dapat mengubah pengaturan penting. Pustakawan tidak dapat menghapus data atau mengubah pengaturan ini — ditegakkan di API server &amp; RLS, bukan hanya di UI.</p>
-      <label>Peran saya (demo UI) <select value={role} onChange={(e) => setRole(e.target.value)}><option value="admin">Admin Perpustakaan (penuh)</option><option value="librarian">Pustakawan (kelola buku &amp; sirkulasi, tanpa hapus &amp; tanpa pengaturan penting)</option><option value="member">Anggota (katalog, Untukku, riwayat sendiri)</option></select></label>
-      <p style={{ marginTop: 12 }}><button type="button" onClick={() => setMsg(role === "admin" ? "Pengaturan tersimpan (mode demo)." : "Ditolak: hanya admin yang boleh mengubah pengaturan penting.")}>Simpan pengaturan</button> {msg && <span>{msg}</span>}</p>
-      <h3>Matriks peran</h3><table><thead><tr><th>Aksi</th><th>Admin</th><th>Pustakawan</th><th>Anggota</th></tr></thead><tbody>
-        <tr><td>Kelola buku &amp; sirkulasi</td><td>✓</td><td>✓</td><td>—</td></tr>
-        <tr><td>Hapus data</td><td>✓</td><td>—</td><td>—</td></tr>
-        <tr><td>Ubah pengaturan penting</td><td>✓</td><td>—</td><td>—</td></tr>
-        <tr><td>Katalog, Untukku, riwayat sendiri</td><td>✓</td><td>✓</td><td>✓</td></tr>
-      </tbody></table>
-    </div>
+  const { me } = useMe();
+  return (<>
+    <PageHeader icon="pengaturan" eyebrow="Pengelolaan" title="Peran & hak akses"
+      description="Siapa boleh melakukan apa di perpustakaan digital ini." />
+    <ConfigBanner />
+    {me && <div className="callout info"><Icon name="info" size={20} /><p>Kamu masuk sebagai <strong>{ROLES[me.role]}</strong>.</p></div>}
+    <section className="card">
+      <div className="table-wrap"><table>
+        <thead><tr><th>Aksi</th><th>Admin</th><th>Pustakawan</th><th>Siswa</th></tr></thead>
+        <tbody>{ROWS.map((r) => (
+          <tr key={r.aksi}><td>{r.aksi}</td><td><Mark ok={r.admin} /></td><td><Mark ok={r.librarian} /></td><td><Mark ok={r.member} /></td></tr>
+        ))}</tbody>
+      </table></div>
+      <p className="field-hint">Peran seseorang ditentukan oleh admin saat menambahkan anggota. Untuk mengubah peran, hubungi admin perpustakaan.</p>
+    </section>
   </>);
 }

@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     // kode yang dipakai ulang setelah hapus akan merusak label QR fisik.
     // Bila dua impor berjalan bersamaan, constraint unik melindungi —
     // impor kedua gagal 400 dan bisa diulang.
-    const CODE_RE = /^BK-\d{4}$/;
+    const CODE_RE = /^BK-(\d{4})$/;
     let maxCode = 0;
     for (const b of existing ?? []) {
       const m = CODE_RE.exec(String((b as { code?: string }).code ?? ""));

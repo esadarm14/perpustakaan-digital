@@ -21,21 +21,26 @@ export default function Login() {
   const [mode, setMode] = useState<LoginMode>("student");
   const [msg, setMsg] = useState("");
   const [msgKind, setMsgKind] = useState<"info" | "error" | "success">("info");
+  const [showPw, setShowPw] = useState(false);
+  const [busy, setBusy] = useState(false);
   const showMsg = (text: string, kind: "info" | "error" | "success" = "info") => { setMsg(text); setMsgKind(kind); };
 
   const signInGoogle = async () => {
     const sb = createClient();
-    if (!sb) { showMsg("Supabase belum dikonfigurasi — login dinonaktifkan di mode demo.", "error"); return; }
+    if (!sb) { showMsg("Login belum tersedia karena aplikasi masih dalam mode demo.", "info"); return; }
     const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/auth/callback` } });
     if (error) showMsg("Masuk dengan Google belum tersedia. Coba username/email atau hubungi administrator.", "error");
   };
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = event.currentTarget;
-    const formData = new FormData(form);
+    setBusy(true);
+    try { await doSubmit(event.currentTarget); } finally { setBusy(false); }
+  };
+  const doSubmit = async (formEl: HTMLFormElement) => {
+    const formData = new FormData(formEl);
     const sb = createClient();
-    if (!sb) { showMsg("Supabase belum dikonfigurasi — login dinonaktifkan di mode demo. Lihat DEPLOY.md.", "error"); return; }
+    if (!sb) { showMsg("Login belum tersedia karena aplikasi masih dalam mode demo.", "info"); return; }
     const rawLogin = String(formData.get("email") ?? "").trim();
     let email = rawLogin;
     if (!rawLogin.includes("@")) {
@@ -98,10 +103,12 @@ export default function Login() {
         <label>Email atau username
           <input name="email" type="text" required autoComplete="username" placeholder="email atau username" />
         </label>
-        <label>Kata sandi
-          <input name="password" type="password" required autoComplete="current-password" />
-        </label>
-        <button type="submit">Masuk sebagai {MODE_INFO[mode].title}</button>
+        <label htmlFor="password">Kata sandi</label>
+        <div className="password-field" style={{ marginTop: -10 }}>
+          <input id="password" name="password" type={showPw ? "text" : "password"} required autoComplete="current-password" />
+          <button type="button" onClick={() => setShowPw(!showPw)} aria-pressed={showPw} aria-controls="password">{showPw ? "Sembunyikan" : "Tampilkan"}</button>
+        </div>
+        <button type="submit" disabled={busy}>{busy ? "Memeriksa…" : `Masuk sebagai ${MODE_INFO[mode].title}`}</button>
         <p className="login-forgot"><Link href="/lupa-password">Lupa kata sandi?</Link></p>
         {msg && <p role="alert" className={`login-message ${msgKind}`}>{msg}</p>}
       </form>

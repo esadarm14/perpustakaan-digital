@@ -16,7 +16,7 @@ export default async function ProfilSaya() {
   const sb = await createServerSupabase();
   if (!sb) {
     return (<><h1>Profil Saya</h1><ConfigBanner />
-      <div className="card"><p>Supabase belum dikonfigurasi, jadi profil nyata belum bisa ditampilkan.</p>
+      <div className="card"><p>Profil belum tersedia karena aplikasi masih dalam mode demo.</p>
       <p><Link href="/">← Beranda</Link></p></div></>);
   }
   const { data: { user } } = await sb.auth.getUser();

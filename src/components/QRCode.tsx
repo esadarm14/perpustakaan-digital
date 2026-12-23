@@ -12,10 +12,10 @@ export default function QRCode({ text, label }: { text: string; label: string })
   };
   return (
     <div>
-      {svg ? <div dangerouslySetInnerHTML={{ __html: svg }} style={{ maxWidth: 220 }} /> : <p className="muted">QR sedang dibuat…</p>}
-      <p><button type="button" onClick={download}>Unduh SVG</button>{" "}
+      {svg ? <div dangerouslySetInnerHTML={{ __html: svg }} style={{ maxWidth: 200, background: "#fff", padding: 8, borderRadius: 12 }} role="img" aria-label={`Kode QR ${label}`} /> : <p className="muted">Membuat kode QR…</p>}
+      <p className="action-row" style={{ marginTop: 12 }}><button type="button" onClick={download}>Unduh gambar QR</button>
       <button type="button" className="secondary" onClick={() => window.print()}>Cetak label</button></p>
-      <p className="muted">Isi QR: {text}</p>
+      <p className="muted">Kode pada QR: {text}</p>
     </div>
   );
 }

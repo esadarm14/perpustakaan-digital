@@ -2,7 +2,22 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
+import PageHeader from "@/components/PageHeader";
+import Icon from "@/components/Icon";
+import { SkeletonBlock } from "@/components/Skeleton";
 import { ROLES as ROLE_NAMES, type Role } from "@/lib/types";
+
+function memberInitials(name: string) {
+  const p = name.trim().split(/\s+/);
+  return ((p[0]?.[0] ?? "") + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase() || "?";
+}
+// Buka panel lipat (details) lalu gulir ke sana.
+function openPanel(id: string) {
+  const el = document.getElementById(id) as HTMLDetailsElement | null;
+  if (!el) return;
+  el.open = true;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 type MemberRow = { id: string; member_code: string; full_name: string; class_name?: string; role: Role; username?: string | null; nisn?: string | null; birth_date?: string | null; gender?: string | null; parent_name?: string | null; card_valid_until?: string | null };
 
@@ -14,6 +29,10 @@ export default function Anggota() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isStaff, setIsStaff] = useState(false);
   const [formMsg, setFormMsg] = useState("");
+  const [memberSearch, setMemberSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState<"semua" | Role>("semua");
+  const [classFilter, setClassFilter] = useState("semua");
+  const [shownCount, setShownCount] = useState(50);
   // Ubah anggota (Admin saja). Kata sandi baru bersifat opsional: bila
   // diisi, kata sandi lama pemiliknya diganti; kata sandi TIDAK PERNAH
   // ditampilkan kembali setelah disimpan. Kode anggota dan peran tidak
@@ -103,10 +122,10 @@ export default function Anggota() {
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setBulkMsg(`Gagal: ${j.error ?? res.status}`); if (j.results) setBulkResults(j.results); return; }
       setBulkResults(j.results ?? []);
-      setBulkMsg(`Impor selesai: ${j.success} berhasil, ${j.failed} gagal. Unduh CSV hasil di bawah — file itu berisi kata sandi, simpan privat dan jangan dibagikan di grup.`);
+      setBulkMsg(`Impor selesai: ${j.success} berhasil, ${j.failed} gagal. Unduh daftar akun di bawah untuk dibagikan ke pemiliknya.`);
       const mres = await fetch("/api/members");
       if (mres.ok) setMembers((await mres.json()).members ?? []);
-    } catch { setBulkMsg("Gagal menghubungi server."); } finally { setBulkBusy(false); }
+    } catch { setBulkMsg("Gagal terhubung. Periksa koneksi internet lalu coba lagi."); } finally { setBulkBusy(false); }
   };
   const downloadBulkCsv = () => {
     if (!bulkResults) return;
@@ -133,9 +152,16 @@ export default function Anggota() {
       } catch { /* peran tetap non-admin bila /api/me gagal */ }
     })();
   }, []);
+  useEffect(() => {
+    // Tautan menu "Tambah Admin" (/anggota#panel-tambah) membuka panelnya.
+    if (state !== "ready" || !isAdmin) return;
+    const id = window.location.hash.slice(1);
+    if (id === "panel-tambah" || id === "panel-impor" || id === "tambah-admin") openPanel(id === "tambah-admin" ? "panel-tambah" : id);
+  }, [state, isAdmin]);
   const addMember = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); setFormMsg("");
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const payload = {
       full_name: String(fd.get("full_name") ?? "").trim(),
       class_name: String(fd.get("class_name") ?? "").trim(),
@@ -149,98 +175,85 @@ export default function Anggota() {
     if (!res.ok) { setFormMsg(`Gagal: ${j.error ?? res.status}`); return; }
     if (j.member) setMembers((prev) => [j.member, ...prev]);
     const madeUsername = String(payload.username);
-    (e.currentTarget as HTMLFormElement).reset();
+    form.reset();
     setFormMsg(j.login_created
-      ? `Berhasil dibuat: ${j.member.full_name} (${j.member.member_code}). Akses login sudah dibuat — berikan username "${madeUsername}" dan kata sandi yang Anda isi kepada pemiliknya (kata sandi tidak ditampilkan lagi di sini dan tidak tersimpan di aplikasi).`
-      : `Berhasil dibuat: ${j.member.full_name} (${j.member.member_code}). Profil ini belum punya akun login — pemiliknya harus membuat akun login sendiri lalu menautkannya lewat klaim kode tersebut.`);
+      ? `${j.member.full_name} (${j.member.member_code}) berhasil ditambahkan. Sampaikan username "${madeUsername}" dan kata sandinya kepada pemilik akun — kata sandi tidak ditampilkan lagi.`
+      : `${j.member.full_name} (${j.member.member_code}) berhasil ditambahkan. Pemiliknya dapat menautkan akun sendiri memakai kode anggota tersebut.`);
   };
-  if (state === "loading") return (<><h1>Anggota</h1><ConfigBanner /><div className="card"><p>Memuat…</p></div></>);
-  if (state === "login") return (<><h1>Anggota</h1><ConfigBanner /><div className="card"><p>Silakan <Link href="/login">masuk</Link> dulu.</p></div></>);
-  if (state === "error") return (<><h1>Anggota</h1><ConfigBanner /><div className="card"><p>Gagal memuat daftar anggota.</p></div></>);
-  return (<><h1>Anggota</h1><ConfigBanner />
-    <p className="muted">Halaman ini untuk Admin/Pustakawan. Anggota biasa hanya melihat profil &amp; riwayatnya sendiri lewat API yang menegakkan peran di server.</p>
-    {isAdmin && (<p style={{ margin: "4px 0 16px" }}>
-      <a href="#tambah-admin" className="btn" style={{ display: "inline-block", textDecoration: "none" }}>＋ Tambah Admin</a>
-      <span className="muted" style={{ marginLeft: 12 }}>Tambah admin, pustakawan, atau siswa baru lewat form di bawah.</span>
-    </p>)}
-    {isAdmin && (<div className="card" id="tambah-admin" style={{ scrollMarginTop: 96 }}><h2>Tambah anggota/admin</h2>
-      <p className="muted">Hanya Admin yang bisa menambahkan. Kosongkan kode anggota untuk dibuat otomatis (AG-xxxx berikutnya yang belum dipakai di sekolah ini). Bila username dan kata sandi diisi (keduanya wajib), admin sekaligus membuatkan akses login untuk orang itu; bila dikosongkan, profil dibuat tanpa akun login dan pemiliknya menautkan sendiri lewat klaim kode AG-xxxx.</p>
-      <form onSubmit={addMember} style={{ display: "grid", gap: 12, maxWidth: 520 }}>
-        <label>Nama lengkap <input name="full_name" required /></label>
-        <label>Kelas (untuk siswa, opsional) <input name="class_name" placeholder="mis. 5A" /></label>
-        <label>Peran <select name="role" defaultValue="member">
-          <option value="member">Anggota (Siswa)</option>
-          <option value="librarian">Pustakawan</option>
-          <option value="admin">Admin Perpustakaan</option>
-        </select></label>
-        <label>Kode anggota (opsional, kosong = otomatis) <input name="member_code" placeholder="AG-0001" /></label>
-        <label>Username akses login (opsional, isi bersama kata sandi) <input name="username" placeholder="mis. budi.santoso" autoComplete="off" /></label>
-        <label>Kata sandi akses login (opsional, minimal 8 karakter) <input name="password" type="password" autoComplete="new-password" /></label>
-        <button type="submit">Tambah</button>{formMsg && <p>{formMsg}</p>}
-      </form></div>)}
-    {isAdmin && (<div className="card"><h2>Impor massal anggota</h2>
-      <p className="muted">Hanya Admin. Pilih jenis impor, unggah file CSV atau tempel daftarnya di bawah, lalu periksa pratinjau sebelum mengirim. Untuk tiap baris, sistem membuat profil (kode AG-xxxx otomatis, melewati AG-9001), username dari nama (nama.depan.nama.belakang, huruf kecil), kata sandi acak, dan akun loginnya. Kata sandi tidak ditampilkan di halaman ini — unduh CSV hasilnya dan simpan privat. Kolom detail (NISN/NIK, tanggal lahir, jenis kelamin, nama orang tua) hanya terlihat oleh pemilik profil dan staf; status penerima MBG dan posisi tidak pernah disimpan.</p>
-      <label>Jenis impor <select value={bulkRole} onChange={(e) => setBulkRole(e.target.value as "member" | "admin")}>
-        <option value="member">Siswa (peran Anggota)</option>
-        <option value="admin">Guru (peran Admin)</option>
-      </select></label>
-      <p className="muted" style={{ marginTop: 8 }}>Format siswa: <code>nama_lengkap,kelas,nisn,tanggal_lahir,jenis_kelamin,nama_orang_tua</code> (tanggal YYYY-MM-DD). Format guru-admin: <code>nama_lengkap,nisn,tanggal_lahir,jenis_kelamin</code> (tanpa kelas). Format lama 2 kolom (nama,kelas) tetap diterima untuk siswa.</p>
-      <label>File CSV <input type="file" accept=".csv,text/csv" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setBulkText(await f.text()); }} /></label>
-      <label style={{ display: "block", marginTop: 12 }}>Atau tempel daftar CSV <textarea value={bulkText} onChange={(e) => setBulkText(e.target.value)} rows={6} placeholder={bulkRole === "admin" ? "nama_lengkap,nisn,tanggal_lahir,jenis_kelamin" : "nama_lengkap,kelas,nisn,tanggal_lahir,jenis_kelamin,nama_orang_tua"} /></label>
-      {bulkParsed.length > 0 && (<div style={{ marginTop: 12 }}>
-        <p><strong>Pratinjau:</strong> {bulkParsed.length} {bulkRole === "admin" ? "guru-admin" : "siswa"}{bulkRole === "member" ? ` — ${[...bulkPerClass.entries()].map(([k, v]) => `${k}: ${v}`).join(", ")}` : ""}</p>
-        {bulkDupes.length > 0 && <p style={{ color: "#b3261e" }}>Peringatan: nama duplikat di daftar: {[...new Set(bulkDupes)].join(", ")} — baris duplikat terhadap anggota yang sudah ada akan ditolak server per baris.</p>}
-        <button type="button" onClick={runBulkImport} disabled={bulkBusy}>{bulkBusy ? "Mengimpor…" : `Impor ${bulkParsed.length} ${bulkRole === "admin" ? "guru-admin" : "siswa"}`}</button>
-      </div>)}
-      {bulkMsg && <p>{bulkMsg}</p>}
-      {bulkResults && (<div style={{ marginTop: 12 }}>
-        <p><strong>Hasil impor:</strong> {bulkResults.filter((r) => r.ok).length} berhasil, {bulkResults.filter((r) => !r.ok).length} gagal. Kolom kata sandi sengaja tidak ditampilkan di sini.</p>
-        <table><thead><tr><th>Nama</th><th>Kelas</th><th>Peran</th><th>Kode</th><th>Username</th><th>Status</th></tr></thead>
-        <tbody>{bulkResults.map((r, i) => (<tr key={i}><td>{r.full_name}</td><td>{r.class_name || "—"}</td><td>{r.role === "admin" ? "Admin" : "Siswa"}</td><td>{r.member_code ?? "—"}</td><td>{r.username ?? "—"}</td><td>{r.ok ? "Berhasil" : `Gagal: ${r.error ?? ""}`}</td></tr>))}</tbody></table>
-        <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
-          <button type="button" onClick={downloadBulkCsv}>Unduh CSV akun (berisi kata sandi — simpan privat)</button>
-          <button type="button" className="secondary" onClick={() => setBulkResults(null)}>Hapus hasil dari layar</button>
-        </div>
-      </div>)}
-    </div>)}
-    {editing && isAdmin && (<div className="card" id="form-ubah-anggota" style={{ scrollMarginTop: 96 }}><h2>Ubah anggota — {editing.full_name} ({editing.member_code})</h2>
-      <p className="muted">Kode anggota dan peran tidak bisa diubah dari sini. Kolom kata sandi baru bersifat opsional: bila diisi (minimal 8 karakter), kata sandi lama pemiliknya langsung diganti — berikan kata sandi baru itu kepada pemiliknya, karena kata sandi tidak ditampilkan lagi setelah disimpan dan tidak tersimpan di aplikasi.</p>
-      <form onSubmit={saveEdit} style={{ display: "grid", gap: 12, maxWidth: 520 }}>
+  const header = (
+    <PageHeader icon="anggota" eyebrow="Pengelolaan" title="Anggota"
+      description="Daftar siswa, guru, dan pustakawan sekolah. Cari, ubah data, dan cetak kartu anggota."
+      actions={isAdmin ? (<>
+        <button type="button" onClick={() => openPanel("panel-tambah")}><Icon name="plus" size={18} /> Tambah anggota</button>
+        <button type="button" className="secondary" onClick={() => openPanel("panel-impor")}><Icon name="impor" size={18} /> Impor massal</button>
+      </>) : undefined} />
+  );
+  if (state === "loading") return (<>{header}<ConfigBanner /><SkeletonBlock lines={5} /></>);
+  if (state === "login") return (<>{header}<ConfigBanner /><div className="card empty-state"><h2>Masuk untuk melihat anggota</h2><Link className="btn" href="/login">Masuk</Link></div></>);
+  if (state === "error") return (<>{header}<ConfigBanner /><div className="callout danger" role="alert"><Icon name="peringatan" size={20} /><p>Daftar anggota belum dapat dimuat. Muat ulang halaman.</p></div></>);
+
+  const classes = [...new Set(members.filter((m) => m.class_name).map((m) => m.class_name as string))].sort();
+  const mq = memberSearch.trim().toLowerCase();
+  const visible = members.filter((m) =>
+    (!mq || `${m.full_name} ${m.member_code} ${m.username ?? ""} ${m.nisn ?? ""}`.toLowerCase().includes(mq))
+    && (roleFilter === "semua" || m.role === roleFilter)
+    && (classFilter === "semua" || m.class_name === classFilter));
+  const counts = { member: members.filter((m) => m.role === "member").length, staff: members.filter((m) => m.role !== "member").length };
+
+  return (<>{header}<ConfigBanner />
+    <section className="stat-tiles" aria-label="Ringkasan anggota">
+      <div className="stat-tile"><span className="page-header-icon tone-primary"><Icon name="anggota" /></span><span><span className="stat-tile-value">{counts.member}</span><span className="stat-tile-label">Siswa</span></span></div>
+      <div className="stat-tile"><span className="page-header-icon tone-secondary"><Icon name="sekolah" /></span><span><span className="stat-tile-value">{counts.staff}</span><span className="stat-tile-label">Guru &amp; pustakawan</span></span></div>
+      <div className="stat-tile"><span className="page-header-icon tone-tertiary"><Icon name="rak" /></span><span><span className="stat-tile-value">{classes.length}</span><span className="stat-tile-label">Kelas</span></span></div>
+    </section>
+
+    {editing && isAdmin && (<section className="card" id="form-ubah-anggota" style={{ scrollMarginTop: 96 }} aria-labelledby="judul-ubah">
+      <div className="section-head"><div><p className="eyebrow">Ubah data</p><h2 id="judul-ubah">{editing.full_name} <span className="code-tag">{editing.member_code}</span></h2></div>
+        <button type="button" className="text" onClick={() => { setEditing(null); setEditMsg(""); }} aria-label="Tutup formulir"><Icon name="tutup" size={20} /></button></div>
+      <form onSubmit={saveEdit} className="form-grid">
         <label>Nama lengkap <input name="full_name" required defaultValue={editing.full_name} /></label>
         <label>Kelas <input name="class_name" defaultValue={editing.class_name ?? ""} placeholder="mis. 5A" /></label>
-        <label>NISN (siswa) / NIK (guru) <input name="nisn" defaultValue={editing.nisn ?? ""} /></label>
+        <label>NISN (siswa) / NIK (guru) <input name="nisn" defaultValue={editing.nisn ?? ""} inputMode="numeric" /></label>
         <label>Tanggal lahir <input name="birth_date" type="date" defaultValue={editing.birth_date ?? ""} /></label>
         <label>Jenis kelamin <select name="gender" defaultValue={editing.gender ?? ""}>
           <option value="">—</option><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option>
         </select></label>
         <label>Nama orang tua/wali <input name="parent_name" defaultValue={editing.parent_name ?? ""} /></label>
-        <label>Masa berlaku kartu (hingga 31 Desember tahun kelulusan) <input name="card_valid_until" type="date" defaultValue={editing.card_valid_until ?? ""} />
-          <span className="muted">Kosongkan bila kartu tidak dibatasi masa berlakunya (misalnya untuk guru/admin). Kartu yang kedaluwarsa tidak bisa dipakai meminjam buku baru.</span></label>
-        <label>Username akses login <input name="username" defaultValue={editing.username ?? ""} autoComplete="off" /></label>
-        <label>Kata sandi baru (opsional, minimal 8 karakter — mengisi akan mengganti kata sandi lama) <input name="password" type="password" autoComplete="new-password" /></label>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <label>Kartu berlaku sampai <input name="card_valid_until" type="date" defaultValue={editing.card_valid_until ?? ""} />
+          <span className="field-hint">Kosongkan untuk guru/admin. Kartu kedaluwarsa tidak bisa dipakai meminjam.</span></label>
+        <label>Username <input name="username" defaultValue={editing.username ?? ""} autoComplete="off" /></label>
+        <label className="full">Kata sandi baru <input name="password" type="password" autoComplete="new-password" minLength={8} />
+          <span className="field-hint">Opsional, minimal 8 karakter. Bila diisi, kata sandi lama langsung diganti — sampaikan kata sandi baru ke pemiliknya karena tidak akan ditampilkan lagi.</span></label>
+        <div className="full action-row">
           <button type="submit" disabled={editBusy}>{editBusy ? "Menyimpan…" : "Simpan perubahan"}</button>
           <button type="button" className="secondary" onClick={() => { setEditing(null); setEditMsg(""); }}>Batal</button>
         </div>
-        {editMsg && <p>{editMsg}</p>}
-      </form></div>)}
-    {isStaff && (<div className="card"><h2>Kartu anggota</h2>
-      <p className="muted">Kartu berisi nama, NISN, username, nama sekolah, kode anggota, masa berlaku, dan QR kode anggota — tanpa kelas, tanggal lahir, nama orang tua, atau kata sandi. QR kartu mengkodekan kode AG-xxxx, jadi memindainya di Sirkulasi langsung mengisi kode anggota. Kartu yang kedaluwarsa tidak bisa dipakai meminjam buku baru. Halaman kartu dibuka di tab baru dengan tombol Cetak (window.print, hanya kartu yang tercetak).</p>
-      <p style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <Link href="/kartu?all=1" target="_blank" className="btn" style={{ textDecoration: "none" }}>Cetak semua kartu siswa</Link>
-        {[...new Set(members.filter((m) => m.role === "member" && m.class_name).map((m) => m.class_name as string))].sort().map((k) => (
-          <Link key={k} href={`/kartu?kelas=${encodeURIComponent(k)}`} target="_blank" className="btn secondary" style={{ textDecoration: "none" }}>Kelas {k}</Link>
-        ))}
-      </p>
-    </div>)}
-    <div className="card">{members.length === 0 ? <p>Belum ada anggota terdaftar.</p> :
-      <table><thead><tr><th>Kode</th><th>Nama</th><th>Kelas</th><th>Peran</th>{isAdmin && <th>Aksi</th>}</tr></thead>
-      <tbody>{members.map((m) => <tr key={m.id}><td><Link href={`/anggota/${m.member_code}`}>{m.member_code}</Link></td><td>{m.full_name}</td><td>{m.class_name || "—"}</td><td>{ROLE_NAMES[m.role]}</td>
-        {isAdmin && <td style={{ whiteSpace: "nowrap" }}>
-          <button type="button" className="secondary" onClick={() => {
+        <p className="field-hint full">Kode anggota dan peran tidak dapat diubah.</p>
+      </form></section>)}
+    {editMsg && <div className={`callout ${editMsg.startsWith("Gagal") ? "danger" : "success"}`} role="status"><Icon name={editMsg.startsWith("Gagal") ? "peringatan" : "cek"} size={20} /><p>{editMsg}</p></div>}
+
+    <section className="card" aria-labelledby="daftar-anggota">
+      <h2 id="daftar-anggota" className="sr-only">Daftar anggota</h2>
+      <div className="toolbar">
+        <div className="search-wrap"><Icon name="cari" size={20} />
+          <input className="search" type="search" placeholder="Cari nama, kode AG-xxxx, username, atau NISN…" value={memberSearch} onChange={(e) => setMemberSearch(e.target.value)} aria-label="Cari anggota" /></div>
+        <label>Peran<select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as typeof roleFilter)}>
+          <option value="semua">Semua</option><option value="member">Siswa</option><option value="librarian">Pustakawan</option><option value="admin">Admin</option>
+        </select></label>
+        <label>Kelas<select value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
+          <option value="semua">Semua</option>{classes.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select></label>
+      </div>
+      <p className="result-count" aria-live="polite">{visible.length} dari {members.length} anggota</p>
+      {members.length === 0 ? <div className="empty-state"><h3>Belum ada anggota</h3><p className="muted">{isAdmin ? "Tambahkan anggota satu per satu atau impor dari file CSV." : "Anggota yang didaftarkan admin akan muncul di sini."}</p></div>
+        : visible.length === 0 ? <div className="empty-state"><h3>Tidak ada yang cocok</h3><p className="muted">Coba kata kunci atau filter lain.</p></div> :
+      <div className="table-wrap"><table><thead><tr><th>Nama</th><th>Kode</th><th>Kelas</th><th>Peran</th>{isStaff && <th style={{ textAlign: "right" }}>Aksi</th>}</tr></thead>
+      <tbody>{visible.slice(0, shownCount).map((m) => <tr key={m.id}>
+        <td><span className="member-cell"><span className="avatar" aria-hidden="true">{memberInitials(m.full_name)}</span><Link href={`/anggota/${m.member_code}`}><strong>{m.full_name}</strong></Link></span></td>
+        <td><span className="code-tag">{m.member_code}</span></td><td>{m.class_name || "—"}</td><td>{ROLE_NAMES[m.role]}</td>
+        {isStaff && <td><div className="row-actions">
+          {isAdmin && <button type="button" className="secondary" onClick={() => {
             setEditing(m); setEditMsg("");
-            // Form edit dirender di atas tabel — gulir otomatis ke sana dan
-            // fokus ke kolom nama, supaya pengguna melihat form yang terbuka.
             requestAnimationFrame(() => {
               const el = document.getElementById("form-ubah-anggota");
               if (el) {
@@ -249,8 +262,94 @@ export default function Anggota() {
                 if (input) window.setTimeout(() => input.focus({ preventScroll: true }), 450);
               }
             });
-          }}>Ubah</button>
-          {m.role === "member" && <span> <Link href={`/kartu?code=${m.member_code}`} target="_blank">Cetak kartu</Link></span>}
-        </td>}</tr>)}</tbody></table>}</div>
+          }}><Icon name="edit" size={16} /> Ubah</button>}
+          {m.role === "member" && <Link className="btn outlined" href={`/kartu?code=${m.member_code}`} target="_blank"><Icon name="kartu" size={16} /> Kartu</Link>}
+        </div></td>}</tr>)}</tbody></table></div>}
+      {visible.length > shownCount && <p style={{ textAlign: "center" }}><button type="button" className="secondary" onClick={() => setShownCount((n) => n + 50)}>Tampilkan {Math.min(50, visible.length - shownCount)} lagi</button></p>}
+    </section>
+
+    {isStaff && (<details className="panel" id="panel-kartu">
+      <summary><span className="page-header-icon tone-tertiary"><Icon name="cetak" size={20} /></span>
+        <span className="grow">Cetak kartu anggota<span className="sub">Kartu berisi QR kode anggota untuk dipindai di Sirkulasi.</span></span></summary>
+      <div className="panel-body">
+        <p className="muted" style={{ marginTop: 0 }}>Kartu memuat nama, NISN, username, kode anggota, masa berlaku, dan QR. Kelas, tanggal lahir, nama orang tua, dan kata sandi tidak dicetak. Kartu dibuka di tab baru, siap dicetak.</p>
+        <div className="action-row">
+          <Link href="/kartu?all=1" target="_blank" className="btn"><Icon name="cetak" size={18} /> Semua siswa</Link>
+          {[...new Set(members.filter((m) => m.role === "member" && m.class_name).map((m) => m.class_name as string))].sort().map((k) => (
+            <Link key={k} href={`/kartu?kelas=${encodeURIComponent(k)}`} target="_blank" className="btn secondary">Kelas {k}</Link>
+          ))}
+        </div>
+      </div>
+    </details>)}
+
+    {isAdmin && (<details className="panel" id="panel-tambah" style={{ scrollMarginTop: 96 }}>
+      <summary><span className="page-header-icon tone-primary"><Icon name="tambah" size={20} /></span>
+        <span className="grow">Tambah anggota<span className="sub">Siswa, pustakawan, atau admin — satu per satu.</span></span></summary>
+      <div className="panel-body">
+        <form onSubmit={addMember} className="form-grid">
+          <label>Nama lengkap <input name="full_name" required /></label>
+          <label>Peran <select name="role" defaultValue="member">
+            <option value="member">Siswa</option>
+            <option value="librarian">Pustakawan</option>
+            <option value="admin">Admin perpustakaan</option>
+          </select></label>
+          <label>Kelas <input name="class_name" placeholder="mis. 5A" /><span className="field-hint">Untuk siswa.</span></label>
+          <label>Kode anggota <input name="member_code" placeholder="Otomatis" /><span className="field-hint">Kosongkan agar dibuat otomatis.</span></label>
+          <label>Username <input name="username" placeholder="mis. budi.santoso" autoComplete="off" /></label>
+          <label>Kata sandi <input name="password" type="password" autoComplete="new-password" minLength={8} /><span className="field-hint">Minimal 8 karakter.</span></label>
+          <p className="field-hint full" style={{ margin: 0 }}>Isi username dan kata sandi untuk langsung membuatkan akun login. Bila dikosongkan, pemiliknya menautkan akun sendiri memakai kode anggotanya.</p>
+          <div className="full action-row"><button type="submit"><Icon name="plus" size={18} /> Tambah anggota</button></div>
+        </form>
+        {formMsg && <div className={`callout ${formMsg.startsWith("Gagal") ? "danger" : "success"}`} role="status"><Icon name={formMsg.startsWith("Gagal") ? "peringatan" : "cek"} size={20} /><p>{formMsg}</p></div>}
+      </div>
+    </details>)}
+
+    {isAdmin && (<details className="panel" id="panel-impor" style={{ scrollMarginTop: 96 }}>
+      <summary><span className="page-header-icon tone-secondary"><Icon name="impor" size={20} /></span>
+        <span className="grow">Impor massal dari CSV<span className="sub">Buat banyak akun sekaligus, lengkap dengan username dan kata sandi.</span></span></summary>
+      <div className="panel-body">
+        <div className="steps">
+          <div className="step">
+            <h2>Pilih jenis anggota</h2>
+            <fieldset className="segmented" style={{ maxWidth: 420 }}>
+              <legend>Jenis impor</legend>
+              <label><input type="radio" name="bulkRole" checked={bulkRole === "member"} onChange={() => setBulkRole("member")} /> Siswa</label>
+              <label><input type="radio" name="bulkRole" checked={bulkRole === "admin"} onChange={() => setBulkRole("admin")} /> Guru (admin)</label>
+            </fieldset>
+            <p className="field-hint">Kolom: <code>{bulkRole === "admin" ? "nama_lengkap, nisn, tanggal_lahir, jenis_kelamin" : "nama_lengkap, kelas, nisn, tanggal_lahir, jenis_kelamin, nama_orang_tua"}</code> — tanggal ditulis TTTT-BB-HH.</p>
+          </div>
+          <div className="step">
+            <h2>Unggah atau tempel daftar</h2>
+            <label className="file-drop"><Icon name="impor" size={26} /> Pilih file CSV
+              <span className="field-hint">atau tempel isinya di kotak bawah</span>
+              <input type="file" accept=".csv,text/csv" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setBulkText(await f.text()); }} /></label>
+            <textarea value={bulkText} onChange={(e) => setBulkText(e.target.value)} rows={5} style={{ marginTop: 10 }} aria-label="Tempel daftar CSV" placeholder={bulkRole === "admin" ? "nama_lengkap,nisn,tanggal_lahir,jenis_kelamin" : "nama_lengkap,kelas,nisn,tanggal_lahir,jenis_kelamin,nama_orang_tua"} />
+          </div>
+          <div className="step">
+            <h2>Periksa lalu impor</h2>
+            {bulkParsed.length === 0 ? <p className="muted">Pratinjau muncul setelah daftar diisi.</p> : (<>
+              <div className="summary-pills">
+                <span className="status-badge info">{bulkParsed.length} {bulkRole === "admin" ? "guru" : "siswa"}</span>
+                {bulkRole === "member" && [...bulkPerClass.entries()].map(([k, v]) => <span key={k} className="badge">Kelas {k}: {v}</span>)}
+              </div>
+              {bulkDupes.length > 0 && <div className="callout warn"><Icon name="peringatan" size={20} /><p>Nama ganda di daftar: {[...new Set(bulkDupes)].join(", ")}. Baris yang sama dengan anggota yang sudah ada akan dilewati.</p></div>}
+              <button type="button" onClick={runBulkImport} disabled={bulkBusy}>{bulkBusy ? "Mengimpor…" : `Impor ${bulkParsed.length} ${bulkRole === "admin" ? "guru" : "siswa"}`}</button>
+            </>)}
+            <p className="field-hint">Setiap akun mendapat kode anggota, username (nama.depan.nama.belakang), dan kata sandi acak. Kata sandi hanya tersedia di file hasil unduhan.</p>
+          </div>
+        </div>
+        {bulkMsg && <div className={`callout ${bulkMsg.startsWith("Gagal") || bulkMsg.startsWith("Tidak") ? "danger" : "success"}`} role="status"><Icon name="info" size={20} /><p>{bulkMsg}</p></div>}
+        {bulkResults && (<div style={{ marginTop: 12 }}>
+          <div className="summary-pills"><span className="status-badge success">{bulkResults.filter((r) => r.ok).length} berhasil</span><span className="status-badge danger">{bulkResults.filter((r) => !r.ok).length} gagal</span></div>
+          <div className="table-wrap"><table><thead><tr><th>Nama</th><th>Kelas</th><th>Peran</th><th>Kode</th><th>Username</th><th>Status</th></tr></thead>
+          <tbody>{bulkResults.map((r, i) => (<tr key={i}><td>{r.full_name}</td><td>{r.class_name || "—"}</td><td>{r.role === "admin" ? "Admin" : "Siswa"}</td><td>{r.member_code ?? "—"}</td><td>{r.username ?? "—"}</td><td>{r.ok ? <span className="status-badge success">Berhasil</span> : <span className="status-badge danger">Gagal: {r.error ?? ""}</span>}</td></tr>))}</tbody></table></div>
+          <div className="callout warn"><Icon name="peringatan" size={20} /><p>File unduhan berisi kata sandi. Simpan secara pribadi dan jangan dibagikan di grup.</p></div>
+          <div className="action-row">
+            <button type="button" onClick={downloadBulkCsv}><Icon name="unduh" size={18} /> Unduh daftar akun</button>
+            <button type="button" className="secondary" onClick={() => setBulkResults(null)}>Bersihkan hasil</button>
+          </div>
+        </div>)}
+      </div>
+    </details>)}
   </>);
 }

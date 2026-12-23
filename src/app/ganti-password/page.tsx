@@ -30,7 +30,7 @@ export default function GantiPassword() {
     if (p1.length < 8) { setMsg("Kata sandi baru minimal 8 karakter."); return; }
     if (p1 !== p2) { setMsg("Kedua kolom kata sandi harus sama persis. Silakan ketik ulang."); return; }
     const sb = createClient();
-    if (!sb) { setMsg("Supabase belum dikonfigurasi — ganti kata sandi dinonaktifkan di mode demo."); return; }
+    if (!sb) { setMsg("Ganti kata sandi belum tersedia karena aplikasi masih dalam mode demo."); return; }
     setBusy(true);
     const { error } = await sb.auth.updateUser({ password: p1 });
     setBusy(false);
