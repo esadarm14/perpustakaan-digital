@@ -12,7 +12,7 @@ import { ROLES, type Role } from "@/lib/types";
 type LoginMode = "admin" | "student";
 const MODE_INFO: Record<LoginMode, { title: string; desc: string; target: string }> = {
   admin: { title: "Pengelola", desc: "Untuk administrator dan pustakawan.", target: "/sirkulasi" },
-  student: { title: "Siswa", desc: "Untuk melihat katalog dan pinjaman Anda.", target: "/untukku" },
+  student: { title: "Siswa", desc: "Masuk dengan NISN untuk melihat pinjaman dan rekomendasi bacaanmu.", target: "/untukku" },
 };
 function targetForRole(role: Role): string { return role === "member" ? "/untukku" : "/sirkulasi"; }
 function matchesMode(role: Role, mode: LoginMode): boolean {
@@ -39,7 +39,27 @@ export default function Login() {
     setBusy(true);
     try { await doSubmit(event.currentTarget); } finally { setBusy(false); }
   };
+  // Siswa masuk dengan NISN. Proses masuk dijalankan di server
+  // (/api/auth/nisn-login), yang juga membuatkan akun saat login pertama.
+  const doStudentSubmit = async (formEl: HTMLFormElement) => {
+    const formData = new FormData(formEl);
+    if (!createClient()) { showMsg("Login belum tersedia karena aplikasi masih dalam mode demo.", "info"); return; }
+    const response = await fetch("/api/auth/nisn-login", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nisn: String(formData.get("nisn") ?? ""), password: String(formData.get("password") ?? "") }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) { showMsg(result.error ?? "Login belum berhasil. Coba lagi nanti.", "error"); return; }
+    if (result.must_change_password) {
+      showMsg("Berhasil masuk. Ganti dulu kata sandi awalmu agar akunmu aman…", "success");
+      window.setTimeout(() => { window.location.href = "/ganti-password?awal=1"; }, 700);
+      return;
+    }
+    showMsg("Berhasil masuk. Mengarahkan…", "success");
+    window.setTimeout(() => { window.location.href = MODE_INFO.student.target; }, 500);
+  };
   const doSubmit = async (formEl: HTMLFormElement) => {
+    if (mode === "student") { await doStudentSubmit(formEl); return; }
     const formData = new FormData(formEl);
     const sb = createClient();
     if (!sb) { showMsg("Login belum tersedia karena aplikasi masih dalam mode demo.", "info"); return; }
@@ -103,32 +123,37 @@ export default function Login() {
         ))}
       </div>
       <p className="muted login-mode-desc">{MODE_INFO[mode].desc}</p>
-      <form onSubmit={submit} className="login-form">
-        <label>Email atau username
-          <input name="email" type="text" required autoComplete="username" placeholder="email atau username" />
-        </label>
+      <form onSubmit={submit} className="login-form" key={mode}>
+        {mode === "student" ? (
+          <label>NISN
+            <input name="nisn" type="text" inputMode="numeric" pattern="[0-9 ]*" required autoComplete="username" placeholder="10 digit NISN" />
+          </label>
+        ) : (
+          <label>Email atau username
+            <input name="email" type="text" required autoComplete="username" placeholder="email atau username" />
+          </label>
+        )}
         <label htmlFor="password">Kata sandi</label>
         <div className="password-field" style={{ marginTop: -10 }}>
           <input id="password" name="password" type={showPw ? "text" : "password"} required autoComplete="current-password" />
           <button type="button" onClick={() => setShowPw(!showPw)} aria-pressed={showPw} aria-controls="password">{showPw ? "Sembunyikan" : "Tampilkan"}</button>
         </div>
         <button type="submit" disabled={busy}>{busy ? "Memeriksa…" : `Masuk sebagai ${MODE_INFO[mode].title}`}</button>
-        <p className="login-forgot"><Link href="/lupa-password">Lupa kata sandi?</Link></p>
+        {mode === "admin" && <p className="login-forgot"><Link href="/lupa-password">Lupa kata sandi?</Link></p>}
         {msg && <p role="alert" className={`login-message ${msgKind}`}>{msg}</p>}
       </form>
-      <div className="login-google">
-        <span className="login-divider">atau</span>
-        <button type="button" className="secondary" onClick={signInGoogle}>Masuk dengan Google</button>
-      </div>
       {mode === "student" ? (
         <div className="login-help">
-          <p><strong>Siswa baru?</strong> <Link href="/aktivasi">Aktifkan akun dengan token undangan</Link>.</p>
-          <p className="muted">Sudah punya akun tetapi profil belum tertaut? <Link href="/klaim">Tautkan kode anggota AG-xxxx</Link>.</p>
-          <p className="muted">Akun siswa tanpa email pemulihan dapat dibantu reset oleh administrator sekolah.</p>
+          <p><strong>Pertama kali masuk?</strong> Pakai NISN dan kata sandi awal yang diberikan sekolah, lalu ganti kata sandimu.</p>
+          <p className="muted"><strong>Lupa kata sandi?</strong> Minta guru atau pustakawan mengatur ulang kata sandimu.</p>
         </div>
-      ) : (
+      ) : (<>
+        <div className="login-google">
+          <span className="login-divider">atau</span>
+          <button type="button" className="secondary" onClick={signInGoogle}>Masuk dengan Google</button>
+        </div>
         <p className="muted login-help">Belum punya akun pengelola? Minta administrator sekolah membuat dan menautkan akun Anda.</p>
-      )}
+      </>)}
     </section>
   </div>);
 }

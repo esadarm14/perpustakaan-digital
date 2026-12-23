@@ -84,7 +84,7 @@ export default async function Nav() {
               </span>
             </Link>
           ) : (
-            <Link href="/aktivasi" className="nav-activation-link"><span className="hide-sm">Siswa baru?&nbsp;</span>Aktivasi</Link>
+            <Link href="/login" className="nav-activation-link">Masuk</Link>
           )}
         </span>
       </header>

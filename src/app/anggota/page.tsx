@@ -5,6 +5,7 @@ import ConfigBanner from "@/components/ConfigBanner";
 import PageHeader from "@/components/PageHeader";
 import Icon from "@/components/Icon";
 import { SkeletonBlock } from "@/components/Skeleton";
+import ResetPasswordButton from "@/components/ResetPasswordButton";
 import { ROLES as ROLE_NAMES, type Role } from "@/lib/types";
 
 function memberInitials(name: string) {
@@ -19,7 +20,7 @@ function openPanel(id: string) {
   el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-type MemberRow = { id: string; member_code: string; full_name: string; class_name?: string; role: Role; username?: string | null; nisn?: string | null; birth_date?: string | null; gender?: string | null; parent_name?: string | null; card_valid_until?: string | null };
+type MemberRow = { id: string; member_code: string; full_name: string; class_name?: string; role: Role; username?: string | null; user_id?: string | null; nisn?: string | null; birth_date?: string | null; gender?: string | null; parent_name?: string | null; card_valid_until?: string | null };
 
 // Daftar anggota dari API nyata. Server membatasi: Admin/Pustakawan
 // melihat semua anggota sekolahnya, Anggota hanya melihat dirinya sendiri.
@@ -66,7 +67,7 @@ export default function Anggota() {
   const [bulkMsg, setBulkMsg] = useState("");
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkRole, setBulkRole] = useState<"member" | "admin">("member");
-  type BulkResult = { full_name: string; class_name: string; role?: string; member_code?: string; username?: string; password?: string; ok: boolean; error?: string };
+  type BulkResult = { full_name: string; class_name: string; role?: string; member_code?: string; username?: string; nisn?: string; password?: string; ok: boolean; error?: string };
   const [bulkResults, setBulkResults] = useState<BulkResult[] | null>(null);
   // Parser CSV sadar header. Mendukung dua format impor:
   // - Siswa: nama_lengkap,kelas,nisn,tanggal_lahir,jenis_kelamin,nama_orang_tua
@@ -122,7 +123,9 @@ export default function Anggota() {
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setBulkMsg(`Gagal: ${j.error ?? res.status}`); if (j.results) setBulkResults(j.results); return; }
       setBulkResults(j.results ?? []);
-      setBulkMsg(`Impor selesai: ${j.success} berhasil, ${j.failed} gagal. Unduh daftar akun di bawah untuk dibagikan ke pemiliknya.`);
+      setBulkMsg(bulkRole === "admin"
+        ? `Impor selesai: ${j.success} berhasil, ${j.failed} gagal. Unduh daftar akun di bawah untuk dibagikan ke pemiliknya.`
+        : `Impor selesai: ${j.success} berhasil, ${j.failed} gagal. Siswa yang berhasil bisa langsung masuk dengan NISN dan kata sandi awal sekolah.`);
       const mres = await fetch("/api/members");
       if (mres.ok) setMembers((await mres.json()).members ?? []);
     } catch { setBulkMsg("Gagal terhubung. Periksa koneksi internet lalu coba lagi."); } finally { setBulkBusy(false); }
@@ -167,6 +170,7 @@ export default function Anggota() {
       class_name: String(fd.get("class_name") ?? "").trim(),
       role: String(fd.get("role") ?? "member"),
       member_code: String(fd.get("member_code") ?? "").trim().toUpperCase(),
+      nisn: String(fd.get("nisn") ?? "").trim(),
       username: String(fd.get("username") ?? "").trim(),
       password: String(fd.get("password") ?? ""),
     };
@@ -178,7 +182,9 @@ export default function Anggota() {
     form.reset();
     setFormMsg(j.login_created
       ? `${j.member.full_name} (${j.member.member_code}) berhasil ditambahkan. Sampaikan username "${madeUsername}" dan kata sandinya kepada pemilik akun — kata sandi tidak ditampilkan lagi.`
-      : `${j.member.full_name} (${j.member.member_code}) berhasil ditambahkan. Pemiliknya dapat menautkan akun sendiri memakai kode anggota tersebut.`);
+      : j.member.role === "member"
+        ? `${j.member.full_name} (${j.member.member_code}) berhasil ditambahkan. Ia bisa langsung masuk dengan NISN ${j.member.nisn} dan kata sandi awal sekolah.`
+        : `${j.member.full_name} (${j.member.member_code}) berhasil ditambahkan tanpa akses login. Isi username dan kata sandi lewat tombol Ubah bila ia perlu masuk.`);
   };
   const header = (
     <PageHeader icon="anggota" eyebrow="Pengelolaan" title="Anggota"
@@ -263,6 +269,7 @@ export default function Anggota() {
               }
             });
           }}><Icon name="edit" size={16} /> Ubah</button>}
+          {m.role === "member" && m.user_id && <ResetPasswordButton compact profileId={m.id} name={m.full_name} />}
           {m.role === "member" && <Link className="btn outlined" href={`/kartu?code=${m.member_code}`} target="_blank"><Icon name="kartu" size={16} /> Kartu</Link>}
         </div></td>}</tr>)}</tbody></table></div>}
       {visible.length > shownCount && <p style={{ textAlign: "center" }}><button type="button" className="secondary" onClick={() => setShownCount((n) => n + 50)}>Tampilkan {Math.min(50, visible.length - shownCount)} lagi</button></p>}
@@ -294,10 +301,11 @@ export default function Anggota() {
             <option value="admin">Admin perpustakaan</option>
           </select></label>
           <label>Kelas <input name="class_name" placeholder="mis. 5A" /><span className="field-hint">Untuk siswa.</span></label>
+          <label>NISN <input name="nisn" inputMode="numeric" placeholder="10 digit" /><span className="field-hint">Wajib untuk siswa. Siswa masuk memakai NISN ini.</span></label>
           <label>Kode anggota <input name="member_code" placeholder="Otomatis" /><span className="field-hint">Kosongkan agar dibuat otomatis.</span></label>
-          <label>Username <input name="username" placeholder="mis. budi.santoso" autoComplete="off" /></label>
-          <label>Kata sandi <input name="password" type="password" autoComplete="new-password" minLength={8} /><span className="field-hint">Minimal 8 karakter.</span></label>
-          <p className="field-hint full" style={{ margin: 0 }}>Isi username dan kata sandi untuk langsung membuatkan akun login. Bila dikosongkan, pemiliknya menautkan akun sendiri memakai kode anggotanya.</p>
+          <label>Username <input name="username" placeholder="mis. budi.santoso" autoComplete="off" /><span className="field-hint">Untuk pustakawan/admin.</span></label>
+          <label>Kata sandi <input name="password" type="password" autoComplete="new-password" minLength={8} /><span className="field-hint">Untuk pustakawan/admin, minimal 8 karakter.</span></label>
+          <p className="field-hint full" style={{ margin: 0 }}>Siswa tidak perlu username dan kata sandi: ia masuk dengan NISN dan kata sandi awal sekolah, lalu menggantinya sendiri. Untuk pustakawan/admin, isi username dan kata sandi agar akun login langsung dibuat.</p>
           <div className="full action-row"><button type="submit"><Icon name="plus" size={18} /> Tambah anggota</button></div>
         </form>
         {formMsg && <div className={`callout ${formMsg.startsWith("Gagal") ? "danger" : "success"}`} role="status"><Icon name={formMsg.startsWith("Gagal") ? "peringatan" : "cek"} size={20} /><p>{formMsg}</p></div>}
@@ -335,17 +343,19 @@ export default function Anggota() {
               {bulkDupes.length > 0 && <div className="callout warn"><Icon name="peringatan" size={20} /><p>Nama ganda di daftar: {[...new Set(bulkDupes)].join(", ")}. Baris yang sama dengan anggota yang sudah ada akan dilewati.</p></div>}
               <button type="button" onClick={runBulkImport} disabled={bulkBusy}>{bulkBusy ? "Mengimpor…" : `Impor ${bulkParsed.length} ${bulkRole === "admin" ? "guru" : "siswa"}`}</button>
             </>)}
-            <p className="field-hint">Setiap akun mendapat kode anggota, username (nama.depan.nama.belakang), dan kata sandi acak. Kata sandi hanya tersedia di file hasil unduhan.</p>
+            <p className="field-hint">{bulkRole === "admin"
+              ? "Setiap guru mendapat kode anggota, username (nama.depan.nama.belakang), dan kata sandi acak. Kata sandi hanya tersedia di file hasil unduhan."
+              : "NISN wajib diisi. Setiap siswa mendapat kode anggota dan langsung bisa masuk dengan NISN dan kata sandi awal sekolah."}</p>
           </div>
         </div>
         {bulkMsg && <div className={`callout ${bulkMsg.startsWith("Gagal") || bulkMsg.startsWith("Tidak") ? "danger" : "success"}`} role="status"><Icon name="info" size={20} /><p>{bulkMsg}</p></div>}
         {bulkResults && (<div style={{ marginTop: 12 }}>
           <div className="summary-pills"><span className="status-badge success">{bulkResults.filter((r) => r.ok).length} berhasil</span><span className="status-badge danger">{bulkResults.filter((r) => !r.ok).length} gagal</span></div>
-          <div className="table-wrap"><table><thead><tr><th>Nama</th><th>Kelas</th><th>Peran</th><th>Kode</th><th>Username</th><th>Status</th></tr></thead>
-          <tbody>{bulkResults.map((r, i) => (<tr key={i}><td>{r.full_name}</td><td>{r.class_name || "—"}</td><td>{r.role === "admin" ? "Admin" : "Siswa"}</td><td>{r.member_code ?? "—"}</td><td>{r.username ?? "—"}</td><td>{r.ok ? <span className="status-badge success">Berhasil</span> : <span className="status-badge danger">Gagal: {r.error ?? ""}</span>}</td></tr>))}</tbody></table></div>
-          <div className="callout warn"><Icon name="peringatan" size={20} /><p>File unduhan berisi kata sandi. Simpan secara pribadi dan jangan dibagikan di grup.</p></div>
+          <div className="table-wrap"><table><thead><tr><th>Nama</th><th>Kelas</th><th>Peran</th><th>Kode</th><th>{bulkRole === "admin" ? "Username" : "NISN"}</th><th>Status</th></tr></thead>
+          <tbody>{bulkResults.map((r, i) => (<tr key={i}><td>{r.full_name}</td><td>{r.class_name || "—"}</td><td>{r.role === "admin" ? "Admin" : "Siswa"}</td><td>{r.member_code ?? "—"}</td><td>{r.role === "admin" ? (r.username ?? "—") : (r.nisn ?? "—")}</td><td>{r.ok ? <span className="status-badge success">Berhasil</span> : <span className="status-badge danger">Gagal: {r.error ?? ""}</span>}</td></tr>))}</tbody></table></div>
+          {bulkResults.some((r) => r.ok && r.password) && <div className="callout warn"><Icon name="peringatan" size={20} /><p>File unduhan berisi kata sandi. Simpan secara pribadi dan jangan dibagikan di grup.</p></div>}
           <div className="action-row">
-            <button type="button" onClick={downloadBulkCsv}><Icon name="unduh" size={18} /> Unduh daftar akun</button>
+            {bulkResults.some((r) => r.ok && r.password) && <button type="button" onClick={downloadBulkCsv}><Icon name="unduh" size={18} /> Unduh daftar akun</button>}
             <button type="button" className="secondary" onClick={() => setBulkResults(null)}>Bersihkan hasil</button>
           </div>
         </div>)}
