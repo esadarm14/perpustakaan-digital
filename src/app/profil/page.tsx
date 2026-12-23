@@ -74,8 +74,17 @@ export default async function ProfilSaya() {
         {String(user.email ?? "").endsWith(`@${USERNAME_DOMAIN}`) ? (me.username || "—") : (user.email ?? "—")}</p>
       <p>
         <Link href="/">← Beranda</Link>
-        {isAdmin && (<span> · <Link href="/anggota#tambah-admin">Tambah Admin</Link></span>)}
       </p>
+      {!isMember && (
+        <div className="profile-tools">
+          <p className="muted" style={{ margin: "0 0 8px" }}>Alat pengelola yang jarang dipakai:</p>
+          <p style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: 0 }}>
+            <Link href="/pengaturan" className="btn secondary" style={{ textDecoration: "none" }}>Pengaturan sekolah</Link>
+            {isAdmin && <Link href="/aktivitas" className="btn secondary" style={{ textDecoration: "none" }}>Riwayat aktivitas</Link>}
+            {isAdmin && <Link href="/anggota#tambah-admin" className="btn secondary" style={{ textDecoration: "none" }}>Tambah admin / pustakawan</Link>}
+          </p>
+        </div>
+      )}
     </div>
     <div className="card"><h2 style={{ marginTop: 0 }}>Akun</h2>
       <p className="muted">Sesi saat ini selalu ditutup dulu sebelum beralih: "Keluar" menutup sesi dan membuka halaman masuk; "Ganti akun" menutup sesi lalu Anda bisa masuk dengan akun lain (misalnya akun siswa lain atau akun admin).</p>

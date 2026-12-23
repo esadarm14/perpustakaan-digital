@@ -54,7 +54,10 @@ export default function Katalog() {
   return (<>
     <PageHeader icon="katalog" eyebrow="Koleksi sekolah" title="Katalog buku"
       description="Cari buku berdasarkan judul, penulis, kode, atau ISBN, lalu cek ketersediaannya di rak."
-      actions={isStaff ? <Link href="/impor" className="btn secondary"><Icon name="plus" size={18} /> Tambah buku</Link> : undefined} />
+      actions={isStaff ? (<>
+        <Link href="/pindai" className="btn secondary"><Icon name="plus" size={18} /> Tambah 1 buku</Link>
+        <Link href="/impor" className="btn secondary"><Icon name="impor" size={18} /> Impor banyak buku</Link>
+      </>) : undefined} />
     <ConfigBanner />
     {state === "loading" && <SkeletonCards count={8} />}
     {state === "login" && (
@@ -91,7 +94,7 @@ export default function Katalog() {
         <div className="card empty-state">
           <Illustration name={books.length === 0 ? "kosong" : "cari"} className="empty-img" />
           {books.length === 0
-            ? (<><h2>Belum ada buku di katalog</h2><p className="muted">Katalog sekolah ini masih kosong.{isStaff && <> Tambahkan koleksi lewat menu <Link href="/impor">Impor</Link>.</>}</p></>)
+            ? (<><h2>Belum ada buku di katalog</h2><p className="muted">Katalog sekolah ini masih kosong.{isStaff && <> Tambahkan koleksi lewat tombol <Link href="/pindai">Tambah 1 buku</Link> atau <Link href="/impor">Impor banyak buku</Link>.</>}</p></>)
             : (<><h2>Tidak ada buku yang cocok</h2><p className="muted">Coba kata kunci lain atau hapus filter yang sedang aktif.</p><button type="button" className="secondary" onClick={reset}>Hapus semua filter</button></>)}
         </div>
       )}

@@ -121,7 +121,7 @@ export default function Home() {
       <div className="card empty-state">
         <Illustration name="kosong" className="empty-img" />
         <h2>Katalog masih kosong</h2>
-        <p className="muted">Belum ada buku yang terdata.{isStaff && <> Tambahkan koleksi lewat menu <Link href="/impor">Impor</Link>.</>}</p>
+        <p className="muted">Belum ada buku yang terdata.{isStaff && <> Tambahkan koleksi lewat <Link href="/impor">Impor banyak buku</Link>.</>}</p>
       </div>
     )}
 
