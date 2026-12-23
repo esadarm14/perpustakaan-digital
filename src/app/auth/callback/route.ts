@@ -23,7 +23,7 @@ export async function GET(req: Request) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!code || !supabaseUrl || !supabaseKey) {
-    return NextResponse.redirect(`${origin}/login`);
+    return NextResponse.redirect(`${origin}${passwordRecovery ? "/lupa-password?gagal=1" : "/login"}`);
   }
 
   // Objek respons tunggal; tujuannya diubah lewat header Location di akhir.
@@ -37,7 +37,9 @@ export async function GET(req: Request) {
   });
   const { error } = await sb.auth.exchangeCodeForSession(code);
   if (error) {
-    response.headers.set("Location", `${origin}/login`);
+    // Tautan reset gagal (sudah dipakai, kedaluwarsa, atau dibuka di browser
+    // lain): tunjukkan penjelasan, jangan diam-diam ke halaman masuk.
+    response.headers.set("Location", `${origin}${passwordRecovery ? "/lupa-password?gagal=1" : "/login"}`);
     return response;
   }
   if (passwordRecovery) {
