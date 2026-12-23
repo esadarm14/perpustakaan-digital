@@ -2574,3 +2574,12 @@ html[data-theme="blok"] .ill-blok .ill-float-c { animation-timing-function: step
   header.top, .bottom-nav, .site-footer, .demo-banner, .no-print { display: none !important; }
   main > * { animation: none !important; }
 }
+
+/* ---------- Foto sampul buku (migration 010) ---------- */
+.book-cover.has-photo { padding: 0 !important; background: var(--surface-container, #e8ecf4) !important; }
+.book-cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.book-cover.has-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 6px 0 0 rgba(0, 0, 0, 0.16), inset 7px 0 0 rgba(255, 255, 255, 0.12); }
+.book-cover.has-photo .book-cover-ribbon { z-index: 1; }
+.cover-uploader .field-hint { margin: 8px 0 0; }
+.cover-panel { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+.cover-panel .book-cover { width: 120px; height: 170px; margin: 0; flex: none; }

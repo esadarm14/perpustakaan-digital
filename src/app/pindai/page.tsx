@@ -4,6 +4,8 @@ import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
 import PageHeader from "@/components/PageHeader";
 import Icon from "@/components/Icon";
+import BookCover from "@/components/BookCover";
+import CoverUploader from "@/components/CoverUploader";
 import { downloadFile, toCsv } from "@/lib/data";
 
 interface Meta { title?: string; authors?: string[]; publisher?: string; cover?: string; source: string; }
@@ -73,14 +75,18 @@ export default function Pindai() {
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const [saveMsg, setSaveMsg] = useState<Msg>(null);
-  const [saved, setSaved] = useState<{ code: string; title: string } | null>(null);
+  const [saved, setSaved] = useState<{ id: string; code: string; title: string; author: string; category: string; suggested?: string; source?: string; coverUrl: string | null } | null>(null);
   const save = async (e: React.FormEvent) => {
     e.preventDefault(); setSaveMsg(null); setSaved(null); setBusy(true);
     try {
       const res = await fetch("/api/books", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, copies: Number(form.copies) || 1 }) });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setSaveMsg({ kind: "danger", text: j.error ?? "Buku belum tersimpan. Coba lagi." }); return; }
-      setSaved({ code: j.book.code, title: j.book.title });
+      setSaved({
+        id: j.book.id, code: j.book.code, title: j.book.title, author: j.book.author, category: j.book.category,
+        // Sampul katalog daring hanya ditawarkan bila hasil pindai cocok dengan buku yang disimpan.
+        suggested: meta?.cover && form.isbn ? meta.cover : undefined, source: meta?.source, coverUrl: null,
+      });
       setForm({ title: "", author: "", publisher: "", isbn: "", category: form.category, shelf: form.shelf, copies: "1" });
       setIsbn(""); setMeta(null); setMsg(null);
     } catch { setSaveMsg({ kind: "danger", text: "Tidak dapat terhubung. Periksa koneksi internet lalu coba lagi." }); }
@@ -135,7 +141,18 @@ export default function Pindai() {
           <p className="field-hint full" style={{ margin: 0 }}>Kode buku (BK-xxxx) dibuat otomatis. Punya banyak buku sekaligus? Gunakan halaman <Link href="/impor">Impor</Link>.</p>
         </form>
         {saveMsg && <div className={`callout ${saveMsg.kind}`} role="alert"><Icon name="peringatan" size={20} /><p>{saveMsg.text}</p></div>}
-        {saved && <div className="callout success" role="status"><Icon name="cek" size={20} /><p><strong>{saved.title}</strong> ditambahkan dengan kode {saved.code}. <Link href={`/buku/${saved.code}`}>Lihat & cetak label QR</Link></p></div>}
+        {saved && (<>
+          <div className="callout success" role="status"><Icon name="cek" size={20} /><p><strong>{saved.title}</strong> ditambahkan dengan kode {saved.code}. <Link href={`/buku/${saved.code}`}>Lihat & cetak label QR</Link></p></div>
+          <div className="cover-panel" style={{ marginTop: 14 }}>
+            <BookCover title={saved.title} author={saved.author} category={saved.category} coverUrl={saved.coverUrl} size="sm" />
+            <div style={{ flex: 1, minWidth: 220 }}>
+              <h3 style={{ marginTop: 0 }}>3. Foto sampul (opsional)</h3>
+              <CoverUploader bookId={saved.id} hasCover={Boolean(saved.coverUrl)}
+                suggestedUrl={saved.coverUrl ? null : saved.suggested} suggestedSource={saved.source}
+                onChange={(url) => setSaved((s) => (s ? { ...s, coverUrl: url } : s))} />
+            </div>
+          </div>
+        </>)}
       </section>
     </div>
   </>);

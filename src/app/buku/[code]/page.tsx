@@ -6,6 +6,7 @@ import QRCode from "@/components/QRCode";
 import ConfigBanner from "@/components/ConfigBanner";
 import BookCover from "@/components/BookCover";
 import BookCard from "@/components/BookCard";
+import CoverUploader from "@/components/CoverUploader";
 import Icon from "@/components/Icon";
 import Illustration from "@/components/Illustration";
 import { SkeletonBlock } from "@/components/Skeleton";
@@ -46,7 +47,7 @@ export default function DetailBuku() {
     {state === "notfound" && <div className="card empty-state"><Illustration name="cari" className="empty-img" /><h1>Buku tidak ditemukan</h1><p className="muted">Tidak ada buku dengan kode {code} di katalog sekolah ini.</p><Link className="btn" href="/katalog">Buka katalog</Link></div>}
     {state === "ready" && book && (<>
       <section className="card detail-layout">
-        <BookCover title={book.title} author={book.author} category={book.category} size="lg" pick={book.librarian_pick} />
+        <BookCover title={book.title} author={book.author} category={book.category} size="lg" pick={book.librarian_pick} coverUrl={book.cover_url} />
         <div>
           <div className="badge-row" style={{ margin: "0 0 10px" }}>
             <span className="code-tag">{book.code}</span>
@@ -83,6 +84,21 @@ export default function DetailBuku() {
           </dl>
         </div>
       </section>
+
+      {isStaff && (
+        <details className="panel">
+          <summary>
+            <span className="page-header-icon tone-primary"><Icon name="kamera" size={20} /></span>
+            <span className="grow">Foto sampul<span className="sub">{book.cover_url ? "Ganti atau hapus foto sampul buku ini." : "Tambahkan foto sampul asli agar buku mudah dikenali."}</span></span>
+          </summary>
+          <div className="panel-body">
+            <CoverUploader bookId={book.id} hasCover={Boolean(book.cover_url)}
+              suggestedUrl={!book.cover_url && book.isbn ? `https://covers.openlibrary.org/b/isbn/${book.isbn}-L.jpg?default=false` : null}
+              suggestedSource="Open Library"
+              onChange={(url) => setBook((b) => (b ? { ...b, cover_url: url } : b))} />
+          </div>
+        </details>
+      )}
 
       {isStaff && (
         <details className="panel">
