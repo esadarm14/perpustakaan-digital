@@ -6,6 +6,7 @@ import "@fontsource-variable/plus-jakarta-sans/wght.css"; // huruf karya desaine
 import "@fontsource-variable/pixelify-sans/wght.css"; // huruf piksel untuk tema "Dunia Blok"
 import "./globals.css";
 import Nav from "@/components/Nav";
+import AuthHashHandler from "@/components/AuthHashHandler";
 
 // Tema tampilan: "blok" (Dunia Blok, voxel & pixel) atau "kaca" (Liquid Glass).
 const TEMA: "blok" | "kaca" = "blok";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <AuthHashHandler />
         <Nav />
         <main>{children}</main>
         <footer className="site-footer">
