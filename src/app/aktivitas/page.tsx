@@ -63,6 +63,7 @@ const ACTION_LABEL: Record<string, string> = {
   "loan.create": "Mencatat peminjaman",
   "loan.return": "Mengembalikan buku",
   "student.activate": "Aktivasi akun mandiri",
+  "student.first_login": "Masuk pertama dengan NISN",
   // Format log lama (sebelum helper aktivitas dipakai):
   "borrow": "Mencatat peminjaman",
   "update_member": "Mengubah data anggota",

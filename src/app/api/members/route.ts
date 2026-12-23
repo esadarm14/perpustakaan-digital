@@ -5,6 +5,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { normalizeUsername, isValidUsername, syntheticEmail } from "@/lib/username";
 import { DEMO_MEMBERS } from "@/lib/data";
+import { isValidNisn, normalizeNisn } from "@/lib/server/nisn-login.mjs";
 import type { Role } from "@/lib/types";
 
 const CODE_RE = /^AG-\d{4}$/;
@@ -60,6 +61,10 @@ export async function POST(req: Request) {
   }
   const role: Role = (VALID_ROLES as string[]).includes(String(b.role)) ? (b.role as Role) : "member";
   const class_name = typeof b.class_name === "string" ? b.class_name.trim() : "";
+  // Siswa masuk memakai NISN, jadi NISN wajib untuk siswa dan hanya angka.
+  const nisn = role === "member" ? normalizeNisn(b.nisn) : String(b.nisn ?? "").trim();
+  if (role === "member" && !nisn) return NextResponse.json({ error: "NISN wajib diisi untuk siswa, karena siswa masuk memakai NISN." }, { status: 400 });
+  if (role === "member" && !isValidNisn(nisn)) return NextResponse.json({ error: "NISN hanya boleh berisi angka." }, { status: 400 });
   const requestedCode = typeof b.member_code === "string" ? b.member_code.trim().toUpperCase() : "";
   if (requestedCode && !CODE_RE.test(requestedCode)) {
     return NextResponse.json({ error: "Format kode anggota harus AG-xxxx (contoh: AG-0001)." }, { status: 400 });
@@ -82,6 +87,10 @@ export async function POST(req: Request) {
     }
   }
   const sb = (await createServerSupabase())!;
+  if (role === "member") {
+    const { data: sameNisn } = await sb.from("profiles").select("full_name").eq("school_id", auth.schoolId).eq("role", "member").eq("nisn", nisn).limit(1);
+    if ((sameNisn ?? []).length > 0) return NextResponse.json({ error: `NISN ${nisn} sudah dipakai oleh ${sameNisn![0].full_name}.` }, { status: 409 });
+  }
   let member_code = requestedCode;
   if (!member_code) {
     const { data: existing, error: listErr } = await sb.from("profiles").select("member_code").eq("school_id", auth.schoolId);
@@ -109,6 +118,7 @@ export async function POST(req: Request) {
   }
   const { data, error } = await sb.from("profiles").insert({
     school_id: auth.schoolId, user_id: null, role, member_code, full_name, class_name,
+    ...(nisn ? { nisn } : {}),
     ...(wantsLogin ? { username } : {}),
   }).select().single();
   if (error) {
@@ -124,7 +134,7 @@ export async function POST(req: Request) {
     logActivity({
       schoolId: auth.schoolId, actorId: auth.profileId, actorName: auth.name, actorRole: auth.role,
       action: "member.create", entity: "profiles", entityId: data.id,
-      details: `Menambah ${roleLabel(role).toLowerCase()}: ${full_name} (${member_code}) — tanpa akses login`,
+      details: `Menambah ${roleLabel(role).toLowerCase()}: ${full_name} (${member_code}) — ${role === "member" ? "masuk dengan NISN" : "tanpa akses login"}`,
     });
     return NextResponse.json({ member: data }, { status: 201 });
   }

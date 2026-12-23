@@ -168,10 +168,10 @@ export default function Home() {
           <span className="go">{me ? "Lihat rekomendasi" : "Masuk dulu"} <Icon name="panah-kanan" size={16} /></span>
         </Link>
         {!me && (
-          <Link href="/aktivasi" className="card feature-card">
+          <Link href="/login" className="card feature-card">
             <span className="page-header-icon tone-tertiary"><Icon name="kartu" /></span>
-            <h3>Siswa baru?</h3><p>Aktifkan akunmu dengan token undangan dari sekolah.</p>
-            <span className="go">Aktivasi akun <Icon name="panah-kanan" size={16} /></span>
+            <h3>Masuk dengan NISN</h3><p>Pakai NISN dan kata sandi dari sekolah untuk melihat pinjamanmu.</p>
+            <span className="go">Masuk <Icon name="panah-kanan" size={16} /></span>
           </Link>
         )}
         {isStaff && (

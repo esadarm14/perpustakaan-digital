@@ -5,6 +5,12 @@ import { logActivity } from "@/lib/server/activity";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { deriveUsernameBase, uniqueUsername, syntheticEmail } from "@/lib/username";
+import { isValidNisn, normalizeNisn } from "@/lib/server/nisn-login.mjs";
+
+// SISWA (role member) TIDAK dibuatkan akun login di sini: mereka masuk
+// dengan NISN + kata sandi awal sekolah, dan akunnya dibuat otomatis saat
+// login pertama (/api/auth/nisn-login). Karena itu NISN wajib untuk siswa.
+// Guru-admin tetap dibuatkan username + kata sandi acak seperti sebelumnya.
 
 // POST /api/members/bulk — hanya Admin. Impor massal anggota beserta
 // akses loginnya. Body: { students: [{ full_name, class_name, role?,
@@ -102,7 +108,7 @@ export async function POST(req: Request) {
   }
   const sb = (await createServerSupabase())!;
   const { data: existing, error: listErr } = await sb.from("profiles")
-    .select("member_code,username,full_name").eq("school_id", auth.schoolId);
+    .select("member_code,username,full_name,nisn,role").eq("school_id", auth.schoolId);
   if (listErr) {
     if ((listErr as { code?: string }).code === "42703") {
       return NextResponse.json({ error: "Kolom username belum ada di database. Jalankan dulu migration 003_username.sql di SQL Editor Supabase, lalu ulangi." }, { status: 503 });
@@ -112,6 +118,7 @@ export async function POST(req: Request) {
   const usedCodes = new Set((existing ?? []).map((r) => r.member_code));
   const usedUsernames = new Set((existing ?? []).map((r) => r.username).filter(Boolean) as string[]);
   const existingNames = new Set((existing ?? []).map((r) => String(r.full_name).trim().toLowerCase()));
+  const usedNisn = new Set((existing ?? []).filter((r) => r.role === "member" && r.nisn).map((r) => String(r.nisn)));
   // Kolom card_valid_until bersifat pelengkap (migration 005). Bila belum
   // ada, impor TETAP JALAN tanpa mengisi masa berlaku (bukan 503 seperti
   // kolom 003/004 yang prasyarat). Deteksi lewat select kolomnya: Postgres
@@ -133,7 +140,12 @@ export async function POST(req: Request) {
     if (existingNames.has(full_name.toLowerCase())) {
       results.push({ full_name, class_name, role, ok: false, error: "Nama sudah terdaftar di sekolah ini." }); continue;
     }
-    const nisn = cleanStr(row.nisn) || null;
+    const nisn = role === "member" ? normalizeNisn(row.nisn) : (cleanStr(row.nisn) || null);
+    if (role === "member") {
+      if (!nisn) { results.push({ full_name, class_name, role, ok: false, error: "NISN wajib diisi untuk siswa." }); continue; }
+      if (!isValidNisn(nisn)) { results.push({ full_name, class_name, role, ok: false, error: "NISN hanya boleh berisi angka." }); continue; }
+      if (usedNisn.has(nisn)) { results.push({ full_name, class_name, role, ok: false, error: `NISN ${nisn} sudah dipakai siswa lain.` }); continue; }
+    }
     const birth_date = cleanDate(row.birth_date);
     if (row.birth_date && !birth_date) { results.push({ full_name, class_name, role, ok: false, error: "Format tanggal lahir tidak valid (pakai YYYY-MM-DD)." }); continue; }
     const genderRaw = cleanStr(row.gender);
@@ -162,6 +174,12 @@ export async function POST(req: Request) {
       results.push({ full_name, class_name, role, ok: false, error: insErr.message }); continue;
     }
     usedCodes.add(member_code); usedUsernames.add(username); existingNames.add(full_name.toLowerCase());
+    if (role === "member") {
+      // Siswa: tanpa akun di depan; masuk dengan NISN + kata sandi awal.
+      usedNisn.add(nisn as string);
+      results.push({ full_name, class_name, role, member_code, nisn, ok: true });
+      continue;
+    }
     const { data: authUser, error: authErr } = await adminSb.auth.admin.createUser({
       email: syntheticEmail(username), password, email_confirm: true,
       user_metadata: { full_name, school_id: auth.schoolId, member_code, role },

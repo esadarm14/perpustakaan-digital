@@ -4,6 +4,7 @@ import { logActivity } from "@/lib/server/activity";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { normalizeUsername, isValidUsername, syntheticEmail } from "@/lib/username";
+import { isValidNisn, normalizeNisn } from "@/lib/server/nisn-login.mjs";
 
 // PATCH /api/members/[id] — hanya Admin. Mengubah data pribadi anggota
 // dan/atau akses loginnya. YANG TIDAK BOLEH DIUBAH lewat endpoint ini:
@@ -82,7 +83,21 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     patch.full_name = v;
   }
   if (b.class_name !== undefined) patch.class_name = String(b.class_name ?? "").trim();
-  if (b.nisn !== undefined) patch.nisn = String(b.nisn ?? "").trim() || null;
+  if (b.nisn !== undefined) {
+    if (target.role === "member") {
+      // Siswa masuk memakai NISN: wajib, hanya angka, dan unik di sekolah.
+      const nisn = normalizeNisn(b.nisn);
+      if (!nisn) return NextResponse.json({ error: "NISN siswa tidak boleh dikosongkan, karena siswa masuk memakai NISN." }, { status: 400 });
+      if (!isValidNisn(nisn)) return NextResponse.json({ error: "NISN hanya boleh berisi angka." }, { status: 400 });
+      if (nisn !== target.nisn) {
+        const { data: sameNisn } = await sb.from("profiles").select("full_name").eq("school_id", auth.schoolId).eq("role", "member").eq("nisn", nisn).neq("id", target.id).limit(1);
+        if ((sameNisn ?? []).length > 0) return NextResponse.json({ error: `NISN ${nisn} sudah dipakai oleh ${sameNisn![0].full_name}.` }, { status: 409 });
+      }
+      patch.nisn = nisn;
+    } else {
+      patch.nisn = String(b.nisn ?? "").trim() || null;
+    }
+  }
   if (b.birth_date !== undefined) {
     const d = cleanDate(b.birth_date);
     if (d === "__invalid__") return NextResponse.json({ error: "Format tanggal lahir tidak valid (pakai YYYY-MM-DD)." }, { status: 400 });

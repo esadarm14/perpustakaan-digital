@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
-import ActivationInviteButton from "@/components/ActivationInviteButton";
+import ResetPasswordButton from "@/components/ResetPasswordButton";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { ROLES } from "@/lib/types";
 
@@ -80,10 +80,16 @@ export default async function ProfilAnggota({ params }: { params: Promise<{ code
       <p><strong>Kode anggota:</strong> {m.member_code} · <strong>Kelas:</strong> {m.class_name || "—"} · <strong>Peran:</strong> {ROLES[m.role as keyof typeof ROLES] ?? m.role}</p>
       {m.username && <p><strong>Username:</strong> {m.username}</p>}
       <p><strong>Ringkasan:</strong> {history.length} peminjaman · {borrowed} sedang dipinjam · {returned} dikembalikan · {late} terlambat</p></div>)}
-    {isStaff && m.role === "member" && !m.user_id && (<div className="card">
-      <h2>Aktivasi akun siswa</h2>
-      <p className="muted">Terbitkan token sekali pakai dan sampaikan kepada siswa atau orang tua/wali melalui kanal pribadi.</p>
-      <ActivationInviteButton profileId={m.id} />
+    {isStaff && m.role === "member" && (<div className="card">
+      <h2>Akses masuk siswa</h2>
+      <p className="muted">
+        {!m.nisn
+          ? "NISN siswa ini belum diisi, jadi ia belum bisa masuk. Isi NISN lewat tombol Ubah di halaman Anggota."
+          : m.user_id
+            ? `Siswa masuk dengan NISN ${m.nisn}. Bila ia lupa kata sandi, kembalikan ke kata sandi awal sekolah, lalu minta ia menggantinya setelah masuk.`
+            : `Siswa ini belum pernah masuk. Ia bisa langsung masuk dengan NISN ${m.nisn} dan kata sandi awal sekolah.`}
+      </p>
+      {m.user_id && <ResetPasswordButton profileId={m.id} name={m.full_name} />}
     </div>)}
     <div className="card"><h2>Riwayat peminjaman</h2>{history.length === 0 ? <p>Belum ada peminjaman.</p> : <table><thead><tr><th>Buku</th><th>Pinjam</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody>{history.map((l) => <tr key={l.id}><td>{(l.books as { title?: string } | null)?.title ?? "—"}</td><td>{l.borrowed_at}</td><td>{l.due_at}</td><td>{l.status}</td></tr>)}</tbody></table>}</div>
   </>);
