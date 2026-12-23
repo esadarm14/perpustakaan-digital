@@ -4,6 +4,8 @@ export interface Book {
   id: string; school_id: string; code: string; title: string; author: string;
   publisher?: string; isbn?: string; series?: string; category: string; shelf: string;
   copies: number; available: number; librarian_pick?: boolean;
+  // Foto sampul (migration 010). Null = sampul otomatis.
+  cover_url?: string | null;
 }
 export interface Member {
   id: string; user_id?: string | null; school_id: string; member_code: string;

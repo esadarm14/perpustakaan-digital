@@ -9,7 +9,7 @@ export default function BookCard({ book, reason, compact }: { book: Book; reason
   const available = book.available > 0;
   return (
     <article className="card book-card">
-      <BookCover title={book.title} author={book.author} category={book.category} pick={book.librarian_pick} size={compact ? "sm" : undefined} />
+      <BookCover title={book.title} author={book.author} category={book.category} pick={book.librarian_pick} coverUrl={book.cover_url} size={compact ? "sm" : undefined} />
       <h3 className="book-card-title"><Link href={`/buku/${book.code}`}>{book.title}</Link></h3>
       <p className="book-card-meta">{book.author}</p>
       {reason && <p className="reason">{reason}</p>}
