@@ -1867,7 +1867,7 @@ html.dark .home-hero .btn.hero-primary { background: #ffffff; color: #0b3a75; }
  * prefers-reduced-motion → animasi mati (aturan global di atas).
  * ===================================================================== */
 :root {
-  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --glass-bg: rgba(255, 255, 255, 0.56);
   --glass-bg-strong: rgba(255, 255, 255, 0.74);
@@ -2240,7 +2240,7 @@ html[data-theme="blok"] .ill-tema-kaca { display: none !important; }
 html[data-theme="blok"] .ill-tema-blok { display: block !important; }
 
 html[data-theme="blok"] {
-  --font-pixel-stack: var(--font-pixel), "Pixelify Sans", ui-monospace, monospace;
+  --font-pixel-stack: "Pixelify Sans Variable", "Pixelify Sans", ui-monospace, monospace;
   --ink: #1d2333;
   --edge: 3px solid var(--ink);
   --bevel: inset -4px -4px 0 rgba(0, 0, 0, 0.16), inset 4px 4px 0 rgba(255, 255, 255, 0.55);
@@ -2539,10 +2539,10 @@ html[data-theme="blok"] svg.ill-tema-blok:not(.illustration) { display: inline-b
 .pixel-logo { align-items: center; gap: 8px; line-height: 1; }
 .pixel-logo svg { flex: none; image-rendering: pixelated; filter: drop-shadow(2px 2px 0 rgba(15, 35, 80, 0.25)); }
 .pixel-logo-word { display: grid; gap: 3px; }
-.pixel-logo-name { font-family: var(--font-pixel-stack, monospace); font-weight: 700; font-size: 24px; letter-spacing: 0.02em; }
+.pixel-logo-name { font-family: "Pixelify Sans Variable", "Pixelify Sans", monospace; font-weight: 700; font-size: 24px; letter-spacing: 0.02em; }
 .pixel-logo-name .digi { color: #0f2350; }
 .pixel-logo-name .lit { color: #1aa8f0; text-shadow: 2px 2px 0 #0f2350; }
-.pixel-logo-tag { font-family: var(--font-pixel-stack, monospace); font-weight: 500; font-size: 8.5px; letter-spacing: 0.14em; color: #0f2350; }
+.pixel-logo-tag { font-family: "Pixelify Sans Variable", "Pixelify Sans", monospace; font-weight: 500; font-size: 8.5px; letter-spacing: 0.14em; color: #0f2350; }
 html.dark .pixel-logo-name .digi, html.dark .pixel-logo-tag { color: #eaf2ff; }
 html.dark .pixel-logo-name .lit { color: #5fdcff; text-shadow: 2px 2px 0 #05070d; }
 .kartu-head .kartu-logo-pixel { height: 5.5mm; width: auto; }

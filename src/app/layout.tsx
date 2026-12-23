@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Pixelify_Sans } from "next/font/google";
+// Font disimpan di proyek (paket @fontsource, lisensi OFL), bukan diunduh
+// dari Google saat build: next/font/google pernah membuat build Vercel
+// gagal ketika respons Google Fonts tidak terduga.
+import "@fontsource-variable/plus-jakarta-sans/wght.css"; // huruf karya desainer Indonesia
+import "@fontsource-variable/pixelify-sans/wght.css"; // huruf piksel untuk tema "Dunia Blok"
 import "./globals.css";
 import Nav from "@/components/Nav";
-
-// Huruf karya desainer Indonesia; bobot tebal untuk judul ekspresif.
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-jakarta", display: "swap" });
-// Huruf piksel (lisensi OFL) untuk judul tema "Dunia Blok".
-const pixelify = Pixelify_Sans({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-pixel", display: "swap" });
 
 // Tema tampilan: "blok" (Dunia Blok, voxel & pixel) atau "kaca" (Liquid Glass).
 const TEMA: "blok" | "kaca" = "blok";
@@ -31,7 +30,7 @@ export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${jakarta.variable} ${pixelify.variable}`} data-theme={TEMA} suppressHydrationWarning>
+    <html lang="id" data-theme={TEMA} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
