@@ -5,6 +5,7 @@ import ConfigBanner from "@/components/ConfigBanner";
 import PageHeader from "@/components/PageHeader";
 import StatusBadge from "@/components/StatusBadge";
 import Icon from "@/components/Icon";
+import { MEMBER_CODE_RE } from "@/lib/member-code";
 import { SkeletonBlock } from "@/components/Skeleton";
 import { formatTanggal, keteranganJatuhTempo, statusEfektif } from "@/lib/format";
 import type { Book } from "@/lib/types";
@@ -16,7 +17,7 @@ type Action = "borrow" | "return";
 // Sirkulasi: staf mencatat pinjam/kembali. Server (POST /api/loans) yang
 // menegakkan izin, sekolah yang sama, dan stok. Pemindai kamera memakai
 // BarcodeDetector bila tersedia; kalau tidak, kode diketik manual.
-// QR buku berisi BK-xxxx dan QR kartu anggota berisi AG-xxxx.
+// QR buku berisi BK-xxxx dan QR kartu anggota berisi kode anggota (NISN siswa, atau AG-xxxx untuk guru).
 function initials(name: string) {
   const p = name.trim().split(/\s+/);
   return ((p[0]?.[0] ?? "") + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase() || "?";
@@ -81,8 +82,8 @@ export default function Sirkulasi() {
   const startScan = async (target: "book" | "member") => {
     const Detector = (window as unknown as { BarcodeDetector?: new () => { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> } }).BarcodeDetector;
     if (!Detector) { setScanMsg("Browser ini belum mendukung pemindaian kamera. Ketik kodenya secara manual."); return; }
-    const prefix = target === "book" ? "BK-" : "AG-";
-    const label = target === "book" ? "QR buku (BK-xxxx)" : "QR kartu anggota (AG-xxxx)";
+    const accepts = (raw: string) => (target === "book" ? raw.startsWith("BK-") : MEMBER_CODE_RE.test(raw));
+    const label = target === "book" ? "QR buku (BK-xxxx)" : "QR kartu anggota (NISN atau AG-xxxx)";
     try {
       setScanMsg(""); setScanTarget(target); scanActiveRef.current = true;
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
@@ -94,7 +95,7 @@ export default function Sirkulasi() {
         const codes = await detector.detect(videoRef.current).catch(() => []);
         const raw = (codes[0]?.rawValue ?? "").trim().toUpperCase();
         if (raw) {
-          if (raw.startsWith(prefix)) {
+          if (accepts(raw)) {
             if (target === "book") setBookCode(raw);
             else { setMemberCode(raw); setMemberQuery(""); }
             setScanMsg(`Berhasil dipindai: ${raw}`);
@@ -176,10 +177,10 @@ export default function Sirkulasi() {
                 </div>
               ) : (<>
                 <div className="input-with-action">
-                  <input id="cari-anggota" placeholder="Ketik nama atau kode AG-xxxx" value={memberQuery || memberCode}
+                  <input id="cari-anggota" placeholder="Ketik nama atau NISN" value={memberQuery || memberCode}
                     onChange={(e) => {
                       const v = e.target.value; setMemberQuery(v); setShowSuggestions(true);
-                      setMemberCode(/^AG-\d{4}$/i.test(v.trim()) ? v.trim().toUpperCase() : "");
+                      setMemberCode(MEMBER_CODE_RE.test(v.trim().toUpperCase()) ? v.trim().toUpperCase() : "");
                     }}
                     onFocus={() => setShowSuggestions(true)} autoComplete="off" aria-autocomplete="list" aria-controls="saran-anggota" required={!memberCode} />
                   <button type="button" className="secondary icon-btn" onClick={() => startScan("member")} aria-label="Pindai kartu anggota"><Icon name="kamera" size={20} /></button>

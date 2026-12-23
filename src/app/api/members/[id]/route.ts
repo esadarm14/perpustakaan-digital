@@ -94,6 +94,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         if ((sameNisn ?? []).length > 0) return NextResponse.json({ error: `NISN ${nisn} sudah dipakai oleh ${sameNisn![0].full_name}.` }, { status: 409 });
       }
       patch.nisn = nisn;
+      // Kode anggota siswa = NISN, jadi ikut diperbarui.
+      patch.member_code = nisn;
     } else {
       patch.nisn = String(b.nisn ?? "").trim() || null;
     }

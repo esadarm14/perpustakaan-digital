@@ -3,6 +3,7 @@ import { requireAuth, rejectDemoWrite } from "@/lib/server/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { DEMO_LOANS } from "@/lib/data";
+import { MEMBER_CODE_RE } from "@/lib/member-code";
 
 export async function GET() {
   const { auth, response } = await requireAuth(["admin", "librarian", "member"]);
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
   if (action !== "borrow" && action !== "return") {
     return NextResponse.json({ error: "Aksi harus berupa borrow atau return." }, { status: 400 });
   }
-  if (!/^BK-\d{4}$/.test(bookCode) || !/^AG-\d{4}$/.test(memberCode)) {
+  if (!/^BK-\d{4}$/.test(bookCode) || !MEMBER_CODE_RE.test(memberCode)) {
     return NextResponse.json({ error: "Kode buku atau anggota tidak valid." }, { status: 400 });
   }
 

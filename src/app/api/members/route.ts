@@ -91,7 +91,8 @@ export async function POST(req: Request) {
     const { data: sameNisn } = await sb.from("profiles").select("full_name").eq("school_id", auth.schoolId).eq("role", "member").eq("nisn", nisn).limit(1);
     if ((sameNisn ?? []).length > 0) return NextResponse.json({ error: `NISN ${nisn} sudah dipakai oleh ${sameNisn![0].full_name}.` }, { status: 409 });
   }
-  let member_code = requestedCode;
+  // Siswa: kode anggota = NISN. Guru/staf: AG-xxxx (NIK tidak dipakai).
+  let member_code = role === "member" ? nisn : requestedCode;
   if (!member_code) {
     const { data: existing, error: listErr } = await sb.from("profiles").select("member_code").eq("school_id", auth.schoolId);
     if (listErr) return NextResponse.json({ error: listErr.message }, { status: 500 });
