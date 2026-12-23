@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import QRCodeLib from "qrcode";
 import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
+import { PixelMark } from "@/components/LogoPixel";
 
 type MemberRow = { id: string; member_code: string; full_name: string; role: string; class_name?: string | null; nisn?: string | null; username?: string | null; card_valid_until?: string | null };
 
@@ -118,7 +119,8 @@ function KartuInner() {
             <div className="kartu-head">
               {/* Ikon saja agar hemat ruang di kartu kecil; nama sekolah
                   sudah tampil sebagai teks di sampingnya. */}
-              <img src="/logo-mark.png" alt="Logo Digilit Perpustakaan Digital" />
+              <img src="/logo-mark.png" alt="Logo Digilit Perpustakaan Digital" className="ill-tema-kaca" />
+              <PixelMark size={40} className="ill-tema-blok kartu-logo-pixel" />
               <div className="sekolah">{schoolName ?? "Nama sekolah belum diatur"}</div>
             </div>
             <div className="kartu-body">

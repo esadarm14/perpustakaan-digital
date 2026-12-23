@@ -3,7 +3,9 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import type { Role } from "@/lib/types";
 import BottomNav, { type NavItem } from "./BottomNav";
 import DesktopMoreMenu from "./DesktopMoreMenu";
+import DesktopNavLinks from "./DesktopNavLinks";
 import SafeImage from "./SafeImage";
+import LogoPixel from "./LogoPixel";
 import ThemeToggle from "./ThemeToggle";
 
 // Navigasi berbasis peran SERVER: peran dibaca dari tabel profiles lewat
@@ -50,7 +52,7 @@ export default async function Nav() {
       { label: "Pengaturan", href: "/pengaturan", icon: "pengaturan" },
     ];
     if (role === "admin") {
-      secondary.unshift({ label: "Tambah Admin", href: "/anggota#tambah-admin", icon: "tambah" });
+      secondary.unshift({ label: "Tambah Admin", href: "/anggota#panel-tambah", icon: "tambah" });
       secondary.unshift({ label: "Aktivitas", href: "/aktivitas", icon: "aktivitas" });
     }
   } else if (member) {
@@ -63,15 +65,12 @@ export default async function Nav() {
     <>
       <header className="top">
         <Link href="/" className="brand" style={{ textDecoration: "none" }}>
-          <SafeImage src="/logo-digilit.png" alt="Logo Digilit Perpustakaan Digital" width={144} height={55} priority className="brand-logo" />
+          <SafeImage src="/logo-digilit.png" alt="Logo Digilit Perpustakaan Digital" width={144} height={55} priority className="brand-logo ill-tema-kaca" />
+          <LogoPixel className="ill-tema-blok" />
           <span className="brand-text sr-only">Perpustakaan Digital</span>
         </Link>
         <nav className="desktop-nav" aria-label="Navigasi utama">
-          {primary.map((item) => (
-            <Link key={item.href} href={item.href}>
-              {item.label}
-            </Link>
-          ))}
+          <DesktopNavLinks items={primary} />
           <DesktopMoreMenu items={secondary} />
         </nav>
         <span className="account">
@@ -85,7 +84,7 @@ export default async function Nav() {
               </span>
             </Link>
           ) : (
-            <Link href="/aktivasi" className="nav-activation-link">Siswa baru? Aktivasi</Link>
+            <Link href="/aktivasi" className="nav-activation-link"><span className="hide-sm">Siswa baru?&nbsp;</span>Aktivasi</Link>
           )}
         </span>
       </header>

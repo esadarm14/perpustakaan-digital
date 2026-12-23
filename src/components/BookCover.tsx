@@ -1,23 +1,34 @@
-// Sampul generik Material 3 untuk buku tanpa sampul: pola warna M3 yang
-// dipilih dari hash judul, plus inisial judul. Tanpa gambar per buku.
-const PALETTES = [
-  { bg: "var(--md-sys-color-primary-container)", fg: "var(--md-sys-color-on-primary-container)" },
-  { bg: "var(--md-sys-color-secondary-container)", fg: "var(--md-sys-color-on-secondary-container)" },
-  { bg: "var(--md-sys-color-tertiary-container)", fg: "var(--md-sys-color-on-tertiary-container)" },
-  { bg: "#dceeff", fg: "#0a2a4a" },
-  { bg: "#bfd9ff", fg: "#041e49" },
+// Sampul generik untuk buku tanpa gambar sampul: warna gradasi dipilih dari
+// kategori (buku sekategori berwarna senada) lalu digeser sedikit oleh judul
+// agar tiap sampul tetap berbeda. Judul ditulis di sampul seperti buku asli.
+const PALETTES: [string, string][] = [
+  ["#1868dd", "#0b3a75"], // biru BBGTK
+  ["#ff8f1e", "#c2410c"], // oranye
+  ["#0ea5a4", "#0f5e6e"], // teal
+  ["#7c3aed", "#3b1d8f"], // ungu
+  ["#16a34a", "#14532d"], // hijau
+  ["#e11d74", "#7a1043"], // merah muda
+  ["#0369d1", "#1e1b6b"], // indigo
+  ["#d97706", "#7c2d12"], // amber
 ];
 
-export default function BookCover({ title }: { title: string }) {
-  const words = title.trim().split(/\s+/).filter(Boolean);
-  const initials = (words.slice(0, 2).map((w) => w[0]).join("") || "?").toUpperCase();
-  let hash = 0;
-  for (let i = 0; i < title.length; i++) hash = (hash * 31 + title.charCodeAt(i)) % 997;
-  const p = PALETTES[Math.abs(hash) % PALETTES.length];
+function hash(text: string): number {
+  let h = 0;
+  for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) % 104729;
+  return Math.abs(h);
+}
+
+export default function BookCover({ title, author, category, size, pick }: {
+  title: string; author?: string; category?: string; size?: "sm" | "lg"; pick?: boolean;
+}) {
+  const base = category ? hash(category.toLowerCase()) : hash(title);
+  const [c1, c2] = PALETTES[(base + (category ? hash(title) % 2 : 0)) % PALETTES.length];
   return (
-    <div className="book-cover" style={{ background: p.bg, color: p.fg }} aria-hidden="true">
-      <span className="book-cover-initials">{initials}</span>
-      <span className="book-cover-spine" />
+    <div className={`book-cover${size ? ` ${size}` : ""}`} style={{ ["--c1" as string]: c1, ["--c2" as string]: c2 }} aria-hidden="true">
+      {pick && <span className="book-cover-ribbon" />}
+      {category && <span className="book-cover-category">{category}</span>}
+      <span className="book-cover-title">{title}</span>
+      {author && <span className="book-cover-author">{author}</span>}
     </div>
   );
 }

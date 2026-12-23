@@ -36,5 +36,5 @@ export async function requireAuth(allowed: Role[]): Promise<{ auth: AuthContext 
   return { auth: { userId: user.id, role: profile.role as Role, schoolId: profile.school_id, profileId: profile.id, demo: false, name: (profile.full_name as string | null) ?? null }, response: null };
 }
 export function rejectDemoWrite(auth: AuthContext) {
-  return auth.demo ? NextResponse.json({ error: "Supabase belum dikonfigurasi — aksi tulis dinonaktifkan di mode demo." }, { status: 503 }) : null;
+  return auth.demo ? NextResponse.json({ error: "Ini mode demo — perubahan tidak disimpan. Hubungkan database sekolah untuk mulai mencatat data." }, { status: 503 }) : null;
 }

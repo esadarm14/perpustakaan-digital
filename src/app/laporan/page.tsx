@@ -1,6 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
+import PageHeader from "@/components/PageHeader";
+import Icon from "@/components/Icon";
+import { SkeletonBlock } from "@/components/Skeleton";
 import { downloadFile, toCsv } from "@/lib/data";
 
 type Report = {
@@ -42,7 +46,7 @@ export default function Laporan() {
     (async () => {
       const res = await fetch("/api/reports");
       if (res.status === 403) { setForbidden(true); return; }
-      if (!res.ok) { setError("Gagal memuat laporan. Coba lagi atau pastikan Anda sudah masuk."); return; }
+      if (!res.ok) { setError(res.status === 401 ? "Masuk dengan akun pengelola untuk melihat laporan." : "Laporan belum dapat dimuat. Muat ulang halaman untuk mencoba lagi."); return; }
       setReport(await res.json());
       const [b, l] = await Promise.all([fetch("/api/books"), fetch("/api/loans")]);
       if (b.ok) setBooks((await b.json()).books ?? []);
@@ -50,37 +54,92 @@ export default function Laporan() {
     })();
   }, []);
 
+  const header = <PageHeader icon="laporan" eyebrow="Pengelolaan" title="Laporan" tone="tertiary"
+    description="Gambaran pemakaian perpustakaan: peminjaman, keterlambatan, buku dan kelas paling aktif." />;
   if (forbidden) {
-    return (<><h1>Laporan</h1><ConfigBanner />
-      <div className="card"><h2>Laporan pengelola tidak tersedia untuk siswa</h2>
-        <p>Statistik, tren, dan laporan ini hanya untuk Admin dan Pustakawan. Siswa dapat melihat riwayat dan rekomendasinya sendiri di halaman Untukku.</p></div>
+    return (<>{header}<ConfigBanner />
+      <div className="card empty-state"><span className="page-header-icon tone-secondary" style={{ margin: "0 auto" }}><Icon name="laporan" /></span><h2>Laporan khusus pengelola</h2>
+        <p className="muted">Laporan ini hanya untuk admin dan pustakawan. Riwayat dan rekomendasimu ada di halaman Untukku.</p><Link className="btn" href="/untukku">Buka Untukku</Link></div>
     </>);
   }
-  if (error) return (<><h1>Laporan</h1><ConfigBanner /><div className="card"><p>{error}</p></div></>);
-  if (!report) return (<><h1>Laporan</h1><ConfigBanner /><div className="card"><p>Memuat laporan…</p></div></>);
+  if (error) return (<>{header}<ConfigBanner /><div className="callout danger" role="alert"><Icon name="peringatan" size={20} /><p>{error}</p></div></>);
+  if (!report) return (<>{header}<ConfigBanner /><SkeletonBlock lines={4} /></>);
 
   const exportCatalog = () => downloadFile("katalog.csv", toCsv([["kode", "judul", "penulis", "isbn", "kategori", "rak", "eksemplar", "tersedia"], ...books.map((b) => [b.code, b.title, b.author, b.isbn ?? "", b.category, b.shelf, b.copies, b.available])]));
-  const exportHistory = () => downloadFile("riwayat.csv", toCsv([["buku", "anggota", "pinjam", "jatuh_tempo", "status"], ...loans.map((l) => [l.books?.title ?? l.book_title ?? "", l.profiles?.full_name ?? l.member_name ?? "", l.borrowed_at, l.due_at, l.status])]));
-  const exportJson = () => downloadFile("perpustakaan.json", JSON.stringify({ books, loans }, null, 2), "application/json");
+  const exportHistory = () => downloadFile("riwayat-peminjaman.csv", toCsv([["buku", "anggota", "pinjam", "jatuh_tempo", "status"], ...loans.map((l) => [l.books?.title ?? l.book_title ?? "", l.profiles?.full_name ?? l.member_name ?? "", l.borrowed_at, l.due_at, l.status])]));
+  const exportJson = () => downloadFile("cadangan-perpustakaan.json", JSON.stringify({ books, loans }, null, 2), "application/json");
 
-  return (<><h1>Laporan</h1><ConfigBanner />
-    {report.demo && <div className="card"><p><strong>Mode demo:</strong> angka di bawah ini adalah data contoh, bukan data nyata sekolah, karena Supabase belum dikonfigurasi.</p></div>}
-    <div className="card"><h2>Cadangan (ekspor client-side, tanpa secret)</h2><p><button type="button" onClick={exportCatalog}>Ekspor katalog (CSV)</button> <button type="button" className="secondary" onClick={exportHistory}>Ekspor riwayat (CSV)</button> <button type="button" className="secondary" onClick={exportJson}>Ekspor JSON</button></p></div>
-    <div className="grid">
-      <div className="card"><div className="stat">{report.totalLoans}</div><div>Total peminjaman</div></div>
-      <div className="card"><div className="stat">{report.late}</div><div>Keterlambatan ({report.lateRate}%)</div></div>
-      <div className="card"><div className="stat">{report.avgDaysLate}</div><div>Rata-rata hari terlambat</div></div>
-      <div className="card"><div className="stat">{report.turnoverPerCopy}×</div><div>Perputaran per eksemplar</div></div>
-      <div className="card"><div className="stat">{report.turnoverPerTitle}×</div><div>Perputaran per judul</div></div>
-      <div className="card"><div className="stat">{report.mostActiveClass ?? "—"}</div><div>Kelas teraktif</div></div>
-      <div className="card"><div className="stat">{report.totalBooks}</div><div>Judul · {report.totalCopies} eksemplar ({report.availableCopies} tersedia)</div></div>
-      <div className="card"><div className="stat">{report.totalMembers}</div><div>Anggota terdaftar</div></div>
+  const trendEmpty = report.trend.every((t) => t.borrowed === 0 && t.returned === 0);
+  const trendMax = Math.max(1, ...report.trend.map((t) => t.borrowed + t.returned));
+  const catMax = Math.max(1, ...report.byCategory.map((c) => c.count));
+  const classMax = Math.max(1, ...report.byClass.map((c) => c.count));
+  const borrowed30 = report.trend.reduce((s, t) => s + t.borrowed, 0);
+
+  return (<>{header}<ConfigBanner />
+    <section className="stat-tiles" aria-label="Angka utama">
+      <div className="stat-tile"><span className="page-header-icon tone-primary"><Icon name="sirkulasi" /></span>
+        <span><span className="stat-tile-value">{report.totalLoans}</span><span className="stat-tile-label">Total peminjaman</span><span className="stat-tile-hint">{borrowed30} dalam 30 hari terakhir</span></span></div>
+      <div className={`stat-tile${report.late > 0 ? " alert" : ""}`}><span className="page-header-icon tone-danger"><Icon name="peringatan" /></span>
+        <span><span className="stat-tile-value">{report.lateRate}%</span><span className="stat-tile-label">Tingkat keterlambatan</span><span className="stat-tile-hint">{report.late} pinjaman · rata-rata {report.avgDaysLate} hari</span></span></div>
+      <div className="stat-tile"><span className="page-header-icon tone-success"><Icon name="buku" /></span>
+        <span><span className="stat-tile-value">{report.availableCopies}/{report.totalCopies}</span><span className="stat-tile-label">Eksemplar tersedia</span><span className="stat-tile-hint">dari {report.totalBooks} judul</span></span></div>
+      <div className="stat-tile"><span className="page-header-icon tone-secondary"><Icon name="anggota" /></span>
+        <span><span className="stat-tile-value">{report.totalMembers}</span><span className="stat-tile-label">Siswa terdaftar</span><span className="stat-tile-hint">Kelas teraktif: {report.mostActiveClass ?? "—"}</span></span></div>
+      <div className="stat-tile"><span className="page-header-icon tone-tertiary"><Icon name="kilau" /></span>
+        <span><span className="stat-tile-value">{report.turnoverPerTitle.toLocaleString("id-ID")}×</span><span className="stat-tile-label">Rata-rata dipinjam per judul</span><span className="stat-tile-hint">{report.turnoverPerCopy.toLocaleString("id-ID")}× per eksemplar</span></span></div>
+    </section>
+
+    <section className="card" aria-labelledby="tren">
+      <div className="section-head"><div><h2 id="tren">Aktivitas 30 hari terakhir</h2><p className="muted">Jumlah peminjaman dan pengembalian per hari.</p></div></div>
+      {trendEmpty ? <div className="empty-state"><p className="muted">Belum ada peminjaman atau pengembalian dalam 30 hari terakhir.</p></div> : (<>
+        <div className="col-chart" role="img" aria-label={`Grafik 30 hari: ${borrowed30} peminjaman`}>
+          {report.trend.map((t) => (
+            <div className="col" key={t.date} title={`${formatTanggalPendek(t.date)}: ${t.borrowed} pinjam, ${t.returned} kembali`}>
+              <span className="b" style={{ height: `${(t.borrowed / trendMax) * 100}%` }} />
+              <span className="r" style={{ height: `${(t.returned / trendMax) * 100}%` }} />
+            </div>
+          ))}
+        </div>
+        <div className="col-axis"><span>{formatTanggalPendek(report.trend[0].date)}</span><span>{formatTanggalPendek(report.trend[report.trend.length - 1].date)}</span></div>
+        <div className="legend"><span><i style={{ background: "var(--primary)" }} />Peminjaman</span><span><i style={{ background: "#ffa544" }} />Pengembalian</span></div>
+      </>)}
+    </section>
+
+    <div className="report-grid">
+      <section className="card" aria-labelledby="populer">
+        <h2 id="populer" style={{ marginTop: 0 }}>Buku terpopuler</h2>
+        {report.popularBooks.length === 0 ? <p className="muted">Belum ada buku yang dipinjam.</p> :
+          <ol className="rank-list">{report.popularBooks.map((b) => (
+            <li key={b.code}><span className="grow"><Link href={`/buku/${b.code}`}><strong>{b.title}</strong></Link><br /><span className="code-tag">{b.code}</span></span><span className="status-badge info">{b.count}× dipinjam</span></li>
+          ))}</ol>}
+      </section>
+      <section className="card" aria-labelledby="per-kategori">
+        <h2 id="per-kategori" style={{ marginTop: 0 }}>Peminjaman per kategori</h2>
+        {report.byCategory.length === 0 ? <p className="muted">Belum ada data.</p> :
+          <div className="bar-chart">{report.byCategory.map((c) => (
+            <div className="bar-row" key={c.category}><span className="bar-label">{c.category}</span>
+              <span className="bar-track"><span className="bar-fill" style={{ width: `${(c.count / catMax) * 100}%`, display: "block" }} /></span><span className="bar-value">{c.count}</span></div>
+          ))}</div>}
+        <h2 style={{ marginTop: 24 }}>Peminjaman per kelas</h2>
+        {report.byClass.length === 0 ? <p className="muted">Belum ada data.</p> :
+          <div className="bar-chart">{report.byClass.map((c) => (
+            <div className="bar-row" key={c.class_name}><span className="bar-label">Kelas {c.class_name}</span>
+              <span className="bar-track"><span className="bar-fill alt" style={{ width: `${(c.count / classMax) * 100}%`, display: "block" }} /></span><span className="bar-value">{c.count}</span></div>
+          ))}</div>}
+      </section>
     </div>
-    <div className="card"><h2>Tren 30 hari terakhir</h2>{report.trend.every((t) => t.borrowed === 0 && t.returned === 0) ? <p>Belum ada peminjaman dalam 30 hari terakhir.</p> :
-      <table><thead><tr><th>Tanggal</th><th>Peminjaman</th><th>Pengembalian</th></tr></thead><tbody>{report.trend.map((t) => <tr key={t.date}><td>{formatTanggalPendek(t.date)}</td><td>{t.borrowed}</td><td>{t.returned}</td></tr>)}</tbody></table>}</div>
-    <div className="card"><h2>Per kategori &amp; buku terpopuler</h2>
-      <p>{report.byCategory.length ? report.byCategory.map(({ category, count }) => `${category}: ${count}`).join(" · ") : "Belum ada peminjaman per kategori."}</p>
-      <p>{report.byClass.length ? `Kelas teraktif: ${report.byClass.map(({ class_name, count }) => `${class_name} (${count}×)`).join(" · ")}` : "Belum ada peminjaman per kelas."}</p>
-      <p>{report.popularBooks.length ? report.popularBooks.map((b) => `${b.title} (${b.code}, ${b.count}×)`).join(" · ") : "Belum ada buku yang dipinjam."}</p></div>
+
+    <details className="panel">
+      <summary><span className="page-header-icon tone-primary"><Icon name="unduh" size={20} /></span>
+        <span className="grow">Unduh data &amp; cadangan<span className="sub">Simpan katalog dan riwayat peminjaman sebagai file.</span></span></summary>
+      <div className="panel-body">
+        <div className="action-row">
+          <button type="button" onClick={exportCatalog}><Icon name="unduh" size={18} /> Katalog (CSV)</button>
+          <button type="button" className="secondary" onClick={exportHistory}><Icon name="unduh" size={18} /> Riwayat peminjaman (CSV)</button>
+          <button type="button" className="secondary" onClick={exportJson}><Icon name="unduh" size={18} /> Cadangan lengkap (JSON)</button>
+        </div>
+        <p className="field-hint">File CSV bisa dibuka di Excel atau Google Sheets. File dibuat langsung di perangkat ini.</p>
+      </div>
+    </details>
   </>);
 }
