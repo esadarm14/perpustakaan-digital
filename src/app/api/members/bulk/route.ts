@@ -15,8 +15,9 @@ import { isValidNisn, normalizeNisn } from "@/lib/server/nisn-login.mjs";
 // POST /api/members/bulk — hanya Admin. Impor massal anggota beserta
 // akses loginnya. Body: { students: [{ full_name, class_name, role?,
 // nisn?, birth_date?, gender?, parent_name? }] }.
-// - role per baris: "member" (siswa, default) atau "admin" (guru yang
-//   dijadikan admin). Hanya Admin yang sudah login yang boleh memanggil
+// - role per baris: "member" (siswa, default), "librarian" (guru sebagai
+//   pustakawan; kelas dikosongkan) atau "admin" (guru yang dijadikan
+//   admin). Hanya Admin yang sudah login yang boleh memanggil
 //   endpoint ini, jadi peran admin per baris hanya bisa dibuat oleh
 //   admin yang sah — peran tidak pernah diambil dari pengguna biasa.
 // - Untuk tiap baris: profil (kode AG-xxxx berikutnya yang belum dipakai,
@@ -131,11 +132,14 @@ export async function POST(req: Request) {
   for (const raw of students) {
     const row = (raw ?? {}) as Record<string, unknown>;
     const full_name = cleanStr(row.full_name);
-    const class_name = cleanStr(row.class_name);
     const roleRaw = cleanStr(row.role) || "member";
-    const role = roleRaw === "admin" ? "admin" : roleRaw === "member" ? "member" : null;
+    // "librarian" = guru sebagai pustakawan (pilihan bawaan untuk guru);
+    // "admin" tetap diterima untuk kompatibilitas.
+    const role = roleRaw === "admin" ? "admin" : roleRaw === "librarian" ? "librarian" : roleRaw === "member" ? "member" : null;
+    // Kelas hanya untuk siswa; guru tidak punya kelas.
+    const class_name = role === "member" ? cleanStr(row.class_name) : "";
     if (!full_name) { results.push({ full_name: "", class_name, role: roleRaw, ok: false, error: "Nama lengkap kosong." }); continue; }
-    if (!role) { results.push({ full_name, class_name, role: roleRaw, ok: false, error: "Peran tidak valid (hanya member atau admin)." }); continue; }
+    if (!role) { results.push({ full_name, class_name, role: roleRaw, ok: false, error: "Peran tidak valid (hanya member, librarian, atau admin)." }); continue; }
     if (role === "member" && !class_name) { results.push({ full_name, class_name, role, ok: false, error: "Kelas wajib diisi untuk siswa." }); continue; }
     if (existingNames.has(full_name.toLowerCase())) {
       results.push({ full_name, class_name, role, ok: false, error: "Nama sudah terdaftar di sekolah ini." }); continue;
@@ -163,7 +167,7 @@ export async function POST(req: Request) {
       ? cardValidUntilForClass(class_name, nowYear)
       : null;
     const { data: profile, error: insErr } = await sb.from("profiles").insert({
-      school_id: auth.schoolId, user_id: null, role, member_code, full_name, class_name, username,
+      school_id: auth.schoolId, user_id: null, role, member_code, full_name, class_name: class_name || null, username,
       nisn, birth_date, gender, parent_name,
       ...(card_valid_until ? { card_valid_until } : {}),
     }).select().single();
@@ -200,10 +204,10 @@ export async function POST(req: Request) {
   }
   const okCount = results.filter((r) => r.ok).length;
   const okSiswa = results.filter((r) => r.ok && r.role === "member").length;
-  const okGuru = results.filter((r) => r.ok && r.role === "admin").length;
+  const okGuru = results.filter((r) => r.ok && r.role !== "member").length;
   const parts: string[] = [];
   if (okSiswa > 0) parts.push(`${okSiswa} siswa`);
-  if (okGuru > 0) parts.push(`${okGuru} guru-admin`);
+  if (okGuru > 0) parts.push(`${okGuru} guru`);
   logActivity({
     schoolId: auth.schoolId, actorId: auth.profileId, actorName: auth.name, actorRole: auth.role,
     action: "member.bulk_import", entity: "profiles", entityId: null,
