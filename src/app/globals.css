@@ -2533,6 +2533,25 @@ html[data-theme="blok"] .site-footer { background: #7a4f29; color: #fff3df; bord
 html[data-theme="blok"] .site-footer a { color: #ffe08a; }
 html[data-theme="blok"] .bar-fill, html[data-theme="blok"] .col .b, html[data-theme="blok"] .col .r { border-radius: 2px; }
 
+/* Logo DigiLit versi piksel */
+html[data-theme="blok"] .pixel-logo.ill-tema-blok { display: inline-flex !important; }
+html[data-theme="blok"] svg.ill-tema-blok:not(.illustration) { display: inline-block !important; }
+.pixel-logo { align-items: center; gap: 8px; line-height: 1; }
+.pixel-logo svg { flex: none; image-rendering: pixelated; filter: drop-shadow(2px 2px 0 rgba(15, 35, 80, 0.25)); }
+.pixel-logo-word { display: grid; gap: 3px; }
+.pixel-logo-name { font-family: var(--font-pixel-stack, monospace); font-weight: 700; font-size: 24px; letter-spacing: 0.02em; }
+.pixel-logo-name .digi { color: #0f2350; }
+.pixel-logo-name .lit { color: #1aa8f0; text-shadow: 2px 2px 0 #0f2350; }
+.pixel-logo-tag { font-family: var(--font-pixel-stack, monospace); font-weight: 500; font-size: 8.5px; letter-spacing: 0.14em; color: #0f2350; }
+html.dark .pixel-logo-name .digi, html.dark .pixel-logo-tag { color: #eaf2ff; }
+html.dark .pixel-logo-name .lit { color: #5fdcff; text-shadow: 2px 2px 0 #05070d; }
+.kartu-head .kartu-logo-pixel { height: 5.5mm; width: auto; }
+@media (max-width: 600px) {
+  .pixel-logo svg { width: 36px; height: 29px; }
+  .pixel-logo-name { font-size: 20px; }
+  .pixel-logo-tag { display: none; }
+}
+
 /* Animasi piksel: awan bergeser, kilau berkedip */
 .ill-drift { animation: pixDrift 9s steps(9) infinite alternate; }
 .ill-drift-slow { animation: pixDrift 14s steps(12) infinite alternate-reverse; }

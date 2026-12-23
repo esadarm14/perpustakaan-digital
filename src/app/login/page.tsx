@@ -5,6 +5,7 @@ import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
 import SafeImage from "@/components/SafeImage";
 import Illustration from "@/components/Illustration";
+import { PixelMark } from "@/components/LogoPixel";
 import { createClient } from "@/lib/supabase/client";
 import { ROLES, type Role } from "@/lib/types";
 
@@ -86,7 +87,8 @@ export default function Login() {
   return (<div className="login-page">
     <Illustration name="masuk" className="login-art" />
     <div className="login-heading">
-      <SafeImage src="/logo-mark.png" alt="" width={52} height={52} priority />
+      <SafeImage src="/logo-mark.png" alt="" width={52} height={52} priority className="ill-tema-kaca" />
+      <PixelMark size={56} className="ill-tema-blok" />
       <div><p className="home-eyebrow">PERPUSTAKAAN DIGITAL</p><h1>Masuk</h1></div>
     </div>
     <ConfigBanner />

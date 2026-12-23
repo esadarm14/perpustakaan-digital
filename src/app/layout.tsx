@@ -9,12 +9,12 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "
 const pixelify = Pixelify_Sans({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-pixel", display: "swap" });
 
 // Tema tampilan: "blok" (Dunia Blok, voxel & pixel) atau "kaca" (Liquid Glass).
-const TEMA = "blok";
+const TEMA: "blok" | "kaca" = "blok";
 
 export const metadata: Metadata = {
   title: "Perpustakaan Digital",
   description: "Katalog, sirkulasi, dan rekomendasi buku sekolah — gaya BBGTK JATIM Kemendikdasmen.",
-  icons: { icon: "/logo-mark.svg" },
+  icons: { icon: TEMA === "blok" ? "/logo-pixel.svg" : "/logo-mark.svg" },
 };
 
 export const viewport: Viewport = {
