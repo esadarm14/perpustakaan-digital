@@ -1,12 +1,18 @@
 import { NextResponse } from "next/server";
 import { requireAuth, rejectDemoWrite } from "@/lib/server/auth";
 import { logActivity } from "@/lib/server/activity";
+import { getGuest, guestCatalog } from "@/lib/server/guest";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { DEMO_BOOKS } from "@/lib/data";
 
 // GET: katalog per sekolah. Anggota boleh baca katalog sekolahnya sendiri.
+// Tamu (masuk dengan Google, tanpa profil) juga boleh membaca katalog.
 export async function GET() {
   const { auth, response } = await requireAuth(["admin", "librarian", "member"]);
+  if (response?.status === 401 && await getGuest()) {
+    const books = await guestCatalog();
+    return books ? NextResponse.json({ books, guest: true }) : NextResponse.json({ error: "Katalog belum dapat dimuat." }, { status: 503 });
+  }
   if (response || !auth) return response ?? NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (auth.demo) return NextResponse.json({ books: DEMO_BOOKS, demo: true });
   const sb = (await createServerSupabase())!; const { data, error } = await sb.from("books").select("*").eq("school_id", auth.schoolId);

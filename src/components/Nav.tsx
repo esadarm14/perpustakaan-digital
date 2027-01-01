@@ -17,6 +17,7 @@ const PROFILE_ROLE_LABEL: Record<Role, string> = {
 export default async function Nav() {
   let role: Role | null = null;
   let linked = false;
+  let guest = false;
   let profileName = "";
   const sb = await createServerSupabase();
   if (sb) {
@@ -24,6 +25,7 @@ export default async function Nav() {
     if (user) {
       const { data: profile } = await sb.from("profiles").select("role, full_name").eq("user_id", user.id).single();
       if (profile) { role = profile.role as Role; linked = true; profileName = profile.full_name ?? ""; }
+      else guest = true;
     }
   }
   const staff = role === "admin" || role === "librarian";
@@ -45,6 +47,8 @@ export default async function Nav() {
     ];
   } else if (member) {
     primary = [beranda, katalog, { label: "Untukku", href: "/untukku", icon: "untukku" }];
+  } else if (guest) {
+    primary = [beranda, katalog, { label: "Profil", href: "/profil", icon: "kartu" }];
   } else {
     primary = [beranda, katalog, { label: "Masuk", href: "/login", icon: "masuk" }];
   }

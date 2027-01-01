@@ -18,7 +18,7 @@ import type { Book } from "@/lib/types";
 // siswa melihat cara meminjam di perpustakaan.
 export default function DetailBuku() {
   const { code } = useParams<{ code: string }>();
-  const { isStaff } = useMe();
+  const { isStaff, isGuest } = useMe();
   const [book, setBook] = useState<Book | null>(null);
   const [related, setRelated] = useState<Book[]>([]);
   const [state, setState] = useState<"loading" | "login" | "ready" | "error" | "notfound">("loading");
@@ -70,6 +70,7 @@ export default function DetailBuku() {
               ? (book.available > 0
                 ? <Link className="btn" href={`/sirkulasi?buku=${book.code}`}><Icon name="sirkulasi" size={18} /> Catat peminjaman</Link>
                 : <Link className="btn secondary" href={`/sirkulasi?buku=${book.code}&aksi=return`}><Icon name="kembali" size={18} /> Catat pengembalian</Link>)
+              : isGuest ? <p className="muted" style={{ margin: 0 }}>Kamu melihat katalog sebagai tamu. Meminjam buku hanya untuk siswa yang punya NISN.</p>
               : <p className="muted" style={{ margin: 0 }}>Untuk meminjam, bawa buku dari {book.shelf} ke meja pustakawan bersama kartu anggotamu.</p>}
           </div>
 

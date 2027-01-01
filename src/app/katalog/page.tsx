@@ -64,8 +64,8 @@ export default function Katalog() {
       <div className="card empty-state">
         <Illustration name="masuk" />
         <h2>Masuk untuk melihat koleksi</h2>
-        <p className="muted">Katalog ini khusus warga UPT SD Negeri Gunung Gede 03.</p>
-        <Link className="btn" href="/login">Masuk dengan akun sekolah</Link>
+        <p className="muted">Siswa masuk dengan NISN. Pengunjung lain bisa masuk dengan Google.</p>
+        <Link className="btn" href="/login">Masuk</Link>
       </div>
     )}
     {state === "error" && <div className="callout danger" role="alert"><Icon name="peringatan" size={20} /><p>Katalog belum dapat dimuat. Periksa koneksi internet lalu muat ulang halaman.</p></div>}

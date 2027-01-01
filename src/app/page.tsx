@@ -20,7 +20,7 @@ type LoanRow = Loan & { books?: { title?: string } | null };
 
 export default function Home() {
   const router = useRouter();
-  const { me, isStaff } = useMe();
+  const { me, isStaff, isGuest } = useMe();
   const [books, setBooks] = useState<Book[] | null>(null);
   const [loans, setLoans] = useState<LoanRow[] | null>(null);
   const [state, setState] = useState<"loading" | "login" | "ready" | "error">("loading");
@@ -68,8 +68,8 @@ export default function Home() {
     <div className="empty-state">
       <Illustration name="masuk" />
       <h1>Perpustakaan Digital UPT SD Negeri Gunung Gede 03</h1>
-      <p className="muted">Masuk untuk melihat koleksi buku, memeriksa ketersediaannya, dan memantau pinjamanmu.</p>
-      <Link className="btn" href="/login">Masuk dengan akun sekolah</Link>
+      <p className="muted">Siswa masuk dengan NISN untuk meminjam dan memantau pinjaman. Pengunjung lain bisa masuk dengan Google untuk melihat katalog.</p>
+      <Link className="btn" href="/login">Masuk</Link>
     </div>
   </>);
 
@@ -81,7 +81,7 @@ export default function Home() {
         <aside className="home-side" aria-label="Ringkasan">
           <div className="side-me">
             <span className="avatar" aria-hidden="true">{initials(me.full_name)}</span>
-            <div><p><strong>{me.full_name}</strong></p><p className="muted">{me.role === "member" ? (me.class_name ? `Siswa kelas ${me.class_name}` : "Siswa") : ROLES[me.role]}</p></div>
+            <div><p><strong>{me.full_name}</strong></p><p className="muted">{me.role === "guest" ? "Tamu" : me.role === "member" ? (me.class_name ? `Siswa kelas ${me.class_name}` : "Siswa") : ROLES[me.role]}</p></div>
             <Link href="/profil">Profil</Link>
           </div>
           {isStaff ? (<>
@@ -120,6 +120,7 @@ export default function Home() {
           <input type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari judul, penulis, atau ISBN" aria-label="Cari buku" />
         </form>
 
+        {isGuest && <div className="callout info"><Icon name="info" size={20} /><p>Kamu masuk sebagai tamu dan bisa melihat katalog. Meminjam buku hanya untuk siswa yang punya NISN. <Link href="/lengkapi-profil">Saya siswa</Link></p></div>}
         {state === "loading" && <SkeletonPost />}
         {state === "error" && <div className="callout danger" role="alert"><Icon name="peringatan" size={20} /><p>Data perpustakaan belum dapat dimuat. Periksa koneksi internet lalu muat ulang halaman.</p></div>}
 
