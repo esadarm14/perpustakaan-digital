@@ -3,15 +3,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
 import PageHeader from "@/components/PageHeader";
+import { initials } from "@/lib/format";
 import Icon from "@/components/Icon";
 import { SkeletonBlock } from "@/components/Skeleton";
 import ResetPasswordButton from "@/components/ResetPasswordButton";
 import { ROLES as ROLE_NAMES, type Role } from "@/lib/types";
 
-function memberInitials(name: string) {
-  const p = name.trim().split(/\s+/);
-  return ((p[0]?.[0] ?? "") + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase() || "?";
-}
 // Buka panel lipat (details) lalu gulir ke sana.
 function openPanel(id: string) {
   const el = document.getElementById(id) as HTMLDetailsElement | null;
@@ -190,7 +187,7 @@ export default function Anggota() {
         : `${j.member.full_name} (${j.member.member_code}) berhasil ditambahkan tanpa akses login. Isi username dan kata sandi lewat tombol Ubah bila ia perlu masuk.`);
   };
   const header = (
-    <PageHeader icon="anggota" eyebrow="Pengelolaan" title="Anggota"
+    <PageHeader title="Anggota"
       description="Daftar siswa, guru, dan pustakawan sekolah. Cari, ubah data, dan cetak kartu anggota."
       actions={isAdmin ? (<>
         <button type="button" onClick={() => openPanel("panel-tambah")}><Icon name="plus" size={18} /> Tambah anggota</button>
@@ -258,8 +255,8 @@ export default function Anggota() {
         : visible.length === 0 ? <div className="empty-state"><h3>Tidak ada yang cocok</h3><p className="muted">Coba kata kunci atau filter lain.</p></div> :
       <div className="table-wrap"><table><thead><tr><th>Nama</th><th>Kode</th><th>Kelas</th><th>Peran</th>{isStaff && <th style={{ textAlign: "right" }}>Aksi</th>}</tr></thead>
       <tbody>{visible.slice(0, shownCount).map((m) => <tr key={m.id}>
-        <td><span className="member-cell"><span className="avatar" aria-hidden="true">{memberInitials(m.full_name)}</span><Link href={`/anggota/${m.member_code}`}><strong>{m.full_name}</strong></Link></span></td>
-        <td><span className="code-tag">{m.member_code}</span></td><td>{m.class_name || "—"}</td><td>{ROLE_NAMES[m.role]}</td>
+        <td><span className="member-cell"><span className="avatar" aria-hidden="true">{initials(m.full_name)}</span><Link href={`/anggota/${m.member_code}`}><strong>{m.full_name}</strong></Link></span></td>
+        <td><span className="code-tag">{m.member_code}</span></td><td data-label="Kelas">{m.class_name || "—"}</td><td data-label="Peran">{ROLE_NAMES[m.role]}</td>
         {isStaff && <td><div className="row-actions">
           {isAdmin && <button type="button" className="secondary" onClick={() => {
             setEditing(m); setEditMsg("");

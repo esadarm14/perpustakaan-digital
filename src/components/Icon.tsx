@@ -6,7 +6,7 @@ export default function Icon({ name, size = 22 }: { name: string; size?: number 
     case "katalog": return (<svg {...common}><path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V3Z" /><path d="M5 3v16" /><path d="M9 7h6M9 11h6" /></svg>);
     case "sirkulasi": return (<svg {...common}><path d="M4 7h16M20 7l-3-3M20 7l-3 3" /><path d="M20 17H4M4 17l3-3M4 17l3 3" /></svg>);
     case "anggota": return (<svg {...common}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.5-3.5 3.5-5.5 6.5-5.5s6 2 6.5 5.5" /><circle cx="17.5" cy="9" r="2.5" /><path d="M16 14.8c2.5.4 4 2 4.5 5.2" /></svg>);
-    case "untukku": return (<svg {...common} fill="currentColor" stroke="none"><path d="M12 2.5 14.9 8.8l6.9.8-5.1 4.7 1.4 6.8L12 17.7 5.9 21.1l1.4-6.8L2.2 9.6l6.9-.8L12 2.5Z" /></svg>);
+    case "untukku": return (<svg {...common}><path d="M12 2.5 14.9 8.8l6.9.8-5.1 4.7 1.4 6.8L12 17.7 5.9 21.1l1.4-6.8L2.2 9.6l6.9-.8L12 2.5Z" /></svg>);
     case "impor": return (<svg {...common}><path d="M12 15V3M12 3 7 8M12 3l5 5" /><path d="M4 17v3h16v-3" /></svg>);
     case "unduh": return (<svg {...common}><path d="M12 3v12M12 15l-5-5M12 15l5-5" /><path d="M4 17v3h16v-3" /></svg>);
     case "pindai": return (<svg {...common}><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4" /><path d="M8 12h8" /></svg>);
@@ -29,6 +29,7 @@ export default function Icon({ name, size = 22 }: { name: string; size?: number 
     case "qr": return (<svg {...common}><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3M21 14v.01M17 21h4v-4M14 21v.01" /></svg>);
     case "cetak": return (<svg {...common}><path d="M6 9V3h12v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M6 14h12v7H6Z" /></svg>);
     case "panah-kanan": return (<svg {...common}><path d="M5 12h14M13 6l6 6-6 6" /></svg>);
+    case "bagikan": return (<svg {...common}><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5" /><path d="M6 11H4.5v10h15V11H18" /></svg>);
     case "panah-kiri": return (<svg {...common}><path d="M19 12H5M11 6l-6 6 6 6" /></svg>);
     case "kembali": return (<svg {...common}><path d="M9 14 4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" /></svg>);
     case "kartu": return (<svg {...common}><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><circle cx="8.5" cy="11" r="2" /><path d="M5.5 16c.6-1.6 1.7-2.3 3-2.3s2.4.7 3 2.3M14.5 10h4M14.5 13.5h3" /></svg>);

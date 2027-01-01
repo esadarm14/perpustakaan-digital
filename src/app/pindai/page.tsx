@@ -97,7 +97,7 @@ export default function Pindai() {
   };
 
   return (<>
-    <PageHeader icon="pindai" eyebrow="Tambah koleksi" title="Pindai ISBN" tone="secondary"
+    <PageHeader title="Pindai ISBN"
       description="Pindai barcode di sampul belakang buku atau ketik ISBN-nya untuk mengisi data buku secara otomatis." />
     <ConfigBanner />
     <div className="layout-2col">
@@ -117,7 +117,7 @@ export default function Pindai() {
           {msg && <div className={`callout ${msg.kind}`} role="status"><Icon name={msg.kind === "success" ? "cek" : msg.kind === "info" ? "info" : "peringatan"} size={20} /><p>{msg.text}</p></div>}
           {meta && (
             <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
-              {meta.cover && /* eslint-disable-next-line @next/next/no-img-element */ <img src={meta.cover} alt={`Sampul ${meta.title}`} width={84} style={{ borderRadius: 8, boxShadow: "var(--md-sys-elevation-2)" }} />}
+              {meta.cover && /* eslint-disable-next-line @next/next/no-img-element */ <img src={meta.cover} alt={`Sampul ${meta.title}`} width={84} style={{ borderRadius: 3 }} />}
               <div><h3 style={{ marginTop: 0 }}>{meta.title}</h3><p className="muted">{[meta.authors?.join(", "), meta.publisher].filter(Boolean).join(" · ") || "Penulis belum diketahui"}</p></div>
             </div>
           )}
@@ -144,7 +144,7 @@ export default function Pindai() {
         {saved && (<>
           <div className="callout success" role="status"><Icon name="cek" size={20} /><p><strong>{saved.title}</strong> ditambahkan dengan kode {saved.code}. <Link href={`/buku/${saved.code}`}>Lihat & cetak label QR</Link></p></div>
           <div className="cover-panel" style={{ marginTop: 14 }}>
-            <BookCover title={saved.title} author={saved.author} category={saved.category} coverUrl={saved.coverUrl} size="sm" />
+            <BookCover title={saved.title} author={saved.author} category={saved.category} coverUrl={saved.coverUrl} />
             <div style={{ flex: 1, minWidth: 220 }}>
               <h3 style={{ marginTop: 0 }}>3. Foto sampul (opsional)</h3>
               <CoverUploader bookId={saved.id} hasCover={Boolean(saved.coverUrl)}
