@@ -59,3 +59,13 @@ Di Supabase → Authentication → URL Configuration, izinkan redirect pemulihan
 - Akun username tanpa email pemulihan tidak dapat menerima reset mandiri; reset harus dilakukan administrator setelah verifikasi identitas. Email sintetis `.local` bukan inbox.
 - Masa simpan data yang ditulis pada halaman kebijakan privasi adalah maksimal 12 bulan setelah keanggotaan berakhir untuk profil dan 2 tahun setelah pengembalian untuk riwayat pinjaman. Retensi backup masih belum dikonfirmasi.
 - Tes otomatis: `npm test` menjalankan unit test, dan integration test PostgreSQL memakai database lokal disposable bernama `perpustakaan_test`. Jangan arahkan `TEST_DATABASE_URL` ke produksi.
+
+## Masuk dengan Google
+
+Siapa pun yang masuk dengan Google tanpa profil anggota menjadi **tamu**: hanya bisa melihat katalog. Meminjam hanya untuk siswa yang punya NISN.
+
+1. Google Cloud Console: buat OAuth Client ID jenis **Web application**. Isi *Authorized redirect URI* dengan Callback URL yang tampil di Supabase, **Authentication > Providers > Google**.
+2. Salin Client ID dan Client Secret ke halaman Supabase itu, lalu aktifkan. Jangan simpan Client Secret di repo.
+3. Supabase, **Authentication > URL Configuration**: tambahkan `https://ALAMAT-SITUS/auth/callback` ke *Redirect URLs*.
+4. Google Cloud, layar persetujuan OAuth: ubah status ke **In production** agar orang di luar daftar penguji bisa masuk.
+5. Opsional: bila tabel `schools` berisi lebih dari satu sekolah, isi `CATALOG_SCHOOL_ID` di Vercel dengan id sekolah yang katalognya dibuka untuk tamu.

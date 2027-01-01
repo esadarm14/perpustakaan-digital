@@ -12,3 +12,9 @@ export function normalizeMemberCode(v: unknown): string {
 export function isMemberCode(v: unknown): boolean {
   return MEMBER_CODE_RE.test(normalizeMemberCode(v));
 }
+
+/** Peminjaman buku: siswa wajib punya NISN di data sekolah. Guru dan
+ *  pengelola didaftarkan admin, jadi tidak memakai syarat ini. */
+export function mayBorrow(m: { role?: string | null; nisn?: string | null }): boolean {
+  return m.role === "admin" || m.role === "librarian" || Boolean(String(m.nisn ?? "").trim());
+}

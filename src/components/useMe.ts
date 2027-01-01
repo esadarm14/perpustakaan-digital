@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import type { Role } from "@/lib/types";
 
 export type Me = {
-  demo?: boolean; role: Role; member_code: string | null; full_name: string;
+  demo?: boolean; role: Role | "guest"; member_code: string | null; full_name: string;
   class_name: string; school_name?: string | null; profile_id?: string | null;
 };
 
@@ -24,5 +24,5 @@ export function useMe() {
     return () => { alive = false; };
   }, []);
   const isStaff = me?.role === "admin" || me?.role === "librarian";
-  return { me, loaded, isStaff, isAdmin: me?.role === "admin" };
+  return { me, loaded, isStaff, isGuest: me?.role === "guest", isAdmin: me?.role === "admin" };
 }

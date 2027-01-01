@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
 import SafeImage from "@/components/SafeImage";
@@ -25,9 +25,22 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const showMsg = (text: string, kind: "info" | "error" | "success" = "info") => { setMsg(text); setMsgKind(kind); };
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("google") === "gagal") showMsg("Masuk dengan Google belum berhasil. Coba lagi.", "error");
+  }, []);
+
+  // Supabase menampilkan halaman galat mentah bila provider Google belum
+  // diaktifkan di dasbor, jadi statusnya diperiksa dulu.
+  const googleEnabled = async () => {
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "" } });
+      return !res.ok || (await res.json()).external?.google !== false;
+    } catch { return true; }
+  };
   const signInGoogle = async () => {
     const sb = createClient();
     if (!sb) { showMsg("Login belum tersedia karena aplikasi masih dalam mode demo.", "info"); return; }
+    if (!(await googleEnabled())) { showMsg("Masuk dengan Google belum diaktifkan oleh pengelola situs.", "error"); return; }
     const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/auth/callback` } });
     if (error) showMsg("Masuk dengan Google belum tersedia. Coba username/email atau hubungi administrator.", "error");
   };
@@ -89,8 +102,8 @@ export default function Login() {
     if (!user) { showMsg("Sesi tidak ditemukan. Coba masuk lagi.", "error"); return; }
     const { data: profile } = await sb.from("profiles").select("role").eq("user_id", user.id).single();
     if (!profile) {
-      showMsg("Profil belum ditautkan ke akun ini. Anda akan diarahkan untuk menautkannya.");
-      window.setTimeout(() => { window.location.href = "/lengkapi-profil"; }, 1500);
+      showMsg("Akun ini belum terdaftar sebagai pengelola. Anda masuk sebagai tamu.");
+      window.setTimeout(() => { window.location.href = "/"; }, 1500);
       return;
     }
     const role = profile.role as Role;
@@ -138,18 +151,17 @@ export default function Login() {
         {mode === "admin" && <p className="login-forgot"><Link href="/lupa-password">Lupa kata sandi?</Link></p>}
         {msg && <p role="alert" className={`login-message ${msgKind}`}>{msg}</p>}
       </form>
+      <div className="login-google">
+        <span className="login-divider">atau</span>
+        <button type="button" className="outlined" onClick={signInGoogle}>Masuk dengan Google</button>
+        {mode === "student" && <p className="muted" style={{ margin: 0 }}>Untuk pengunjung yang ingin melihat katalog. Meminjam buku hanya untuk siswa yang punya NISN.</p>}
+      </div>
       {mode === "student" ? (
         <div className="login-help">
-          <p><strong>Pertama kali masuk?</strong> Pakai NISN dan kata sandi awal yang diberikan sekolah, lalu ganti kata sandimu.</p>
+          <p><strong>Siswa, pertama kali masuk?</strong> Pakai NISN dan kata sandi awal yang diberikan sekolah, lalu ganti kata sandimu.</p>
           <p className="muted"><strong>Lupa kata sandi?</strong> Minta guru atau pustakawan mengatur ulang kata sandimu.</p>
         </div>
-      ) : (<>
-        <div className="login-google">
-          <span className="login-divider">atau</span>
-          <button type="button" className="secondary" onClick={signInGoogle}>Masuk dengan Google</button>
-        </div>
-        <p className="muted login-help">Belum punya akun pengelola? Minta administrator sekolah membuat dan menautkan akun Anda.</p>
-      </>)}
+      ) : <p className="muted login-help">Belum punya akun pengelola? Minta administrator sekolah membuat dan menautkan akun Anda.</p>}
     </section>
   </div>);
 }

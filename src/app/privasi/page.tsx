@@ -18,7 +18,7 @@ const SECTIONS: { h: string; body: string[] }[] = [
       "• Data anggota: nama lengkap, kelas, NISN (untuk guru: NIK), tanggal lahir, jenis kelamin, nama orang tua/wali, kode anggota (AG-xxxx), username, dan masa berlaku kartu anggota.",
       "• Data buku: judul, penulis, ISBN, kategori, rak, jumlah eksemplar, penerbit, dan seri.",
       "• Data sirkulasi: riwayat peminjaman dan pengembalian buku, termasuk tanggal pinjam, tanggal jatuh tempo, dan status keterlambatan.",
-      "• Data akun login: bagi pengguna yang masuk dengan Google, kami menerima alamat email dan nama profil dasar dari Google untuk autentikasi dan menautkan sesi ke profil sekolah.",
+      "• Data akun login: bagi pengguna yang masuk dengan Google, kami menerima alamat email dan nama profil dasar dari Google untuk autentikasi. Pengunjung yang tidak terdaftar sebagai siswa atau pengelola masuk sebagai tamu: email dan nama itu disimpan sebagai akun login, tanpa profil anggota, dan tamu hanya dapat melihat katalog buku.",
     ],
   },
   {
@@ -51,7 +51,7 @@ const SECTIONS: { h: string; body: string[] }[] = [
   {
     h: "7. Login dengan Google dan pemulihan kata sandi",
     body: [
-      "Saat Anda memilih “Masuk dengan Google”, Google meminta persetujuan untuk membagikan alamat email dan nama profil dasar kepada aplikasi. Informasi tersebut digunakan untuk autentikasi dan menautkan sesi ke profil yang sudah terdaftar; aplikasi tidak meminta akses ke email, kontak, atau data Google lain.",
+      "Saat Anda memilih “Masuk dengan Google”, Google meminta persetujuan untuk membagikan alamat email dan nama profil dasar kepada aplikasi. Informasi tersebut digunakan untuk autentikasi, menampilkan nama Anda, dan, bagi siswa, menghubungkan akun ke data yang sudah terdaftar; aplikasi tidak meminta akses ke email, kontak, atau data Google lain.",
       "Akun yang masuk hanya dengan username dan memakai alamat email sintetis tidak memiliki inbox untuk menerima tautan pemulihan. Jika lupa kata sandi, hubungi administrator sekolah; administrator akan memverifikasi identitas sebelum meresetnya. Pemulihan melalui email hanya berlaku bila akun memiliki alamat email yang benar-benar dapat diakses pengguna.",
     ],
   },

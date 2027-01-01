@@ -30,9 +30,17 @@ export default async function ProfilSaya() {
   }
   const { data: me } = await sb.from("profiles").select("*").eq("user_id", user.id).single();
   if (!me) {
-    return (<><h1>Profil Saya</h1><ConfigBanner />
-      <div className="card"><p>Profil Anda belum ditautkan. <Link href="/lengkapi-profil">Lengkapi data diri</Link> dulu (atau <Link href="/klaim">klaim kode anggota AG-xxxx</Link> bila admin sudah memberikannya).</p>
-      <p><Link href="/">← Beranda</Link></p></div></>);
+    const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+    return (<><ConfigBanner />
+      <ProfileHeader name={String(meta.full_name ?? meta.name ?? "").trim() || "Tamu"} badge="Tamu" stats={[]}>
+        <p className="muted">{user.email}</p>
+        <p>Sebagai tamu, kamu bisa melihat katalog buku. Meminjam buku hanya untuk siswa yang punya NISN di sekolah ini.</p>
+        <div className="action-row" style={{ marginTop: 16 }}>
+          <Link href="/katalog" className="btn">Lihat katalog</Link>
+          <Link href="/lengkapi-profil" className="btn secondary">Saya siswa, hubungkan NISN</Link>
+          <SignOutButton label="Keluar" className="secondary" />
+        </div>
+      </ProfileHeader></>);
   }
   // Query independen dijalankan paralel agar halaman tidak menunggu
   // berurutan: sekolah + (riwayat pinjaman siswa ATAU hitungan anggota &

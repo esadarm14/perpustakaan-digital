@@ -3,7 +3,7 @@ import { requireAuth, rejectDemoWrite } from "@/lib/server/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { DEMO_LOANS } from "@/lib/data";
-import { MEMBER_CODE_RE } from "@/lib/member-code";
+import { MEMBER_CODE_RE, mayBorrow } from "@/lib/member-code";
 
 export async function GET() {
   const { auth, response } = await requireAuth(["admin", "librarian", "member"]);
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   const sb = (await createServerSupabase())!;
   const [bookResult, memberResult] = await Promise.all([
     sb.from("books").select("id,title,code").eq("code", bookCode).eq("school_id", auth.schoolId).maybeSingle(),
-    sb.from("profiles").select("id,member_code,full_name").eq("member_code", memberCode).eq("school_id", auth.schoolId).maybeSingle(),
+    sb.from("profiles").select("id,member_code,full_name,role,nisn").eq("member_code", memberCode).eq("school_id", auth.schoolId).maybeSingle(),
   ]);
   if (bookResult.error || memberResult.error) {
     return NextResponse.json({ error: "Data buku atau anggota tidak dapat diperiksa." }, { status: 500 });
@@ -49,6 +49,11 @@ export async function POST(req: Request) {
   const book = bookResult.data;
   const member = memberResult.data;
   if (!book || !member) return NextResponse.json({ error: "Buku atau anggota tidak ditemukan di sekolah ini." }, { status: 404 });
+
+  // Pengembalian tetap boleh, supaya buku yang terlanjur dipinjam bisa kembali.
+  if (action === "borrow" && !mayBorrow(member)) {
+    return NextResponse.json({ error: "Peminjaman hanya untuk siswa yang punya NISN. Lengkapi NISN anggota ini di halaman Anggota dulu." }, { status: 403 });
+  }
 
   const adminSb = createAdminSupabase();
   if (!adminSb) return NextResponse.json({ error: "Layanan transaksi belum dikonfigurasi di server." }, { status: 503 });

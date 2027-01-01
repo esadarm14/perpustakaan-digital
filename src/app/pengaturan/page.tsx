@@ -29,7 +29,7 @@ export default function Pengaturan() {
     <PageHeader title="Peran & hak akses"
       description="Siapa boleh melakukan apa di perpustakaan digital ini." />
     <ConfigBanner />
-    {me && <div className="callout info"><Icon name="info" size={20} /><p>Kamu masuk sebagai <strong>{ROLES[me.role]}</strong>.</p></div>}
+    {me && me.role !== "guest" && <div className="callout info"><Icon name="info" size={20} /><p>Kamu masuk sebagai <strong>{ROLES[me.role]}</strong>.</p></div>}
     <section className="card">
       <div className="table-wrap"><table className="keep">
         <thead><tr><th>Aksi</th><th>Admin</th><th>Pustakawan</th><th>Siswa</th></tr></thead>

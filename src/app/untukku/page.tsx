@@ -42,7 +42,7 @@ export default function Untukku() {
     description="Rekomendasi bacaan dari riwayat pinjamanmu, dan daftar buku yang sedang kamu pinjam." />;
   if (state === "loading") return (<>{header}<ConfigBanner /><SkeletonCards count={4} /></>);
   if (state === "login") return (<>{header}<ConfigBanner /><div className="card empty-state"><Illustration name="masuk" /><h2>Masuk untuk melihat rekomendasimu</h2><p className="muted">Rekomendasi dan riwayat pinjaman hanya untuk pemilik akun.</p><Link className="btn" href="/login">Masuk</Link></div></>);
-  if (state === "unlinked") return (<>{header}<ConfigBanner /><div className="card empty-state"><h2>Tautkan akunmu dulu</h2><p className="muted">Akunmu belum terhubung ke data anggota sekolah.</p><Link className="btn" href="/klaim">Tautkan kode anggota</Link></div></>);
+  if (state === "unlinked") return (<>{header}<ConfigBanner /><div className="card empty-state"><h2>Khusus siswa</h2><p className="muted">Rekomendasi dan riwayat pinjaman hanya untuk siswa yang punya NISN.</p><Link className="btn" href="/lengkapi-profil">Hubungkan NISN</Link></div></>);
   if (state === "error" || !me) return (<>{header}<ConfigBanner /><div className="callout danger" role="alert"><Icon name="peringatan" size={20} /><p>Datamu belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.</p></div></>);
 
   const active = mine.filter((l) => l.status !== "dikembalikan").map((l) => ({ ...l, status: statusEfektif(l) }));
