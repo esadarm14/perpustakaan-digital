@@ -100,7 +100,7 @@ const CSS = `
   @media print {
     @page { margin: 8mm; }
     header, nav, footer, .no-print { display: none !important; }
-    /* Latar halaman (mode gelap) tidak ikut tercetak;
+    /* Latar halaman tidak ikut tercetak;
        hanya kartunya yang berwarna. */
     html, body { background: #fff !important; }
     body::before, body::after { display: none !important; }
