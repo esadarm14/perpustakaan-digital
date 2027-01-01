@@ -52,7 +52,7 @@ export default function Katalog() {
   const reset = () => { setQ(""); setCat("Semua"); setShelf("Semua"); setStatus("Semua"); };
 
   return (<>
-    <PageHeader icon="katalog" eyebrow="Koleksi sekolah" title="Katalog buku"
+    <PageHeader title="Katalog buku"
       description="Cari buku berdasarkan judul, penulis, kode, atau ISBN, lalu cek ketersediaannya di rak."
       actions={isStaff ? (<>
         <Link href="/pindai" className="btn secondary"><Icon name="plus" size={18} /> Tambah 1 buku</Link>
@@ -62,7 +62,7 @@ export default function Katalog() {
     {state === "loading" && <SkeletonCards count={8} />}
     {state === "login" && (
       <div className="card empty-state">
-        <Illustration name="masuk" className="empty-img" />
+        <Illustration name="masuk" />
         <h2>Masuk untuk melihat koleksi</h2>
         <p className="muted">Katalog ini khusus warga UPT SD Negeri Gunung Gede 03.</p>
         <Link className="btn" href="/login">Masuk dengan akun sekolah</Link>
@@ -82,17 +82,17 @@ export default function Katalog() {
       </div>
       <div className="chip-row" role="group" aria-label="Filter kategori">
         <button type="button" className="chip" aria-pressed={cat === "Semua"} onClick={() => setCat("Semua")}>Semua <span className="chip-count">{books.length}</span></button>
-        {categories.map(([c, n]) => <button type="button" key={c} className="chip" aria-pressed={cat === c} onClick={() => setCat(c)}>{c} <span className="chip-count">{n}</span></button>)}
-        <span style={{ width: 1, background: "var(--outline-variant)", margin: "6px 4px", flex: "none" }} aria-hidden="true" />
         <button type="button" className="chip" aria-pressed={status === "tersedia"} onClick={() => setStatus(status === "tersedia" ? "Semua" : "tersedia")}>Hanya yang tersedia</button>
+        <span className="chip-sep" aria-hidden="true" />
+        {categories.map(([c, n]) => <button type="button" key={c} className="chip" aria-pressed={cat === c} onClick={() => setCat(c)}>{c} <span className="chip-count">{n}</span></button>)}
       </div>
       <p className="result-count" aria-live="polite">
-        {list.length} buku{filtered && <> · <button type="button" className="text" style={{ minHeight: 0, padding: "2px 6px", display: "inline" }} onClick={reset}>Hapus filter</button></>}
+        {list.length} buku{filtered && <button type="button" className="text" onClick={reset}>Hapus filter</button>}
       </p>
       {list.length > 0 && <div className="book-grid">{list.map((b) => <BookCard key={b.id} book={b} />)}</div>}
       {list.length === 0 && (
         <div className="card empty-state">
-          <Illustration name={books.length === 0 ? "kosong" : "cari"} className="empty-img" />
+          <Illustration name={books.length === 0 ? "kosong" : "cari"} />
           {books.length === 0
             ? (<><h2>Belum ada buku di katalog</h2><p className="muted">Katalog sekolah ini masih kosong.{isStaff && <> Tambahkan koleksi lewat tombol <Link href="/pindai">Tambah 1 buku</Link> atau <Link href="/impor">Impor banyak buku</Link>.</>}</p></>)
             : (<><h2>Tidak ada buku yang cocok</h2><p className="muted">Coba kata kunci lain atau hapus filter yang sedang aktif.</p><button type="button" className="secondary" onClick={reset}>Hapus semua filter</button></>)}

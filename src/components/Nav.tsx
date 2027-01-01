@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { Role } from "@/lib/types";
-import BottomNav, { type NavItem } from "./BottomNav";
-import DesktopMoreMenu from "./DesktopMoreMenu";
-import DesktopNavLinks from "./DesktopNavLinks";
-import SafeImage from "./SafeImage";
-import LogoPixel from "./LogoPixel";
+import { initials } from "@/lib/format";
+import Brand from "./Brand";
+import { BottomNavLinks, SideNavLinks, type NavItem } from "./NavLinks";
 import ThemeToggle from "./ThemeToggle";
 
 // Navigasi berbasis peran SERVER: peran dibaca dari tabel profiles lewat
@@ -16,13 +14,6 @@ const PROFILE_ROLE_LABEL: Record<Role, string> = {
   librarian: "Pustakawan",
   member: "Siswa",
 };
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
 
 export default async function Nav() {
   let role: Role | null = null;
@@ -41,7 +32,6 @@ export default async function Nav() {
   const beranda: NavItem = { label: "Beranda", href: "/", icon: "home" };
   const katalog: NavItem = { label: "Katalog", href: "/katalog", icon: "katalog" };
   let primary: NavItem[] = [beranda, katalog];
-  let secondary: NavItem[] = [];
   if (staff) {
     // Sengaja hanya 5 menu tanpa "Lainnya" agar pengelola tidak bingung.
     // Halaman yang jarang dipakai tetap ada, tetapi dibuka dari tempat yang
@@ -62,32 +52,31 @@ export default async function Nav() {
 
   return (
     <>
-      <header className="top">
-        <Link href="/" className="brand" style={{ textDecoration: "none" }}>
-          <SafeImage src="/logo-digilit.png" alt="Logo Digilit Perpustakaan Digital" width={144} height={55} priority className="brand-logo ill-tema-kaca" />
-          <LogoPixel className="ill-tema-blok" />
-          <span className="brand-text sr-only">Perpustakaan Digital</span>
-        </Link>
-        <nav className="desktop-nav" aria-label="Navigasi utama">
-          <DesktopNavLinks items={primary} />
-          <DesktopMoreMenu items={secondary} />
-        </nav>
-        <span className="account">
-          <ThemeToggle />
-          {linked && role ? (
-            <Link href="/profil" className="profile-chip" aria-label={`Profil ${profileName || "pengguna"}`}>
-              <span className="profile-avatar" aria-hidden="true">{initials(profileName)}</span>
-              <span className="profile-text">
-                <span className="profile-name">{profileName || "Pengguna"}</span>
-                <span className="profile-role">{PROFILE_ROLE_LABEL[role]}</span>
-              </span>
+      <header className="side">
+        <Brand />
+        <nav className="side-nav" aria-label="Navigasi utama"><SideNavLinks items={primary} /></nav>
+        <div className="side-bottom">
+          <ThemeToggle withLabel />
+          {linked && role && (
+            <Link href="/profil" className="side-link" title="Profil" aria-label={`Profil ${profileName || "pengguna"}`}>
+              <span className="avatar" aria-hidden="true">{initials(profileName)}</span>
+              <span className="side-profile"><b>{profileName || "Pengguna"}</b><small>{PROFILE_ROLE_LABEL[role]}</small></span>
             </Link>
-          ) : (
-            <Link href="/login" className="nav-activation-link">Masuk</Link>
+          )}
+        </div>
+      </header>
+      <header className="topbar">
+        <Brand />
+        <span className="topbar-actions">
+          <ThemeToggle />
+          {linked && role && (
+            <Link href="/profil" className="icon-link" aria-label={`Profil ${profileName || "pengguna"}`}>
+              <span className="avatar" aria-hidden="true">{initials(profileName)}</span>
+            </Link>
           )}
         </span>
       </header>
-      <BottomNav primary={primary} secondary={secondary} />
+      <BottomNavLinks items={primary} />
     </>
   );
 }

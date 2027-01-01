@@ -54,7 +54,7 @@ export default function Laporan() {
     })();
   }, []);
 
-  const header = <PageHeader icon="laporan" eyebrow="Pengelolaan" title="Laporan" tone="tertiary"
+  const header = <PageHeader title="Laporan"
     description="Gambaran pemakaian perpustakaan: peminjaman, keterlambatan, buku dan kelas paling aktif." />;
   if (forbidden) {
     return (<>{header}<ConfigBanner />
@@ -101,7 +101,7 @@ export default function Laporan() {
           ))}
         </div>
         <div className="col-axis"><span>{formatTanggalPendek(report.trend[0].date)}</span><span>{formatTanggalPendek(report.trend[report.trend.length - 1].date)}</span></div>
-        <div className="legend"><span><i style={{ background: "var(--primary)" }} />Peminjaman</span><span><i style={{ background: "#ffa544" }} />Pengembalian</span></div>
+        <div className="legend"><span><i className="b" />Peminjaman</span><span><i className="r" />Pengembalian</span></div>
       </>)}
     </section>
 
@@ -124,7 +124,7 @@ export default function Laporan() {
         {report.byClass.length === 0 ? <p className="muted">Belum ada data.</p> :
           <div className="bar-chart">{report.byClass.map((c) => (
             <div className="bar-row" key={c.class_name}><span className="bar-label">Kelas {c.class_name}</span>
-              <span className="bar-track"><span className="bar-fill alt" style={{ width: `${(c.count / classMax) * 100}%`, display: "block" }} /></span><span className="bar-value">{c.count}</span></div>
+              <span className="bar-track"><span className="bar-fill" style={{ width: `${(c.count / classMax) * 100}%`, display: "block" }} /></span><span className="bar-value">{c.count}</span></div>
           ))}</div>}
       </section>
     </div>

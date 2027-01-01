@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import QRCode from "@/components/QRCode";
 import ConfigBanner from "@/components/ConfigBanner";
-import BookCover from "@/components/BookCover";
+import BookCover, { coverColor } from "@/components/BookCover";
 import BookCard from "@/components/BookCard";
 import CoverUploader from "@/components/CoverUploader";
 import Icon from "@/components/Icon";
@@ -44,22 +44,21 @@ export default function DetailBuku() {
     {state === "loading" && <SkeletonBlock lines={4} />}
     {state === "login" && <div className="card empty-state"><h2>Masuk untuk melihat detail buku</h2><Link className="btn" href="/login">Masuk</Link></div>}
     {state === "error" && <div className="callout danger" role="alert"><Icon name="peringatan" size={20} /><p>Detail buku belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.</p></div>}
-    {state === "notfound" && <div className="card empty-state"><Illustration name="cari" className="empty-img" /><h1>Buku tidak ditemukan</h1><p className="muted">Tidak ada buku dengan kode {code} di katalog sekolah ini.</p><Link className="btn" href="/katalog">Buka katalog</Link></div>}
+    {state === "notfound" && <div className="card empty-state"><Illustration name="cari" /><h1>Buku tidak ditemukan</h1><p className="muted">Tidak ada buku dengan kode {code} di katalog sekolah ini.</p><Link className="btn" href="/katalog">Buka katalog</Link></div>}
     {state === "ready" && book && (<>
-      <section className="card detail-layout">
-        <BookCover title={book.title} author={book.author} category={book.category} size="lg" pick={book.librarian_pick} coverUrl={book.cover_url} />
-        <div>
-          <div className="badge-row" style={{ margin: "0 0 10px" }}>
+      <section className="detail-layout">
+        <div className="detail-stage" style={{ ["--cover" as string]: coverColor(book.category || book.title) }}>
+          <BookCover title={book.title} author={book.author} category={book.category} pick={book.librarian_pick} coverUrl={book.cover_url} />
+        </div>
+        <div className="detail-body">
+          <div className="badge-row">
             <span className="code-tag">{book.code}</span>
-            {book.librarian_pick && <span className="badge pick">★ Pilihan pustakawan</span>}
+            {book.librarian_pick && <span className="badge pick">Pilihan pustakawan</span>}
           </div>
           <h1>{book.title}</h1>
-          <p className="detail-author">oleh <strong>{book.author}</strong></p>
+          <p className="detail-author">{book.author}</p>
 
           <div className={`availability ${book.available > 0 ? "ok" : "out"}`} role="status">
-            <span className="availability-meter" aria-hidden="true">
-              {Array.from({ length: Math.min(book.copies, 8) }).map((_, i) => <span key={i} className={i < book.available ? "on" : ""} />)}
-            </span>
             <span>
               <strong>{book.available > 0 ? `${book.available} dari ${book.copies} eksemplar tersedia` : "Semua eksemplar sedang dipinjam"}</strong>
               {book.available > 0 ? `Ambil di ${book.shelf}.` : "Coba lagi beberapa hari lagi, atau tanyakan ke pustakawan."}
@@ -112,8 +111,8 @@ export default function DetailBuku() {
 
       {related.length > 0 && (
         <section className="section" aria-labelledby="terkait">
-          <div className="section-head"><div><p className="eyebrow">Mungkin kamu suka</p><h2 id="terkait">Buku serupa</h2></div></div>
-          <div className="book-grid">{related.map((b) => <BookCard key={b.id} book={b} compact />)}</div>
+          <div className="section-head"><div><h2 id="terkait">Buku serupa</h2></div></div>
+          <div className="book-grid">{related.map((b) => <BookCard key={b.id} book={b} />)}</div>
         </section>
       )}
     </>)}

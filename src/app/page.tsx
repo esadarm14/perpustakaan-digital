@@ -5,18 +5,24 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ConfigBanner from "@/components/ConfigBanner";
 import Illustration from "@/components/Illustration";
-import BookCard from "@/components/BookCard";
+import BookPost from "@/components/BookPost";
+import { coverColor } from "@/components/BookCover";
 import Icon from "@/components/Icon";
-import { SkeletonCards } from "@/components/Skeleton";
+import { SkeletonPost } from "@/components/Skeleton";
 import { useMe } from "@/components/useMe";
-import { statusEfektif } from "@/lib/format";
-import type { Book, Loan } from "@/lib/types";
+import { formatTanggal, initials, keteranganJatuhTempo, statusEfektif } from "@/lib/format";
+import { ROLES, type Book, type Loan } from "@/lib/types";
+
+// Jumlah buku di feed sebelum pengguna diarahkan ke katalog lengkap.
+const FEED_MAX = 12;
+// /api/loans menyertakan judul buku sebagai relasi books(title).
+type LoanRow = Loan & { books?: { title?: string } | null };
 
 export default function Home() {
   const router = useRouter();
   const { me, isStaff } = useMe();
   const [books, setBooks] = useState<Book[] | null>(null);
-  const [loans, setLoans] = useState<Loan[] | null>(null);
+  const [loans, setLoans] = useState<LoanRow[] | null>(null);
   const [state, setState] = useState<"loading" | "login" | "ready" | "error">("loading");
   const [q, setQ] = useState("");
 
@@ -35,153 +41,127 @@ export default function Home() {
 
   const total = books?.length ?? 0;
   const tersedia = books?.filter((book) => book.available > 0).length ?? 0;
-  const aktif = (loans ?? []).filter((loan) => loan.status !== "dikembalikan").map(statusEfektif);
-  const dipinjam = aktif.length;
-  const terlambat = aktif.filter((s) => s === "terlambat").length;
+  const aktif = (loans ?? []).filter((loan) => loan.status !== "dikembalikan").map((loan) => ({ ...loan, status: statusEfektif(loan) }));
+  const terlambat = aktif.filter((loan) => loan.status === "terlambat").length;
   const categories = useMemo(() => {
-    const map = new Map<string, number>();
-    (books ?? []).forEach((b) => b.category && map.set(b.category, (map.get(b.category) ?? 0) + 1));
-    return [...map.entries()].sort((a, b) => b[1] - a[1]);
+    const map = new Map<string, { count: number; available: number; photo?: string | null }>();
+    (books ?? []).forEach((b) => {
+      if (!b.category) return;
+      const c = map.get(b.category) ?? { count: 0, available: 0 };
+      map.set(b.category, { count: c.count + 1, available: c.available + (b.available > 0 ? 1 : 0), photo: c.photo ?? b.cover_url });
+    });
+    return [...map.entries()].sort((a, b) => b[1].count - a[1].count);
   }, [books]);
-  const picks = (books ?? []).filter((b) => b.librarian_pick);
-  const shelfBooks = picks.length > 0 ? picks : (books ?? []).filter((b) => b.available > 0).slice(0, 8);
-  const greeting = me?.full_name && !me.demo ? `Halo, ${me.full_name.split(" ")[0]}!` : "Selamat datang!";
+  // Pilihan pustakawan lebih dulu, lalu buku lain yang bisa dipinjam.
+  const feed = useMemo(() => {
+    const all = books ?? [];
+    return [...all.filter((b) => b.librarian_pick), ...all.filter((b) => !b.librarian_pick && b.available > 0)].slice(0, FEED_MAX);
+  }, [books]);
 
   const search = (e: React.FormEvent) => {
     e.preventDefault();
     router.push(q.trim() ? `/katalog?q=${encodeURIComponent(q.trim())}` : "/katalog");
   };
 
-  return (<>
-    <section className="card hero home-hero" aria-labelledby="hero-title">
-      <div className="hero-body home-hero-copy">
-        <p className="home-eyebrow">UPT SD Negeri Gunung Gede 03</p>
-        <h1 id="hero-title">Temukan cerita berikutnya.</h1>
-        <p className="muted">{greeting} Cari buku, cek ketersediaannya, dan temukan bacaan yang cocok untukmu.</p>
-        <form className="hero-search" role="search" onSubmit={search}>
-          <Icon name="cari" size={20} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari judul, penulis, atau ISBN…" aria-label="Cari buku" />
-          <button type="submit">Cari</button>
-        </form>
-        {categories.length > 0 && (
-          <div className="hero-chips" aria-label="Kategori populer">
-            {categories.slice(0, 5).map(([c]) => <Link key={c} href={`/katalog?kategori=${encodeURIComponent(c)}`}>{c}</Link>)}
-          </div>
-        )}
-        <div className="home-hero-actions">
-          <Link className="btn hero-primary" href="/katalog">Jelajahi katalog <Icon name="panah-kanan" size={18} /></Link>
-          {!me && <Link className="btn hero-ghost" href="/login">Masuk</Link>}
-          {me && !isStaff && <Link className="btn hero-ghost" href="/untukku">Rekomendasi untukku</Link>}
-          {isStaff && <Link className="btn hero-ghost" href="/sirkulasi">Catat peminjaman</Link>}
-        </div>
-      </div>
-      <div className="scene-3d home-hero-art">
-        <Illustration name="hero" className="hero-img" />
-        {state === "ready" && (
-          <div className="hero-float" aria-hidden="true">
-            <span className="page-header-icon"><Icon name="buku" size={20} /></span>
-            <span><strong>{tersedia} judul</strong>siap dipinjam</span>
-          </div>
-        )}
-      </div>
-    </section>
+  if (state === "login") return (<>
     <ConfigBanner />
+    <div className="empty-state">
+      <Illustration name="masuk" />
+      <h1>Perpustakaan Digital UPT SD Negeri Gunung Gede 03</h1>
+      <p className="muted">Masuk untuk melihat koleksi buku, memeriksa ketersediaannya, dan memantau pinjamanmu.</p>
+      <Link className="btn" href="/login">Masuk dengan akun sekolah</Link>
+    </div>
+  </>);
 
-    {state === "loading" && <SkeletonCards count={5} />}
-
-    {state === "ready" && isStaff && (
-      <section className="stat-tiles" aria-label="Ringkasan perpustakaan">
-        <Link href="/katalog" className="stat-tile">
-          <span className="page-header-icon tone-primary"><Icon name="buku" /></span>
-          <span><span className="stat-tile-value">{total}</span><span className="stat-tile-label">Judul di katalog</span></span>
-        </Link>
-        <Link href="/katalog?status=tersedia" className="stat-tile">
-          <span className="page-header-icon tone-success"><Icon name="cek" /></span>
-          <span><span className="stat-tile-value">{tersedia}</span><span className="stat-tile-label">Judul tersedia</span></span>
-        </Link>
-        <Link href="/sirkulasi" className="stat-tile">
-          <span className="page-header-icon tone-tertiary"><Icon name="sirkulasi" /></span>
-          <span><span className="stat-tile-value">{dipinjam}</span><span className="stat-tile-label">Sedang dipinjam</span></span>
-        </Link>
-        <Link href="/sirkulasi?filter=terlambat" className={`stat-tile${terlambat > 0 ? " alert" : ""}`}>
-          <span className="page-header-icon tone-danger"><Icon name="peringatan" /></span>
-          <span><span className="stat-tile-value">{terlambat}</span><span className="stat-tile-label">Terlambat</span>{terlambat > 0 && <span className="stat-tile-hint">Perlu ditindaklanjuti</span>}</span>
-        </Link>
-      </section>
-    )}
-
-    {state === "login" && (
-      <section className="card home-login-prompt">
-        <div><h2>Masuk untuk melihat koleksi sekolah</h2><p className="muted">Koleksi dan ketersediaannya hanya dapat dilihat oleh warga sekolah.</p></div>
-        <Link className="btn" href="/login">Masuk ke akun sekolah <Icon name="panah-kanan" size={18} /></Link>
-      </section>
-    )}
-    {state === "error" && <div className="callout danger" role="alert"><Icon name="peringatan" size={20} /><p>Data perpustakaan belum dapat dimuat. Periksa koneksi internet lalu muat ulang halaman.</p></div>}
-    {state === "ready" && total === 0 && (
-      <div className="card empty-state">
-        <Illustration name="kosong" className="empty-img" />
-        <h2>Katalog masih kosong</h2>
-        <p className="muted">Belum ada buku yang terdata.{isStaff && <> Tambahkan koleksi lewat <Link href="/impor">Impor banyak buku</Link>.</>}</p>
-      </div>
-    )}
-
-    {state === "ready" && shelfBooks.length > 0 && (
-      <section className="section" aria-labelledby="rak-pilihan">
-        <div className="section-head">
-          <div>
-            <p className="eyebrow">{picks.length > 0 ? "Pilihan pustakawan" : "Siap dipinjam"}</p>
-            <h2 id="rak-pilihan">{picks.length > 0 ? "Bacaan rekomendasi minggu ini" : "Buku yang bisa kamu pinjam sekarang"}</h2>
+  return (<>
+    <h1 className="sr-only">Beranda Perpustakaan Digital UPT SD Negeri Gunung Gede 03</h1>
+    <ConfigBanner />
+    <div className="home-layout">
+      {state === "ready" && me && (
+        <aside className="home-side" aria-label="Ringkasan">
+          <div className="side-me">
+            <span className="avatar" aria-hidden="true">{initials(me.full_name)}</span>
+            <div><p><strong>{me.full_name}</strong></p><p className="muted">{me.role === "member" ? (me.class_name ? `Siswa kelas ${me.class_name}` : "Siswa") : ROLES[me.role]}</p></div>
+            <Link href="/profil">Profil</Link>
           </div>
-          <Link href="/katalog">Lihat semua <Icon name="panah-kanan" size={16} /></Link>
-        </div>
-        <div className="shelf">{shelfBooks.map((b) => <BookCard key={b.id} book={b} compact />)}</div>
-      </section>
-    )}
+          {isStaff ? (<>
+            <section aria-label="Ringkasan perpustakaan">
+              <ul className="stat-strip">
+                <li><Link href="/katalog"><strong>{total}</strong><span>Judul buku</span></Link></li>
+                <li><Link href="/katalog?status=tersedia"><strong>{tersedia}</strong><span>Tersedia</span></Link></li>
+                <li><Link href="/sirkulasi"><strong>{aktif.length}</strong><span>Dipinjam</span></Link></li>
+                <li><Link href="/sirkulasi?filter=terlambat" className={terlambat > 0 ? "alert" : undefined}><strong>{terlambat}</strong><span>Terlambat</span></Link></li>
+              </ul>
+            </section>
+            <ul className="quick-links">
+              <li><Link href="/sirkulasi">Catat peminjaman</Link></li>
+              <li><Link href="/pindai">Tambah buku</Link></li>
+              <li><Link href="/laporan">Buka laporan</Link></li>
+            </ul>
+          </>) : aktif.length > 0 && (
+            <section aria-labelledby="pinjamanku">
+              <h2 id="pinjamanku">Sedang kamu pinjam</h2>
+              <ul className="mini-list">
+                {aktif.map((l) => (
+                  <li key={l.id} className={l.status === "terlambat" ? "late" : undefined}>
+                    <strong>{l.books?.title ?? l.book_title ?? "Buku"}</strong>
+                    <span>Kembalikan {formatTanggal(l.due_at)} ({keteranganJatuhTempo(l.due_at).toLowerCase()})</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </aside>
+      )}
 
-    {state === "ready" && categories.length > 0 && (
-      <section className="section" aria-labelledby="kategori">
-        <div className="section-head"><div><p className="eyebrow">Jelajahi</p><h2 id="kategori">Kategori koleksi</h2></div></div>
-        <div className="feature-grid">
-          {categories.map(([c, n], i) => (
-            <Link key={c} href={`/katalog?kategori=${encodeURIComponent(c)}`} className="card feature-card">
-              <span className={`page-header-icon ${["tone-primary", "tone-secondary", "tone-tertiary", "tone-success"][i % 4]}`}><Icon name={["buku", "kilau", "rak", "untukku"][i % 4]} /></span>
-              <h3>{c}</h3>
-              <p>{n} judul</p>
-              <span className="go">Lihat buku <Icon name="panah-kanan" size={16} /></span>
-            </Link>
-          ))}
-        </div>
-      </section>
-    )}
+      <div className="home-feed">
+        <form className="search-wrap" role="search" onSubmit={search}>
+          <Icon name="cari" size={20} />
+          <input type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari judul, penulis, atau ISBN" aria-label="Cari buku" />
+        </form>
 
-    <section className="section" aria-labelledby="mulai">
-      <div className="section-head"><div><p className="eyebrow">Mulai dari sini</p><h2 id="mulai">Yang bisa kamu lakukan</h2></div></div>
-      <div className="feature-grid">
-        <Link href="/katalog" className="card feature-card">
-          <span className="page-header-icon tone-primary"><Icon name="cari" /></span>
-          <h3>Cari buku</h3><p>Telusuri koleksi berdasarkan judul, penulis, kategori, atau rak.</p>
-          <span className="go">Buka katalog <Icon name="panah-kanan" size={16} /></span>
-        </Link>
-        <Link href={me ? "/untukku" : "/login"} className="card feature-card">
-          <span className="page-header-icon tone-secondary"><Icon name="untukku" /></span>
-          <h3>Rekomendasi untukmu</h3><p>Saran bacaan dari riwayat pinjaman dan minatmu.</p>
-          <span className="go">{me ? "Lihat rekomendasi" : "Masuk dulu"} <Icon name="panah-kanan" size={16} /></span>
-        </Link>
-        {!me && (
-          <Link href="/login" className="card feature-card">
-            <span className="page-header-icon tone-tertiary"><Icon name="kartu" /></span>
-            <h3>Masuk dengan NISN</h3><p>Pakai NISN dan kata sandi dari sekolah untuk melihat pinjamanmu.</p>
-            <span className="go">Masuk <Icon name="panah-kanan" size={16} /></span>
-          </Link>
+        {state === "loading" && <SkeletonPost />}
+        {state === "error" && <div className="callout danger" role="alert"><Icon name="peringatan" size={20} /><p>Data perpustakaan belum dapat dimuat. Periksa koneksi internet lalu muat ulang halaman.</p></div>}
+
+        {categories.length > 0 && (
+          <nav aria-label="Kategori buku">
+            <ul className="story-row">
+              {categories.map(([name, c]) => (
+                <li key={name}>
+                  <Link className="story" href={`/katalog?kategori=${encodeURIComponent(name)}`} aria-label={`${name}: ${c.count} judul, ${c.available} tersedia`}>
+                    <span className={`story-ring${c.available > 0 ? " on" : ""}`}>
+                      <span className="story-face" style={{ ["--cover" as string]: coverColor(name) }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {c.photo ? <img src={c.photo} alt="" loading="lazy" /> : name[0]}
+                      </span>
+                    </span>
+                    <span className="story-name">{name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         )}
-        {isStaff && (
-          <Link href="/laporan" className="card feature-card">
-            <span className="page-header-icon tone-tertiary"><Icon name="laporan" /></span>
-            <h3>Laporan</h3><p>Pantau tren peminjaman, buku terpopuler, dan keterlambatan.</p>
-            <span className="go">Buka laporan <Icon name="panah-kanan" size={16} /></span>
-          </Link>
+
+        {state === "ready" && total === 0 && (
+          <div className="empty-state">
+            <Illustration name="kosong" />
+            <h2>Katalog masih kosong</h2>
+            <p className="muted">Belum ada buku yang terdata.{isStaff && <> Tambahkan koleksi lewat <Link href="/impor">Impor banyak buku</Link>.</>}</p>
+          </div>
         )}
+        {state === "ready" && total > 0 && feed.length === 0 && (
+          <div className="empty-state">
+            <Illustration name="cari" />
+            <h2>Semua buku sedang dipinjam</h2>
+            <p className="muted">Buku yang sudah dikembalikan akan muncul lagi di sini.</p>
+          </div>
+        )}
+
+        {feed.map((b) => <BookPost key={b.id} book={b} isStaff={isStaff} />)}
+
+        {total > 0 && <p className="feed-end"><Link className="btn secondary" href="/katalog">Lihat semua {total} judul di katalog</Link></p>}
       </div>
-    </section>
+    </div>
   </>);
 }

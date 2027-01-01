@@ -26,12 +26,12 @@ function Mark({ ok }: { ok: boolean }) {
 export default function Pengaturan() {
   const { me } = useMe();
   return (<>
-    <PageHeader icon="pengaturan" eyebrow="Pengelolaan" title="Peran & hak akses"
+    <PageHeader title="Peran & hak akses"
       description="Siapa boleh melakukan apa di perpustakaan digital ini." />
     <ConfigBanner />
     {me && <div className="callout info"><Icon name="info" size={20} /><p>Kamu masuk sebagai <strong>{ROLES[me.role]}</strong>.</p></div>}
     <section className="card">
-      <div className="table-wrap"><table>
+      <div className="table-wrap"><table className="keep">
         <thead><tr><th>Aksi</th><th>Admin</th><th>Pustakawan</th><th>Siswa</th></tr></thead>
         <tbody>{ROWS.map((r) => (
           <tr key={r.aksi}><td>{r.aksi}</td><td><Mark ok={r.admin} /></td><td><Mark ok={r.librarian} /></td><td><Mark ok={r.member} /></td></tr>

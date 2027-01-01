@@ -38,10 +38,10 @@ export default function Untukku() {
   }, []);
 
   const firstName = me?.full_name && !me.demo ? me.full_name.split(" ")[0] : "";
-  const header = <PageHeader icon="untukku" eyebrow="Ruang bacaku" title={firstName ? `Untukmu, ${firstName}` : "Untukku"} tone="secondary"
+  const header = <PageHeader title={firstName ? `Untukmu, ${firstName}` : "Untukku"}
     description="Rekomendasi bacaan dari riwayat pinjamanmu, dan daftar buku yang sedang kamu pinjam." />;
   if (state === "loading") return (<>{header}<ConfigBanner /><SkeletonCards count={4} /></>);
-  if (state === "login") return (<>{header}<ConfigBanner /><div className="card empty-state"><Illustration name="masuk" className="empty-img" /><h2>Masuk untuk melihat rekomendasimu</h2><p className="muted">Rekomendasi dan riwayat pinjaman hanya untuk pemilik akun.</p><Link className="btn" href="/login">Masuk</Link></div></>);
+  if (state === "login") return (<>{header}<ConfigBanner /><div className="card empty-state"><Illustration name="masuk" /><h2>Masuk untuk melihat rekomendasimu</h2><p className="muted">Rekomendasi dan riwayat pinjaman hanya untuk pemilik akun.</p><Link className="btn" href="/login">Masuk</Link></div></>);
   if (state === "unlinked") return (<>{header}<ConfigBanner /><div className="card empty-state"><h2>Tautkan akunmu dulu</h2><p className="muted">Akunmu belum terhubung ke data anggota sekolah.</p><Link className="btn" href="/klaim">Tautkan kode anggota</Link></div></>);
   if (state === "error" || !me) return (<>{header}<ConfigBanner /><div className="callout danger" role="alert"><Icon name="peringatan" size={20} /><p>Datamu belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.</p></div></>);
 
@@ -67,9 +67,9 @@ export default function Untukku() {
     </section>
 
     <section className="section" aria-labelledby="rekomendasi">
-      <div className="section-head"><div><p className="eyebrow">Dipilih untukmu</p><h2 id="rekomendasi">Rekomendasi bacaan</h2></div><Link href="/katalog">Katalog <Icon name="panah-kanan" size={16} /></Link></div>
+      <div className="section-head"><div><h2 id="rekomendasi">Rekomendasi bacaan</h2></div><Link href="/katalog">Katalog <Icon name="panah-kanan" size={16} /></Link></div>
       {recs.length === 0
-        ? <div className="card empty-state"><Illustration name="cari" className="empty-img" /><p className="muted">Belum ada rekomendasi. Pinjam satu buku dulu, atau jelajahi <Link href="/katalog">katalog</Link>.</p></div>
+        ? <div className="card empty-state"><Illustration name="cari" /><p className="muted">Belum ada rekomendasi. Pinjam satu buku dulu, atau jelajahi <Link href="/katalog">katalog</Link>.</p></div>
         : <div className="book-grid">{recs.map(({ book, reason }) => <BookCard key={book.id} book={book} reason={reason} />)}</div>}
       <p className="field-hint">Hanya buku yang tersedia dan belum pernah kamu pinjam.</p>
     </section>
@@ -79,7 +79,7 @@ export default function Untukku() {
         <summary><span className="page-header-icon tone-success"><Icon name="jam" size={20} /></span>
           <span className="grow">Riwayat bacaan<span className="sub">{history.length} buku sudah kamu kembalikan</span></span></summary>
         <div className="panel-body"><div className="table-wrap"><table><thead><tr><th>Buku</th><th>Dipinjam</th><th>Dikembalikan</th></tr></thead>
-          <tbody>{history.map((l) => <tr key={l.id}><td>{l.books?.title ?? l.book_title ?? "—"}</td><td>{formatTanggal(l.borrowed_at)}</td><td>{formatTanggal(l.returned_at)}</td></tr>)}</tbody></table></div></div>
+          <tbody>{history.map((l) => <tr key={l.id}><td>{l.books?.title ?? l.book_title ?? "—"}</td><td data-label="Dipinjam">{formatTanggal(l.borrowed_at)}</td><td data-label="Dikembalikan">{formatTanggal(l.returned_at)}</td></tr>)}</tbody></table></div></div>
       </details>
     )}
   </>);

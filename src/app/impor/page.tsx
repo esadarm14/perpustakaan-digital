@@ -54,7 +54,7 @@ export default function Impor() {
   };
 
   return (<>
-    <PageHeader icon="impor" eyebrow="Tambah koleksi" title="Impor buku" tone="secondary"
+    <PageHeader title="Impor buku"
       description="Tambahkan banyak buku sekaligus dari file CSV atau salinan Google Sheets."
       actions={<Link href="/pindai" className="btn secondary"><Icon name="pindai" size={18} /> Satu buku? Pindai ISBN</Link>} />
     <ConfigBanner />

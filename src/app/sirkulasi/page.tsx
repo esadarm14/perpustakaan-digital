@@ -7,7 +7,7 @@ import StatusBadge from "@/components/StatusBadge";
 import Icon from "@/components/Icon";
 import { MEMBER_CODE_RE } from "@/lib/member-code";
 import { SkeletonBlock } from "@/components/Skeleton";
-import { formatTanggal, keteranganJatuhTempo, statusEfektif } from "@/lib/format";
+import { formatTanggal, initials, keteranganJatuhTempo, statusEfektif } from "@/lib/format";
 import type { Book } from "@/lib/types";
 
 type ApiLoan = { id: string; book_id: string; member_id: string; due_at: string; borrowed_at: string; status: string; book_title?: string; member_name?: string; books?: { title?: string } | null; profiles?: { full_name?: string } | null };
@@ -18,11 +18,6 @@ type Action = "borrow" | "return";
 // menegakkan izin, sekolah yang sama, dan stok. Pemindai kamera memakai
 // BarcodeDetector bila tersedia; kalau tidak, kode diketik manual.
 // QR buku berisi BK-xxxx dan QR kartu anggota berisi kode anggota (NISN siswa, atau AG-xxxx untuk guru).
-function initials(name: string) {
-  const p = name.trim().split(/\s+/);
-  return ((p[0]?.[0] ?? "") + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase() || "?";
-}
-
 export default function Sirkulasi() {
   const [msg, setMsg] = useState<{ kind: "success" | "danger"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -141,7 +136,7 @@ export default function Sirkulasi() {
   const shown = filter === "terlambat" ? active.filter((l) => l.status === "terlambat") : active;
 
   return (<>
-    <PageHeader icon="sirkulasi" eyebrow="Meja layanan" title="Sirkulasi"
+    <PageHeader title="Sirkulasi"
       description="Catat peminjaman dan pengembalian buku. Pindai QR atau ketik kodenya." />
     <ConfigBanner />
     {state === "login" && <div className="card empty-state"><h2>Masuk untuk mengelola sirkulasi</h2><Link className="btn" href="/login">Masuk</Link></div>}
@@ -163,7 +158,7 @@ export default function Sirkulasi() {
                 <button type="button" className="secondary icon-btn" onClick={() => startScan("book")} aria-label="Pindai QR buku"><Icon name="kamera" size={20} /></button>
               </div>
               {bookCode && (selectedBook
-                ? <span className="field-hint">📖 {selectedBook.title} — {selectedBook.available > 0 ? `${selectedBook.available} tersedia` : "semua eksemplar sedang dipinjam"}</span>
+                ? <span className="field-hint">{selectedBook.title}: {selectedBook.available > 0 ? `${selectedBook.available} tersedia` : "semua eksemplar sedang dipinjam"}</span>
                 : books.length > 0 && /^BK-\d{4}$/.test(bookCode) && <span className="field-hint">Kode ini tidak ada di katalog.</span>)}
             </div>
 

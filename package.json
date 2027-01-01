@@ -2,7 +2,7 @@
   "name": "perpustakaan-digital",
   "version": "0.1.0",
   "private": true,
-  "description": "Perpustakaan Digital sekolah — katalog, sirkulasi, dan rekomendasi (Material 3, Bahasa Indonesia)",
+  "description": "Perpustakaan Digital sekolah — katalog, sirkulasi, dan rekomendasi (Bahasa Indonesia)",
   "engines": {
     "node": ">=22.0.0"
   },
@@ -14,8 +14,6 @@
     "test": "node --test"
   },
   "dependencies": {
-    "@fontsource-variable/pixelify-sans": "^5.3.1",
-    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.45.4",
     "next": "^15.5.28",

@@ -1,6 +1,6 @@
 # Perpustakaan Digital
 
-Aplikasi Next.js (App Router + TypeScript) untuk perpustakaan sekolah: katalog, sirkulasi, impor massal, pindai ISBN, rekomendasi, laporan, dan peran Admin / Pustakawan / Anggota — gaya Material 3, Bahasa Indonesia.
+Aplikasi Next.js (App Router + TypeScript) untuk perpustakaan sekolah: katalog, sirkulasi, impor massal, pindai ISBN, rekomendasi, laporan, dan peran Admin / Pustakawan / Anggota. Tampilan bergaya feed (menu samping, kiriman buku, petak sampul) dalam Bahasa Indonesia; token warnanya ada di `src/app/globals.css`.
 
 ## Fitur
 - **Beranda** — ringkasan ketersediaan. **Katalog** — pencarian menonjol, filter kategori/rak/status.

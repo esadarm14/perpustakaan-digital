@@ -1,8 +1,12 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import ConfigBanner from "@/components/ConfigBanner";
+import Icon from "@/components/Icon";
+import ProfileHeader from "@/components/ProfileHeader";
+import StatusBadge from "@/components/StatusBadge";
 import ResetPasswordButton from "@/components/ResetPasswordButton";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { formatTanggal, statusEfektif } from "@/lib/format";
 import { ROLES } from "@/lib/types";
 
 const BULAN_ID = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
@@ -47,39 +51,36 @@ export default async function ProfilAnggota({ params }: { params: Promise<{ code
   const { data: school } = await sb.from("schools").select("name").eq("id", me.school_id).single();
   const isStaff = me.role === "admin" || me.role === "librarian";
   const { data: loans } = await sb.from("loans").select("*, books(title)").eq("member_id", m.id).eq("school_id", me.school_id).order("borrowed_at", { ascending: false });
-  const history = loans ?? [];
-  const borrowed = history.filter((l) => l.status === "dipinjam").length;
-  const returned = history.filter((l) => l.status === "dikembalikan").length;
+  const history = (loans ?? []).map((l) => ({ ...l, status: statusEfektif(l) }));
+  const active = history.filter((l) => l.status !== "dikembalikan").length;
   const late = history.filter((l) => l.status === "terlambat").length;
-  return (<><p><Link href="/anggota">← Daftar anggota</Link></p><h1>{m.full_name}</h1><ConfigBanner />
+  return (<>
+    {isStaff && <Link href="/anggota" className="back-link"><Icon name="panah-kiri" size={18} /> Daftar anggota</Link>}
+    <ConfigBanner />
+    <ProfileHeader name={m.full_name} badge={ROLES[m.role as keyof typeof ROLES] ?? m.role}
+      stats={[{ value: history.length, label: "peminjaman" }, { value: active, label: "sedang dipinjam" }, { value: late, label: "terlambat", late: true }]}>
+      <p><strong>{school?.name ?? "—"}</strong></p>
+      <p>{m.class_name ? `Kelas ${m.class_name}, kode` : "Kode"} anggota {m.member_code}</p>
+      {m.username && <p className="muted">Username {m.username}</p>}
+      {me.role === "admin" && <p className="muted">Untuk mengubah data, pilih Ubah pada baris anggota ini di <Link href="/anggota">daftar anggota</Link>.</p>}
+    </ProfileHeader>
+
+    <section className="profile-tabs" aria-labelledby="riwayat"><h2 id="riwayat">Riwayat peminjaman</h2>
+      {history.length === 0 ? <p>Belum ada peminjaman.</p> : <table><thead><tr><th>Buku</th><th>Pinjam</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody>{history.map((l) => <tr key={l.id}><td>{(l.books as { title?: string } | null)?.title ?? "—"}</td><td data-label="Pinjam">{formatTanggal(l.borrowed_at)}</td><td data-label="Jatuh tempo">{formatTanggal(l.due_at)}</td><td><StatusBadge status={l.status} /></td></tr>)}</tbody></table>}
+    </section>
+
     {/* Data lengkap — HANYA untuk staf (admin/pustakawan). Keamanan tetap
         berlapis: RLS Supabase membatasi baca profil ke sekolah sendiri,
         dan anggota yang membuka kode orang lain sudah ditolak di atas. */}
-    {isStaff ? (<div className="card"><h2 style={{ marginTop: 0 }}>Data lengkap</h2>
-      <table><tbody>
-        <tr><th>Nama lengkap</th><td>{m.full_name}</td></tr>
-        <tr><th>Kode anggota</th><td>{m.member_code}</td></tr>
-        <tr><th>Username</th><td>{m.username || "—"}</td></tr>
-        <tr><th>Peran</th><td>{ROLES[m.role as keyof typeof ROLES] ?? m.role}</td></tr>
-        <tr><th>Kelas</th><td>{m.class_name || "—"}</td></tr>
-        <tr><th>NISN (siswa) / NIK (guru)</th><td>{m.nisn || "—"}</td></tr>
-        <tr><th>Tanggal lahir</th><td>{tglID(m.birth_date)}</td></tr>
-        <tr><th>Jenis kelamin</th><td>{m.gender || "—"}</td></tr>
-        <tr><th>Nama orang tua/wali</th><td>{m.parent_name || "—"}</td></tr>
-        <tr><th>Masa berlaku kartu</th><td>{m.card_valid_until ? `Berlaku s.d. ${tglID(m.card_valid_until)}` : "Tidak dibatasi"}</td></tr>
-        <tr><th>Sekolah</th><td>{school?.name ?? "—"}</td></tr>
-      </tbody></table>
-      <p>
-        <strong>Ringkasan:</strong> {history.length} peminjaman · {borrowed} sedang dipinjam · {returned} dikembalikan · {late} terlambat
-      </p>
-      {me.role === "admin" && (<p>
-        <Link href="/anggota" className="btn secondary" style={{ textDecoration: "none" }}>Ubah data anggota →</Link>
-        <span className="muted" style={{ marginLeft: 12 }}>Klik tombol "Ubah" pada baris anggota ini di halaman Anggota.</span>
-      </p>)}
-    </div>) : (<div className="card"><h2 style={{ marginTop: 0 }}>Data saya</h2>
-      <p><strong>Kode anggota:</strong> {m.member_code} · <strong>Kelas:</strong> {m.class_name || "—"} · <strong>Peran:</strong> {ROLES[m.role as keyof typeof ROLES] ?? m.role}</p>
-      {m.username && <p><strong>Username:</strong> {m.username}</p>}
-      <p><strong>Ringkasan:</strong> {history.length} peminjaman · {borrowed} sedang dipinjam · {returned} dikembalikan · {late} terlambat</p></div>)}
+    {isStaff && (<div className="card"><h2>Data lengkap</h2>
+      <dl className="meta-grid">
+        <div><dt>{m.role === "member" ? "NISN" : "NIK"}</dt><dd>{m.nisn || "—"}</dd></div>
+        <div><dt>Tanggal lahir</dt><dd>{tglID(m.birth_date)}</dd></div>
+        <div><dt>Jenis kelamin</dt><dd>{m.gender || "—"}</dd></div>
+        <div><dt>Orang tua/wali</dt><dd>{m.parent_name || "—"}</dd></div>
+        <div><dt>Masa kartu</dt><dd>{m.card_valid_until ? `Berlaku s.d. ${tglID(m.card_valid_until)}` : "Tidak dibatasi"}</dd></div>
+      </dl>
+    </div>)}
     {isStaff && m.role === "member" && (<div className="card">
       <h2>Akses masuk siswa</h2>
       <p className="muted">
@@ -91,6 +92,5 @@ export default async function ProfilAnggota({ params }: { params: Promise<{ code
       </p>
       {m.user_id && <ResetPasswordButton profileId={m.id} name={m.full_name} />}
     </div>)}
-    <div className="card"><h2>Riwayat peminjaman</h2>{history.length === 0 ? <p>Belum ada peminjaman.</p> : <table><thead><tr><th>Buku</th><th>Pinjam</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody>{history.map((l) => <tr key={l.id}><td>{(l.books as { title?: string } | null)?.title ?? "—"}</td><td>{l.borrowed_at}</td><td>{l.due_at}</td><td>{l.status}</td></tr>)}</tbody></table>}</div>
   </>);
 }

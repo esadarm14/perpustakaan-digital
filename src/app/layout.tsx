@@ -1,20 +1,12 @@
 import type { Metadata, Viewport } from "next";
-// Font disimpan di proyek (paket @fontsource, lisensi OFL), bukan diunduh
-// dari Google saat build: next/font/google pernah membuat build Vercel
-// gagal ketika respons Google Fonts tidak terduga.
-import "@fontsource-variable/plus-jakarta-sans/wght.css"; // huruf karya desainer Indonesia
-import "@fontsource-variable/pixelify-sans/wght.css"; // huruf piksel untuk tema "Dunia Blok"
 import "./globals.css";
 import Nav from "@/components/Nav";
 import AuthHashHandler from "@/components/AuthHashHandler";
 
-// Tema tampilan: "blok" (Dunia Blok, voxel & pixel) atau "kaca" (Liquid Glass).
-const TEMA: "blok" | "kaca" = "blok";
-
 export const metadata: Metadata = {
   title: "Perpustakaan Digital",
-  description: "Katalog, sirkulasi, dan rekomendasi buku sekolah — gaya BBGTK JATIM Kemendikdasmen.",
-  icons: { icon: TEMA === "blok" ? "/logo-pixel.svg" : "/logo-mark.svg" },
+  description: "Katalog, sirkulasi, dan rekomendasi buku sekolah UPT SD Negeri Gunung Gede 03.",
+  icons: { icon: "/logo-mark.png" },
 };
 
 export const viewport: Viewport = {
@@ -22,8 +14,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef4ff" },
-    { media: "(prefers-color-scheme: dark)", color: "#070d17" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1726" },
   ],
 };
 
@@ -31,7 +23,7 @@ export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" data-theme={TEMA} suppressHydrationWarning>
+    <html lang="id" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -44,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         <main>{children}</main>
         <footer className="site-footer">
-          <span>Perpustakaan Digital — UPT SD Negeri Gunung Gede 03</span>
+          <span>Perpustakaan Digital UPT SD Negeri Gunung Gede 03</span>
           <a href="/privasi">Kebijakan Privasi</a>
         </footer>
       </body>
