@@ -4,7 +4,6 @@ import type { Role } from "@/lib/types";
 import { initials } from "@/lib/format";
 import Brand from "./Brand";
 import { BottomNavLinks, SideNavLinks, type NavItem } from "./NavLinks";
-import ThemeToggle from "./ThemeToggle";
 
 // Navigasi berbasis peran SERVER: peran dibaca dari tabel profiles lewat
 // sesi Supabase, bukan dari pilihan login di client dan bukan dari cookie
@@ -56,7 +55,6 @@ export default async function Nav() {
         <Brand />
         <nav className="side-nav" aria-label="Navigasi utama"><SideNavLinks items={primary} /></nav>
         <div className="side-bottom">
-          <ThemeToggle withLabel />
           {linked && role && (
             <Link href="/profil" className="side-link" title="Profil" aria-label={`Profil ${profileName || "pengguna"}`}>
               <span className="avatar" aria-hidden="true">{initials(profileName)}</span>
@@ -68,7 +66,6 @@ export default async function Nav() {
       <header className="topbar">
         <Brand />
         <span className="topbar-actions">
-          <ThemeToggle />
           {linked && role && (
             <Link href="/profil" className="icon-link" aria-label={`Profil ${profileName || "pengguna"}`}>
               <span className="avatar" aria-hidden="true">{initials(profileName)}</span>

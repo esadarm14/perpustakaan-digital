@@ -1,8 +1,8 @@
 import Link from "next/link";
 import SafeImage from "./SafeImage";
 
-// Logo DigiLit: gambar buku + tulisan asli (bukan gambar), supaya tetap
-// terbaca di mode gelap.
+// Logo DigiLit: gambar buku + tulisan asli (bukan gambar), supaya tajam
+// di semua ukuran layar.
 export default function Brand() {
   return (
     <Link href="/" className="brand" aria-label="DigiLit Perpustakaan Digital, ke beranda">

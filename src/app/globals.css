@@ -64,36 +64,6 @@
   --font-display: "Bricolage Grotesque", var(--font);
 }
 
-/* Kelas .dark dipasang skrip di <head> dan ThemeToggle. */
-html.dark {
-  color-scheme: dark;
-  --bg: #0b111d;
-  --surface: #0f1726;
-  --subtle: #141e30;
-  --hover: #1a263b;
-  --line: #26334b;
-  --line-strong: #71819c;
-  --ink: #eef2f9;
-  --ink-2: #a5b2c8;
-
-  --primary: #7fb0ff;
-  --primary-hover: #a3c7ff;
-  --on-primary: #08182f;
-  --link: #8fbaff;
-  --primary-soft: #16294a;
-  --on-primary-soft: #cfe0ff;
-
-  --gold: #eab04a;
-  --gold-soft: #33270f;
-  --on-gold-soft: #f6d796;
-  --success: #5cc78c;
-  --success-soft: #122c20;
-  --on-success-soft: #a9e5c3;
-  --danger: #ff8b80;
-  --danger-soft: #371816;
-  --on-danger-soft: #ffc3bd;
-}
-
 /* ---------- Dasar ---------- */
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--bg); }
